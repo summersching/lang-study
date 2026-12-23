@@ -1,0 +1,18 @@
+{
+  "id": "langstudy",
+  "name": "語言學習",
+  "short_name": "語言學習",
+  "description": "語言學習:日文情境會話課,點讀發音、圖解、表格、比較與測驗;免費、無廣告、可離線",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ec",
+  "theme_color": "#f6f3ec",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

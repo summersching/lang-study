@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<script src="lock_config.js"></script>
+<script src="lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<title>日文 · 語言學習</title>
+<!-- 日文首頁 · v1(2026-12-21)
+     由上往下:今日一句 → 情境會話課(旅行 / 生活 / 工作,分段按鈕篩選;只列已經做好的課,不放「準備中」)→ 御朱印帳(完成測驗蓋的章)
+     → 故事的主角 → 聲音與顯示說明。之後會依規畫加:今天的練習(單字卡複習)、五十音、文法、單字、JLPT 級數地圖。
+     課程內容在 jp_lessons.js;點讀、朗讀、進度在 jp_core.js。 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="prefs.js"></script>
+<script src="icons.js"></script>
+<script src="art.js"></script>
+<script src="jp_dict.js"></script>
+<script src="jp_core.js"></script>
+<script src="jp_lessons.js"></script>
+<script src="pwa.js" defer></script>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="lang.css">
+</head>
+<body data-lc="red">
+<header><div class="wrap">
+  <a class="hubl" href="index.html">語言學習</a>
+  <h1>日文 <span class="h1jp" lang="ja">にほんご</span></h1>
+  <p>跟著小夏去日本:每一課一個生活情境,點任何日文字都會念出來、顯示意思。</p>
+</div></header>
+<main class="wrap" id="main">
+  <section class="card today" id="today"></section>
+
+  <div class="sec">情境會話課</div>
+  <div class="segc" id="catf" role="tablist" aria-label="課程分類"></div>
+  <div id="lessons"></div>
+
+  <div class="sec">御朱印帳</div>
+  <section class="card" id="stampbook"></section>
+
+  <div class="sec">故事的主角</div>
+  <section class="card"><div class="cast" id="cast"></div></section>
+
+  <div class="sec">聲音與顯示</div>
+  <section class="card howuse">
+    <div class="tb" style="margin-top:0"><button class="btn" type="button" data-say="こんにちは。日本語の勉強、始めましょう!">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><span>測試發音</span></button></div>
+    <ul>
+      <li>發音用手機內建的日文語音(免費、不用下載檔案),每支手機的聲音不太一樣。</li>
+      <li>iPhone 聽不到:確認側邊的靜音開關沒有打開、音量有開。</li>
+      <li>Android 聽不到:到「設定」搜尋「文字轉語音」,語言加入日文。</li>
+      <li>右上角「Aa」:字的大小、深淺色、日文讀音(標假名 / +羅馬拼音 / 不標)、朗讀速度。</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <span>免費 · 無廣告 · 不需註冊 · 內容自己寫的</span>
+    <a href="出處與授權.html">出處與授權</a>
+  </div>
+</main>
+<script>
+'use strict';
+(function () {
+  var esc = JP.esc, H = JP.html, Z = JP.zh;   /* Z:中文字串(假名用日文字型);esc 只用在屬性值 */
+  function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
+  var LESSONS = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [];
+  var SECS = 7;
+  /* ---- 今日一句:從各課的對話、句型例句裡,每天換一句(同一天打開都是同一句) ---- */
+  var pool = [];
+  LESSONS.forEach(function (L) {
+    (L.dlg || []).forEach(function (d) { if (d.j && d.w !== 'nar' && d.w !== 'fuku') pool.push({ j: d.j, z: d.z, L: L, at: 'dlg', from: '對話' }); });
+    (L.pats || []).forEach(function (p) { (p.eg || []).forEach(function (e) { pool.push({ j: e[0], z: e[1], L: L, at: 'pats', from: '句型 ' + p.t }); }); });
+  });
+  var d0 = new Date(), dayNo = Math.floor(Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate()) / 864e5);
+  var T = pool.length ? pool[(dayNo * 7 + 3) % pool.length] : null;
+  var today = document.getElementById('today');
+  if (T) {
+    today.innerHTML = '<h3>' + IC('sparkle') + '今日一句</h3><div class="trow"><div class="tj jv">' + H(T.j) + '</div>' +
+      '<button class="say" type="button" data-say="' + esc(JP.plain(T.j)) + '" aria-label="念這句">' + IC('speaker') + '</button></div>' +
+      '<div class="zh">' + Z(T.z) + '</div>' +
+      '<a class="tfrom" href="日文課.html?id=' + encodeURIComponent(T.L.id) + '#' + T.at + '">出自 第 ' + T.L.no + ' 課 ' + Z(T.L.t) + ' · ' + Z(T.from) + ' ›</a>';
+  } else today.hidden = true;
+
+  /* ---- 情境會話課:分類篩選(只列有課的分類) ---- */
+  var CATS = ['旅行', '生活', '工作'].filter(function (c) { return LESSONS.some(function (L) { return (L.cat || []).indexOf(c) >= 0; }); });
+  var cat = '全部';
+  try { var sv = localStorage.getItem('lang_jp_cat'); if (sv && (sv === '全部' || CATS.indexOf(sv) >= 0)) cat = sv; } catch (e) {}
+  var catf = document.getElementById('catf');
+  if (CATS.length > 1) {
+    catf.innerHTML = ['全部'].concat(CATS).map(function (c) { return '<button type="button" role="tab" data-c="' + c + '">' + c + '</button>'; }).join('');
+  }
+  function card(L) {
+    var p = JP.prog(L.id), seen = Object.keys(p.s || {}).length, dots = '';
+    for (var i = 0; i < SECS; i++) dots += '<i' + (i < seen ? ' class="on"' : '') + '></i>';
+    var state = p.stamp ? '已完成' + (p.best != null ? ' · 最高 ' + p.best + '/' + (p.tot || (L.quiz || []).length) : '') : seen ? '看了 ' + Math.min(seen, SECS) + '/' + SECS + ' 段' : '還沒開始';
+    return '<a class="lcard" href="日文課.html?id=' + encodeURIComponent(L.id) + '" style="--lc:var(--c-' + L.c + ');--lcb:var(--c-' + L.c + '-bg);--lcf:var(--c-' + L.c + '-f)">' +
+      '<span class="lic">' + IC(L.ic) + '</span><span class="ltx"><span class="lno">第 ' + L.no + ' 課 · ' + Z(L.lv) + ' · ' + Z((L.cat || []).join('、')) + '</span>' +
+      '<span class="lnm">' + Z(L.t) + '<span lang="ja">' + Z(L.jp) + '</span></span>' +
+      '<span class="lgo">' + Z(L.goal) + '</span>' +
+      '<span class="lpr"><span class="dots" aria-hidden="true">' + dots + '</span><span>' + Z(state) + '</span></span></span>' +
+      (p.stamp && window.ART ? '<span class="lst">' + ART.stamp(L.stamp, p.stamp) + '</span>' : '<span class="lgo2">' + IC('chevron') + '</span>') + '</a>';
+  }
+  function list() {
+    Array.prototype.forEach.call(catf.children, function (b) { var on = b.getAttribute('data-c') === cat; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    document.getElementById('lessons').innerHTML = LESSONS.filter(function (L) { return cat === '全部' || (L.cat || []).indexOf(cat) >= 0; }).map(card).join('');
+  }
+  catf.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-c]'); if (!b) return;
+    cat = b.getAttribute('data-c'); try { localStorage.setItem('lang_jp_cat', cat); } catch (e) {}
+    list();
+  });
+  list();
+
+  /* ---- 御朱印帳 ---- */
+  var got = LESSONS.filter(function (L) { return JP.prog(L.id).stamp; });
+  document.getElementById('stampbook').innerHTML = got.length
+    ? '<div class="stamps">' + got.map(function (L) { return window.ART ? ART.stamp(L.stamp, JP.prog(L.id).stamp) : ''; }).join('') + '</div>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:.84rem">已經蓋了 ' + got.length + ' 個章,共 ' + LESSONS.length + ' 課。</p>'
+    : '<p style="margin:0;font-size:.9rem">每完成一課的測驗,就會在這裡蓋一個章。<span class="muted">(像日本神社、寺廟蓋的「御朱印」)</span></p>';
+
+  /* ---- 故事的主角 ---- */
+  var WHO = (window.ART && ART.who) || {};
+  document.getElementById('cast').innerHTML = ['natsu', 'haru', 'fuku'].map(function (w) {
+    var o = WHO[w] || {};
+    return '<div class="cm"><span class="av">' + (window.ART ? ART.face(w) : '') + '</span><div><div class="cn">' + Z(o.n || '') + '</div><div class="cd">' + Z(o.d || '') + '</div></div></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

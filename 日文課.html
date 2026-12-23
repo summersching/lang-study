@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<script src="lock_config.js"></script>
+<script src="lock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<title>日文課</title>
+<!-- 日文情境課 · v1(2026-12-21)
+     一頁顯示一課(網址 日文課.html?id=課程代號,#段落 記住看到哪一段);內容在 jp_lessons.js,畫面程式在 jp_lesson.js。
+     七段:目標 → 單字 → 句型 → 對話 → 運用(換你說說看)→ 冷知識 → 測驗;圖解 / 表格 / 比較放在相關段落。
+     點日文字會念並顯示讀音、意思(jp_core.js);右上角「Aa」切換讀音顯示與朗讀速度。 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="prefs.js"></script>
+<script src="icons.js"></script>
+<script src="art.js"></script>
+<script src="jp_dict.js"></script>
+<script src="jp_core.js"></script>
+<script src="jp_lessons.js"></script>
+<script src="pwa.js" defer></script>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="lang.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="hubl" href="日文.html">日文</a>
+  <h1 id="hTitle">日文課</h1>
+  <p id="hSub"></p>
+</div></header>
+<div class="bar" id="tabbar"><div class="wrap"><div class="segc" id="tabs" role="tablist" aria-label="這一課的段落"></div></div></div>
+<main class="wrap" id="main"></main>
+<script src="jp_lesson.js"></script>
+</body>
+</html>

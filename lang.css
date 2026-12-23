@@ -1,0 +1,344 @@
+/* lang.css — 語言學習網站自己的樣式(課程、點讀、對話、圖解 / 表格 / 比較、測驗、印章)· v1(2026-12-21)
+   ------------------------------------------------------------------
+   放在 ui.css 後面(ui.css 是從考照 App 複製的共用配色、頁首、分段按鈕 .segc、例 / 反例 .egb)。
+   顏色多樣放在「內容」上:每一課有自己的主題色 body[data-lc=green|blue|red|orange|purple|pink]
+     --lc 主色(文字、線條)  --lcb 淡底  --lcf 填滿按鈕的底色(白字;深色模式也維持深色,字才看得清楚)
+   標籤顏色:圖解(藍)、表格(琥珀)、比較(紫)
+   選取框一律 1px 細藍線(淺色 #2563eb、深色 #5b8cff);不做整條白色橫帶、不加多餘分隔線 */
+:root{
+  --c-green:#2f7d4f;--c-green-bg:#e4f3e9;--c-green-f:#2f7d4f;
+  --c-blue:#2b6cb0;--c-blue-bg:#e3eefb;--c-blue-f:#2b6cb0;
+  --c-red:#c0392b;--c-red-bg:#fbe7e4;--c-red-f:#c0392b;
+  --c-orange:#c05621;--c-orange-bg:#fdeee3;--c-orange-f:#c05621;
+  --c-purple:#6b46c1;--c-purple-bg:#efe9fb;--c-purple-f:#6b46c1;
+  --c-pink:#b83280;--c-pink-bg:#fbe6f1;--c-pink-f:#b83280;
+  --lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f);
+  --tag-diag:#2b6cb0;--tag-table:#a0620b;--tag-cmp:#6b46c1;
+  --ok:#1f8a4c;--okbg:rgba(31,138,76,.11);--no:#c0453a;--nobg:rgba(192,69,58,.1);
+  --focus:#2563eb;--hl:rgba(255,196,0,.34)
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --c-green:#74d19a;--c-green-bg:#15301f;--c-blue:#86b7f2;--c-blue-bg:#152a44;--c-red:#f2917f;--c-red-bg:#3a1a15;
+  --c-orange:#f6ad6b;--c-orange-bg:#3a2412;--c-purple:#b9a2f3;--c-purple-bg:#241c40;--c-pink:#f093c8;--c-pink-bg:#3a1630;
+  --tag-diag:#86b7f2;--tag-table:#f2c26b;--tag-cmp:#b9a2f3;--ok:#5fd28e;--okbg:rgba(95,210,142,.13);--no:#ff8f80;--nobg:rgba(255,143,128,.12);--focus:#5b8cff;--hl:rgba(255,196,0,.28)}}
+:root[data-theme="dark"]{
+  --c-green:#74d19a;--c-green-bg:#15301f;--c-blue:#86b7f2;--c-blue-bg:#152a44;--c-red:#f2917f;--c-red-bg:#3a1a15;
+  --c-orange:#f6ad6b;--c-orange-bg:#3a2412;--c-purple:#b9a2f3;--c-purple-bg:#241c40;--c-pink:#f093c8;--c-pink-bg:#3a1630;
+  --tag-diag:#86b7f2;--tag-table:#f2c26b;--tag-cmp:#b9a2f3;--ok:#5fd28e;--okbg:rgba(95,210,142,.13);--no:#ff8f80;--nobg:rgba(255,143,128,.12);--focus:#5b8cff;--hl:rgba(255,196,0,.28)}
+body[data-lc=green]{--lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f)}
+body[data-lc=blue]{--lc:var(--c-blue);--lcb:var(--c-blue-bg);--lcf:var(--c-blue-f)}
+body[data-lc=red]{--lc:var(--c-red);--lcb:var(--c-red-bg);--lcf:var(--c-red-f)}
+body[data-lc=orange]{--lc:var(--c-orange);--lcb:var(--c-orange-bg);--lcf:var(--c-orange-f)}
+body[data-lc=purple]{--lc:var(--c-purple);--lcb:var(--c-purple-bg);--lcf:var(--c-purple-f)}
+body[data-lc=pink]{--lc:var(--c-pink);--lcb:var(--c-pink-bg);--lcf:var(--c-pink-f)}
+
+/* ---- 基本 ---- */
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+/* font-size:1rem 一定要寫:繁體中文版 Chrome 會把「相對大小」算出來的小字強制放大到 12px(讀音會變太大、疊在一起),
+   從 rem 算起就不會 */
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-size:1rem;line-height:1.7;
+  font-family:"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;padding:0 0 calc(48px + env(safe-area-inset-bottom))}
+[lang=ja]{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic Medium","Yu Gothic","Meiryo",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header .wrap{position:relative}
+header h1{padding-right:40px}
+header h1 .h1jp{font-size:.62em;font-weight:700;color:var(--sub);margin-left:6px}
+a{color:var(--ui-acc)}
+:focus-visible{outline:1px solid var(--focus);outline-offset:2px}
+button{font-family:inherit}
+.muted{color:var(--sub)}
+.sec{margin:22px 2px 8px;font-size:.8rem;font-weight:800;color:var(--sub);letter-spacing:.06em}
+
+/* ---- 讀音顯示:html[data-yomi] = kana / roma / none ---- */
+/* 讀音:.rb 是漢字,.rt 是上面的假名(不用瀏覽器的 ruby:長讀音會把字距撐開);讀音只佔字的上方空間,行高留給它 */
+/* .rb 是 inline-block、行高 1:讀音的位置在各家字型都一樣(緊貼在字的上方);
+   .ju 是「一個詞 + 前後的括號、標點」,整組不換行(詞不會從中間斷開,「 也不會落單在行尾) */
+.rb{position:relative;display:inline-block;line-height:1;white-space:nowrap;text-indent:0}
+.ju{white-space:nowrap}
+.jw.hid{border-bottom:1px dotted var(--sub)}
+html[data-yomi=none] .jw.hid{border-bottom:0}
+.jar{display:inline-block;margin:0 .35em;color:var(--sub)}
+/* 換行:兩行盡量一樣長(不會只剩「か。」掉到下一行);「→ 回答」整段一起換行;中文裡的日文詞不從中間斷 */
+.jv{text-wrap:balance}
+.jans{display:inline-block}
+.zk{word-break:keep-all;overflow-wrap:anywhere}
+.rt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:.1em;font-size:.56em;line-height:1.1;white-space:nowrap;
+  color:var(--sub);font-weight:500;letter-spacing:0;text-decoration:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+html[data-yomi=none] .rt{display:none}
+.ro{display:none;font-size:.8rem;line-height:1.5;color:var(--sub);letter-spacing:.01em;font-family:"Segoe UI",system-ui,sans-serif}
+html[data-yomi=roma] .ro{display:block}
+html[data-yomi=roma] .ro.ri{display:inline;margin-left:4px}
+.jl{line-height:2.05}
+html[data-yomi=none] .jl{line-height:1.75}
+.jw{cursor:pointer;border-radius:4px;transition:background .15s}
+.jw:hover{background:rgba(127,127,127,.12)}
+.jw.on{background:var(--hl)}
+.jnote{font-size:.78em;color:var(--sub);margin-right:4px}
+.jblank{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--lc);margin:0 3px;vertical-align:-2px;height:1em}
+.jin .jl{line-height:2.25}
+html[data-yomi=none] .jin .jl{line-height:inherit}
+.jin{white-space:normal}
+
+/* ---- 點讀小卡 ---- */
+.jpop{position:absolute;z-index:1000;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.22);padding:12px 14px 12px;font-size:.9rem;line-height:1.55}
+.jpop .jpx{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.jpop .jpx svg{width:18px;height:18px}
+.jpw{font-size:1.45rem;font-weight:800;color:var(--lc);padding-right:30px;line-height:1.3}
+.jpr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:2px;font-size:.95rem}
+.jpro{color:var(--sub);font-size:.86rem}
+.jpb{margin-top:4px;font-size:.82rem;color:var(--sub)}
+.jpb b{color:var(--ink)}
+.jpm{margin-top:6px;font-weight:700}
+.jpp{margin-top:2px;font-size:.78rem;color:var(--sub)}
+.jpnote{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:.82rem;color:var(--sub)}
+.jps{margin-top:9px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+.jps svg{width:16px;height:16px}
+
+/* ---- 按鈕 ---- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:6px 13px;font-size:.84rem;font-weight:700;cursor:pointer;line-height:1.35;text-decoration:none}
+.btn svg{width:17px;height:17px;flex:none}
+.btn.on{background:var(--lcf);border-color:var(--lcf);color:#fff}
+.btn.pri{background:var(--lcf);border-color:var(--lcf);color:#fff;padding:10px 18px;font-size:.95rem}
+.btn:disabled{opacity:.5;cursor:default}
+.say{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--lc);cursor:pointer;padding:0}
+.say svg{width:18px;height:18px}
+.say.sm{width:30px;height:30px}
+.say.sm svg{width:16px;height:16px}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px}
+.next{display:flex;justify-content:flex-end;margin:22px 0 6px}
+@media (pointer:coarse){.btn{min-height:36px}}
+
+/* ---- 卡片 ---- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:1rem;display:flex;align-items:center;gap:7px}
+.card h3 svg{width:19px;height:19px;color:var(--lc);flex:none}
+.zh{color:var(--sub);font-size:.88rem;line-height:1.6}
+.hz .zh{filter:blur(5px);cursor:pointer;user-select:none;transition:filter .15s}
+.hz .zh.peek{filter:none}
+.hj .jv{filter:blur(6px);cursor:pointer;user-select:none;transition:filter .15s}
+.hj .jv.peek{filter:none}
+.chip{display:inline-block;font-size:.7rem;font-weight:800;line-height:1.6;padding:0 8px;border-radius:999px;background:var(--lcb);color:var(--lc);white-space:nowrap}
+.chip.gray{background:rgba(127,127,127,.13);color:var(--sub)}
+
+/* ---- 圖解 / 表格 / 比較 的小標籤 ---- */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:800;line-height:1.7;padding:0 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.tag svg{width:13px;height:13px}
+.tag.diag{color:var(--tag-diag)} .tag.table{color:var(--tag-table)} .tag.cmp{color:var(--tag-cmp)}
+.xcard .xh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.xcard .xh h3{margin:0}
+.xnote{font-size:.84rem;color:var(--sub);margin:8px 0 0}
+
+/* 流程圖 */
+.flow{list-style:none;margin:6px 0 0;padding:0;counter-reset:st}
+.flow li{position:relative;padding:0 0 14px 38px}
+.flow li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--lcf);color:#fff;
+  font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.flow li::after{content:"";position:absolute;left:12.5px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.flow li:last-child::after{display:none}
+.flow .fq{display:flex;gap:8px;align-items:flex-start}
+.flow .fqb{flex:1;min-width:0;background:var(--bg);border-radius:4px 14px 14px 14px;padding:6px 11px}
+.flow .fwho{font-size:.7rem;font-weight:800;color:var(--sub);margin-bottom:2px}
+.flow .fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flow .fan{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--lc);border-radius:12px;padding:5px 10px 3px;background:var(--card);font-size:.92rem}
+.flow .fan .fl{font-size:.7rem;font-weight:800;color:#fff;background:var(--lcf);border-radius:999px;padding:0 7px;line-height:1.6;flex:none}
+.flow .fan.no-l{border-style:dashed;border-color:var(--line);color:var(--sub);font-size:.84rem}
+
+/* 表格 */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px -2px 0}
+table.tbl{border-collapse:collapse;width:100%;font-size:.9rem;min-width:280px}
+table.tbl th{font-size:.74rem;font-weight:800;color:var(--sub);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl td.k{cursor:pointer}
+table.tbl td.k:active{background:var(--hl)}
+table.tbl td.hl{background:var(--hl);font-weight:800}
+table.tbl td.hl::after{content:" ★";color:var(--no);font-size:.75em}
+table.tbl td.num{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl td .say{margin-left:auto}
+
+/* 階梯比較 */
+.ladder{list-style:none;margin:6px 0 0;padding:0}
+.ladder li{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:var(--lcb);display:flex;flex-direction:column;gap:2px}
+.ladder li .lj{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ladder li .ld{font-size:.8rem;color:var(--sub)}
+.ladder .lvl{display:flex;gap:3px;margin-top:3px}
+.ladder .lvl i{display:block;width:16px;height:5px;border-radius:3px;background:var(--lc);opacity:.85}
+.ladder .lvl i.off{opacity:.18}
+.ladder-ax{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;color:var(--sub);margin:4px 2px 0}
+
+/* 對照比較 */
+.vs{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
+@media(min-width:520px){.vs{grid-template-columns:1fr 1fr}}
+.vs .vi{border-radius:12px;padding:9px 12px;border:1px solid var(--line);background:var(--bg)}
+.vs .vi.ok{border-color:var(--ok);background:var(--okbg)}
+.vs .vi.no{border-color:var(--no);background:var(--nobg)}
+.vs .vm{font-size:.74rem;font-weight:800;margin-bottom:2px}
+.vs .vi.ok .vm{color:var(--ok)} .vs .vi.no .vm{color:var(--no)}
+.vs .vd{font-size:.82rem;color:var(--sub);margin-top:3px}
+
+/* ---- 單字 ---- */
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:10px 0}
+.wcard .wtop{display:flex;align-items:flex-start;gap:10px}
+.wcard .wj{flex:1;min-width:0;font-size:1.35rem;font-weight:800;color:var(--lc)}
+.wcard .wj .ro{font-size:.82rem;font-weight:600}
+.wcard .wm{font-size:.96rem;font-weight:700;color:var(--ink);margin-top:1px}
+.wcard .wmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.wcard .weg{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.wcard .weg .jv{flex:1;min-width:0}
+.wcard .weg .jl{font-size:1rem}
+.wcard.playing{box-shadow:0 0 0 2px var(--lc)}
+
+/* ---- 句型 ---- */
+.pcard .phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pcard .pt{font-size:1.15rem;font-weight:800;color:var(--lc)}
+.pcard .pz{font-weight:700}
+.pform{background:var(--bg);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.pform .pfl{font-size:.7rem;font-weight:800;color:var(--sub);margin-bottom:2px}
+.pform .pfr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
+.pform .slot{border:1.5px dashed var(--lc);color:var(--lc);border-radius:8px;padding:0 8px;font-size:.84rem;font-weight:800;line-height:1.8}
+.pform .fix{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px 0;font-weight:700}
+.pform .fix .jl{line-height:2.05}
+.pform .plus{color:var(--sub);font-weight:800}
+.pform .cond{font-size:.82rem;font-weight:800;color:var(--sub);min-width:3.2em}
+.egline{display:block;padding-top:6px}
+.egline .eg-row .egb{flex:none;margin:7px 0 0}
+.egline .eg-row{display:flex;gap:8px;align-items:flex-start}
+.egline .eg-row .jv{flex:1;min-width:0}
+.egline .zh{margin-top:1px}
+.egline.ng .ngx{font-size:.84rem;color:var(--no);margin-top:2px}
+.egline.ng .jl,.egline.ng .rb,.egline.ng .jans{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}
+.tipbox{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--lcb)}
+.tipbox .tav svg,.av svg{width:40px;height:40px;display:block}
+.tipbox .tt{font-size:.78rem;font-weight:800;color:var(--lc)}
+.tipbox p{margin:2px 0 0;font-size:.9rem}
+
+/* ---- 對話 ---- */
+.dlg{margin-top:6px}
+.dl{display:flex;gap:8px;align-items:flex-end;margin:12px 0}
+.dl.me{flex-direction:row-reverse}
+.dl .av{flex:none}
+.dl .dbub{max-width:80%;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:7px 12px 8px}
+.dl.me .dbub{background:var(--lcb);border-color:transparent;border-radius:16px 16px 4px 16px}
+.dl .dname{font-size:.7rem;font-weight:800;color:var(--sub)}
+.dl .jl{font-size:1.05rem}
+.dl.playing .dbub{box-shadow:0 0 0 2px var(--lc)}
+.dl .say{align-self:center}
+.dn{text-align:center;color:var(--sub);font-size:.84rem;margin:14px 8px;line-height:1.6}
+.dn::before,.dn::after{content:"—";margin:0 6px;opacity:.5}
+
+/* ---- 換你說說看 ---- */
+.ucard .us{font-weight:700}
+.ucard .uh{font-size:.8rem;color:var(--sub);margin-top:3px}
+.ucard .ua{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ucard .ua[hidden]{display:none}
+.ucard .ua .eg-row{display:flex;gap:8px;align-items:flex-start}
+.ucard .ua .jv{flex:1;min-width:0}
+.ucard .ua .jl{font-size:1.1rem;font-weight:700}
+.ucard .alt{margin-top:8px;font-size:.88rem}
+.ucard .alt .altl{font-size:.72rem;font-weight:800;color:var(--sub)}
+
+/* ---- 冷知識 ---- */
+.ncard h4{margin:0 0 4px;font-size:1rem;display:flex;align-items:baseline;gap:8px}
+.ncard h4 .nn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--lcb);color:var(--lc);font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.ncard p{margin:4px 0}
+.ncard .src{font-size:.75rem;color:var(--sub);margin-top:6px}
+
+/* ---- 目標 ---- */
+.cast{display:flex;gap:10px;flex-wrap:wrap}
+.cast .cm{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+.cast .cm .cn{font-weight:800;font-size:.9rem}
+.cast .cm .cd{font-size:.78rem;color:var(--sub);line-height:1.45}
+.story{font-size:.95rem;margin:10px 0 0}
+.cando{margin:4px 0 0;padding-left:0;list-style:none}
+.cando li{position:relative;padding-left:26px;margin:6px 0}
+.cando li::before{content:"";position:absolute;left:3px;top:.45em;width:12px;height:7px;border-left:2.5px solid var(--lc);border-bottom:2.5px solid var(--lc);transform:rotate(-45deg)}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.howuse ul{margin:4px 0 0;padding-left:20px}
+.howuse li{margin:4px 0;font-size:.9rem}
+
+/* ---- 測驗 ---- */
+.qhead{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.qbar{flex:1;height:6px;border-radius:3px;background:rgba(127,127,127,.18);overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--lc);border-radius:3px;transition:width .25s}
+.qnum{font-size:.8rem;font-weight:800;color:var(--sub);white-space:nowrap}
+.qq{font-size:1.02rem;font-weight:700;margin:4px 0 10px}
+.qq .jl{font-size:1.08rem}
+.qlisten{display:flex;justify-content:center;margin:8px 0 12px}
+.qlisten .btn{padding:12px 22px;font-size:1rem}
+.qopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+  padding:10px 14px;margin:8px 0;font-size:1rem;cursor:pointer;line-height:1.5}
+.qopt .oz{font-size:.8rem;color:var(--sub);margin-left:auto;padding-left:8px}
+.qopt.ok{border-color:var(--ok);background:var(--okbg)}
+.qopt.no{border-color:var(--no);background:var(--nobg)}
+.qopt:disabled{cursor:default;opacity:1}
+.qopt .mk{flex:none;width:20px;text-align:center;font-weight:800}
+.qopt.ok .mk{color:var(--ok)} .qopt.no .mk{color:var(--no)}
+.qorder .qslot{min-height:52px;border:1.5px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.qorder .qslot:empty::before{content:"點下面的詞,照順序排在這裡";font-size:.8rem;color:var(--sub);padding:0 6px}
+.qorder .qpool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.qchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:4px 12px;font-size:1rem;cursor:pointer}
+.qslot .qchip{background:var(--lcb);border-color:transparent}
+.qslot.ok{border-color:var(--ok);background:var(--okbg)} .qslot.no{border-color:var(--no);background:var(--nobg)}
+.qfb{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);display:flex;gap:10px;align-items:flex-start}
+.qfb .qr{font-weight:800}
+.qfb.ok .qr{color:var(--ok)} .qfb.no .qr{color:var(--no)}
+.qfb p{margin:3px 0 0;font-size:.9rem}
+.qres{text-align:center;padding:10px 0}
+.qres .big{font-size:2.2rem;font-weight:800;color:var(--lc);line-height:1.2}
+.qres .msg{margin:6px 0 4px;font-weight:700}
+.qres .stamp-box{display:flex;justify-content:center;margin:10px 0}
+.qres .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+
+/* ---- 印章 ---- */
+.stamp{width:120px;height:120px;display:block;color:var(--c-red)}
+.stamp.new{animation:stampIn .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes stampIn{0%{transform:scale(2.3) rotate(-18deg);opacity:0}60%{transform:scale(.92) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.stamps{display:flex;flex-wrap:wrap;gap:6px}
+.stamps .stamp{width:84px;height:84px}
+
+/* ---- 小提示 ---- */
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+  background:rgba(28,28,26,.94);color:#fff;padding:9px 16px;border-radius:14px;font-size:.86rem;z-index:2000;max-width:calc(100vw - 32px);transition:opacity .2s,transform .2s;line-height:1.5}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---- 課頁:頁首下方的分段切換列 ---- */
+body>.bar{position:sticky;top:0;z-index:6}
+body>.bar .wrap{padding:8px 16px}
+.pane[hidden]{display:none}
+.pane>h2{font-size:1.05rem;margin:14px 0 4px;display:flex;align-items:center;gap:8px}
+.pane>h2 svg{width:20px;height:20px;color:var(--lc)}
+.lead{color:var(--sub);font-size:.88rem;margin:2px 0 6px}
+
+@media print{.say,.btn,.tb,#prefsFab,#prefsPanel,body>.bar{display:none!important}.pane[hidden]{display:block!important}}
+
+/* ---- 日文首頁:課程卡、今日一句、御朱印帳 ---- */
+.lcard{display:flex;align-items:center;gap:12px;background:var(--lcb);border-radius:18px;padding:14px 14px 14px 16px;text-decoration:none;color:var(--ink);margin:10px 0;transition:transform .15s}
+a.lcard:active{transform:scale(.99)}
+.lcard .lic{flex:none;width:48px;height:48px;border-radius:14px;background:var(--lcf);color:#fff;display:flex;align-items:center;justify-content:center}
+.lcard .lic svg{width:28px;height:28px}
+.lcard .ltx{flex:1;min-width:0}
+.lcard .lno{display:block;font-size:.74rem;font-weight:800;color:var(--lc)}
+.lcard .lnm{display:block;font-size:1.12rem;font-weight:800;line-height:1.35}
+.lcard .lnm [lang=ja]{font-size:.8em;color:var(--sub);margin-left:4px}
+.lcard .lgo{display:block;font-size:.84rem;color:var(--sub);line-height:1.45;margin-top:1px}
+.lcard .lpr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:.74rem;color:var(--sub);font-weight:700}
+.lcard .lpr>span:last-child{white-space:nowrap}
+.lcard .dots{display:flex;gap:3px}
+.lcard .dots i{width:9px;height:9px;border-radius:50%;background:var(--lc);opacity:.2}
+.lcard .dots i.on{opacity:1}
+.lcard .lst{flex:none}
+.lcard .lst .stamp{width:58px;height:58px}
+.lcard .lgo2{flex:none;color:var(--lc);display:flex}
+.lcard .lgo2 svg{width:22px;height:22px}
+.today .tj{font-size:1.3rem;font-weight:800}
+.today .tj .jl{line-height:2.1}
+.today .trow{display:flex;gap:10px;align-items:flex-start}
+.today .trow .jv{flex:1;min-width:0}
+.today .tfrom{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:700;text-decoration:none;color:var(--lc)}
+.foot{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);color:var(--sub);font-size:.8rem;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+.foot a{color:var(--sub)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.egline.ng .jnote{display:inline-block}
