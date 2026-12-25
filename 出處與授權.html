@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js"></script>
+<script src="lock.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
@@ -14,11 +14,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js"></script>
-<script src="icons.js"></script>
-<script src="pwa.js" defer></script>
-<link rel="stylesheet" href="ui.css">
-<link rel="stylesheet" href="lang.css">
+<script src="prefs.js?v=2"></script>
+<script src="icons.js?v=2"></script>
+<script src="pwa.js?v=2" defer></script>
+<link rel="stylesheet" href="ui.css?v=2">
+<link rel="stylesheet" href="lang.css?v=2">
 <style>
   .lic h3{margin:0 0 6px}
   .lic p,.lic li{font-size:.92rem}
@@ -30,15 +30,16 @@
 <header><div class="wrap">
   <a class="hubl" href="index.html">語言學習</a>
   <h1>出處與授權</h1>
-  <p>這個網站免費、沒有廣告,內容都是自己寫的;用到的公開資料都列在這裡。</p>
+  <p>這個網站免費、沒有廣告,內容都是自己寫的;查證用的公開資料列在這裡。</p>
 </div></header>
 <main class="wrap">
   <section class="card lic">
     <h3>內容</h3>
     <ul>
-      <li>課程的句子、對話、解說、技巧、測驗題,都是本站自己寫的,沒有照抄教科書、補習班講義或其他學習書。</li>
+      <li>課程的句子、對話、日記、角色扮演劇本、出示卡、解說、技巧、漢字記法、測驗題,都是為這個網站新寫的,沒有照抄教科書、補習班講義或其他學習書。</li>
       <li>角色(小夏、<span lang="ja">ハル</span>、<span lang="ja">ふく</span>先生)是原創角色;頭像、印章和圖示是本站自己畫的。</li>
-      <li>網站程式也是自己寫的,沒有使用外部套件或外部字型。</li>
+      <li>五十音手寫練習的筆畫是本站自己一筆一筆畫的,沒有用別人的字帖、字型檔或筆順資料檔。</li>
+      <li>畫面上的字用你手機本身的字型,沒有放字型檔;沒有圖片、錄音、影片素材,網站程式也沒有用外部套件。</li>
       <li>單字旁的「約 N5」「約 N4」是本站估的大概程度,不是官方分級。日本語能力試驗(JLPT)官方沒有公布單字表。</li>
     </ul>
   </section>
@@ -47,15 +48,27 @@
     <p>發音用瀏覽器本身的朗讀功能(Web Speech API)即時念出來,沒有錄音檔,免費。</p>
     <ul>
       <li>手機或電腦有內建日文語音:只用內建的,沒有網路也能念。</li>
-      <li>沒有內建日文語音、但瀏覽器有提供線上的日文語音(例如電腦版 Chrome 的 Google 語音):會用線上的,念的那一句會傳到提供語音的公司產生聲音。</li>
+      <li>沒有內建日文語音、但瀏覽器有提供線上的日文語音(例如電腦版 Chrome):會用線上的,念的那一句會傳到提供語音的公司產生聲音。</li>
+    </ul>
+  </section>
+  <section class="card lic">
+    <h3>錄音和語音打分</h3>
+    <ul>
+      <li><b>跟讀錄音</b>:只放在這個畫面的記憶體裡,給你自己對照用。關掉畫面就沒了,不存檔、不上傳。</li>
+      <li><b>語音打分、角色扮演的「用說的」</b>:用瀏覽器的語音辨識,聲音會送到瀏覽器公司(Google 或 Apple)轉成文字,這個網站收不到聲音。第一次使用前會先說明並問你要不要用;不用的話,其他功能都不受影響。</li>
     </ul>
   </section>
   <section class="card lic">
     <h3>查證事實用的公開資料</h3>
-    <p>只取事實、改寫成自己的話,沒有照抄原文。</p>
+    <p>只取事實、改寫成自己的話,沒有照抄原文。查證日期 2026 年 12 月。</p>
     <ul>
+      <li>漢字的音讀、訓讀:<a href="https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/joyokanjisakuin/index.html" target="_blank" rel="noopener">日本文化廳 <span lang="ja">常用漢字表の音訓索引</span></a></li>
+      <li>五十音每個字幾畫:<a href="https://eleschool-compass.com/contents/kakijun/hiragana.html" target="_blank" rel="noopener">平假名筆順一覽</a>、<a href="https://eleschool-compass.com/contents/kakijun/katakana.html" target="_blank" rel="noopener">片假名筆順一覽</a>(<span lang="ja">エレスクールコンパス</span>);<span lang="ja">ヒ</span>的第一筆方向:<a href="https://en.wikipedia.org/wiki/Hi_(kana)" target="_blank" rel="noopener">Wikipedia: Hi (kana)</a></li>
+      <li>食物過敏標示的品項(9 種必須、20 種建議,2026 年 4 月起):<a href="https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/" target="_blank" rel="noopener">日本消費者廳</a>、<a href="https://www.city.fukuoka.lg.jp/hofuku/hokensho/shokuhinanzen/allergy_hyouji.html" target="_blank" rel="noopener">福岡市</a>、<a href="https://www.city.sendai.jp/sekatsuese-shokuhin/cashew-pistachio.html" target="_blank" rel="noopener">仙台市</a></li>
+      <li>緊急電話和旅客專線:<a href="https://www.japan.travel/tw/plan/hotline/" target="_blank" rel="noopener">日本觀光局 旅客專線</a>、<a href="https://www.jnto.go.jp/emergency/eng/mi_guide.html" target="_blank" rel="noopener">日本觀光局 就醫指南</a></li>
       <li>日本塑膠購物袋收費制度(2020 年 7 月 1 日起):<a href="https://www.meti.go.jp/policy/recycle/plasticbag/plasticbag_top.html" target="_blank" rel="noopener">日本經濟產業省 <span lang="ja">プラスチック製買物袋の有料化</span></a></li>
       <li>日本語能力試驗不公布單字、漢字、文法清單:<a href="https://www.jlpt.jp/sp/faq/index.html" target="_blank" rel="noopener">JLPT 官方網站 <span lang="ja">よくある質問</span></a></li>
+      <li>護照遺失等協助:<a href="https://www.roc-taiwan.org/jp/" target="_blank" rel="noopener">台北駐日經濟文化代表處</a>(只放連結)</li>
     </ul>
   </section>
   <section class="card lic">
@@ -63,10 +76,21 @@
     <p>目前沒有使用。之後如果用到(例如開放授權的辭典或例句),會在這裡寫出資料名稱、作者或單位、授權條款和連結,並照授權條件標示。</p>
   </section>
   <section class="card lic">
-    <h3>隱私</h3>
-    <p>學習進度、設定只存在你自己的手機(瀏覽器的本機儲存空間),不上傳、不追蹤,也不需要註冊。</p>
+    <h3>名稱與商標</h3>
+    <p>說明裡提到的手機、瀏覽器、公司和考試名稱,只是用來說明怎麼操作或大概程度,權利屬於各自的所有人。這個網站和這些公司、日本語能力試驗的主辦單位,以及上面列出的機關都沒有關係,也沒有經過他們認可。</p>
   </section>
-  <div class="foot"><span>語言學習 v1 · 2026-12-23</span><a href="日文.html">回日文</a></div>
+  <section class="card lic">
+    <h3>隱私</h3>
+    <ul>
+      <li>學習進度、單字本、設定,還有你在出示卡填的飯店名稱和地址,只存在你自己的手機(瀏覽器的本機儲存空間),不上傳、不追蹤,也不需要註冊。</li>
+      <li>備份檔由你自己存、自己保管,裡面沒有進入密碼。</li>
+    </ul>
+  </section>
+  <section class="card lic">
+    <h3>使用提醒</h3>
+    <p>出示卡的過敏說明只是幫忙溝通,不能代替醫療建議;電話、免稅和收費規定可能會改,出發前請看官方網站。</p>
+  </section>
+  <div class="foot"><span>語言學習 v2 · 2026-12-25</span><a href="日文.html">回日文</a></div>
 </main>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js"></script>
+<script src="lock.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
@@ -42,14 +42,15 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js"></script>
-<script src="icons.js"></script>
-<script src="jp_dict.js"></script>
-<script src="jp_core.js"></script>
-<script src="jp_lessons.js"></script>
-<script src="pwa.js" defer></script>
-<link rel="stylesheet" href="ui.css">
-<link rel="stylesheet" href="lang.css">
+<script src="prefs.js?v=2"></script>
+<script src="icons.js?v=2"></script>
+<script src="jp_dict.js?v=2"></script>
+<script src="jp_core.js?v=2"></script>
+<script src="jp_store.js?v=2"></script>
+<script src="jp_lessons.js?v=2"></script>
+<script src="pwa.js?v=2" defer></script>
+<link rel="stylesheet" href="ui.css?v=2">
+<link rel="stylesheet" href="lang.css?v=2">
 </head>
 <body>
 <main class="hub">
@@ -71,11 +72,12 @@
 (function () {
   function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  /* 日文卡的即時狀態:第一行是課程進度,第二行是下一步 */
+  /* 日文卡的即時狀態:第一行今天做了多少,第二行下一步 */
   function jpStatus() {
-    var L = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], done = 0, next = null;
-    L.forEach(function (x) { if (JP.prog(x.id).stamp) done++; else if (!next) next = x; });
-    return ['情境會話 ' + L.length + ' 課 · 已完成 ' + done + ' 課', next ? '下一課:第 ' + next.no + ' 課 ' + next.t : '全部完成了!'];
+    var L = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], next = L.filter(function (x) { return !JP.prog(x.id).stamp; })[0];
+    var s = ST.streak(), due = ST.due().length;
+    return [s.total ? '今天 ' + ST.day().q + ' / ' + ST.goal() + ' 題' + (s.n > 1 ? ' · 連續 ' + s.n + ' 天' : '') : '情境會話、五十音、數字聽力、漢字',
+      due ? '該複習 ' + due + ' 題' : next ? '下一課:第 ' + next.no + ' 課 ' + next.t : s.total ? '點進來看今天練什麼' : ''].filter(Boolean);
   }
   var LANGS = [
     { icon: 'torii', color: 'coral', name: '日文', sub: 'にほんご', sl: 'ja', desc: jpStatus, href: '日文.html' }

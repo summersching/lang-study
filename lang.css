@@ -6,15 +6,15 @@
    標籤顏色:圖解(藍)、表格(琥珀)、比較(紫)
    選取框一律 1px 細藍線(淺色 #2563eb、深色 #5b8cff);不做整條白色橫帶、不加多餘分隔線 */
 :root{
-  --c-green:#2f7d4f;--c-green-bg:#e4f3e9;--c-green-f:#2f7d4f;
+  --c-green:#2e794d;--c-green-bg:#e4f3e9;--c-green-f:#2e794d;
   --c-blue:#2b6cb0;--c-blue-bg:#e3eefb;--c-blue-f:#2b6cb0;
   --c-red:#c0392b;--c-red-bg:#fbe7e4;--c-red-f:#c0392b;
-  --c-orange:#c05621;--c-orange-bg:#fdeee3;--c-orange-f:#c05621;
+  --c-orange:#b14f1e;--c-orange-bg:#fdeee3;--c-orange-f:#b14f1e;
   --c-purple:#6b46c1;--c-purple-bg:#efe9fb;--c-purple-f:#6b46c1;
   --c-pink:#b83280;--c-pink-bg:#fbe6f1;--c-pink-f:#b83280;
   --lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f);
   --tag-diag:#2b6cb0;--tag-table:#a0620b;--tag-cmp:#6b46c1;
-  --ok:#1f8a4c;--okbg:rgba(31,138,76,.11);--no:#c0453a;--nobg:rgba(192,69,58,.1);
+  --ok:#1c7b44;--okbg:rgba(31,138,76,.11);--no:#ba4338;--nobg:rgba(192,69,58,.1);
   --focus:#2563eb;--hl:rgba(255,196,0,.34)
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -56,13 +56,18 @@ button{font-family:inherit}
    .ju 是「一個詞 + 前後的括號、標點」,整組不換行(詞不會從中間斷開,「 也不會落單在行尾) */
 .rb{position:relative;display:inline-block;line-height:1;white-space:nowrap;text-indent:0}
 .ju{white-space:nowrap}
+@media(max-width:340px){.ju{display:inline-block;max-width:100%;white-space:normal}}   /* 很小的手機 + 特大字:一組比一行還長時才在裡面換行 */
+.rgap{margin-left:var(--g)}
+html[data-yomi=none] .rgap{margin-left:0}
 .jw.hid{border-bottom:1px dotted var(--sub)}
 html[data-yomi=none] .jw.hid{border-bottom:0}
 .jar{display:inline-block;margin:0 .35em;color:var(--sub)}
 /* 換行:兩行盡量一樣長(不會只剩「か。」掉到下一行);「→ 回答」整段一起換行;中文裡的日文詞不從中間斷 */
 .jv{text-wrap:balance}
 .jans{display:inline-block}
-.zk{word-break:keep-all;overflow-wrap:anywhere}
+.zk{word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;border-radius:4px;transition:background .15s}   /* cursor:iPhone 要有這個,點了才會有反應 */
+.zk.on{background:var(--hl)}
+.egb.no{background:#c2523b}   /* 比共用樣式深一點點,小字才夠清楚(只影響淺色) */
 .rt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:.1em;font-size:.56em;line-height:1.1;white-space:nowrap;
   color:var(--sub);font-weight:500;letter-spacing:0;text-decoration:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 html[data-yomi=none] .rt{display:none}
@@ -287,6 +292,7 @@ table.tbl td .say{margin-left:auto}
 .qfb.ok .qr{color:var(--ok)} .qfb.no .qr{color:var(--no)}
 .qfb p{margin:3px 0 0;font-size:.9rem}
 .qres{text-align:center;padding:10px 0}
+.card.qres{padding:14px 16px 16px}
 .qres .big{font-size:2.2rem;font-weight:800;color:var(--lc);line-height:1.2}
 .qres .msg{margin:6px 0 4px;font-weight:700}
 .qres .stamp-box{display:flex;justify-content:center;margin:10px 0}
@@ -342,3 +348,84 @@ a.lcard:active{transform:scale(.99)}
 .foot a{color:var(--sub)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .egline.ng .jnote{display:inline-block}
+
+/* ---- v2 點讀小卡:按鈕列、漢字小卡連結 ---- */
+.jpbt{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.jpbt .jps{margin-top:0}
+.jps.on{background:var(--lcf);border-color:var(--lcf);color:#fff}
+.jps.on svg{fill:currentColor}
+.jpk{margin-top:7px;font-size:.8rem;color:var(--sub);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.jpk a{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:8px;background:var(--lcb);color:var(--lc);font-weight:800;font-size:1rem;text-decoration:none}
+
+/* ---- v2 測驗:放大的詞、兩欄選項、再試一次、數字拆解 ---- */
+.qshow{text-align:center;font-size:1.9rem;font-weight:800;color:var(--lc);margin:6px 0 14px}
+.qshow .ro{font-size:.9rem;font-weight:600}
+.qopts.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopts.grid .qopt{margin:0;padding:12px 10px;font-size:1.12rem;font-weight:800;justify-content:flex-start}
+.qagain{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:800;color:var(--no);margin-bottom:2px}
+.qagain svg{width:15px;height:15px}
+.qlisten{gap:8px;flex-wrap:wrap}
+.npz{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 2px}
+.npz i{font-style:normal;color:var(--sub);font-weight:800}
+.npc{display:inline-flex;flex-direction:column;align-items:center;line-height:1.35;border:1px solid var(--line);border-radius:10px;padding:3px 9px;background:var(--card);font-size:.92rem}
+.npc b{font-size:.72rem;color:var(--sub);font-weight:700}
+.npc.irr{border-color:var(--no);background:var(--nobg)}
+.npc.irr b::after{content:" ★";color:var(--no)}
+
+/* ---- v2 從下面滑上來的面板(跟讀、漢字、假名、出示卡共用) ---- */
+html.sh-open{overflow:hidden}
+.shw{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;animation:shFade .16s}
+.shb{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;outline:none;animation:shUp .2s cubic-bezier(.2,.8,.3,1)}
+.shh{flex:none;display:flex;align-items:center;gap:8px;padding:12px 8px 4px 18px}
+.sht{flex:1;min-width:0;font-weight:800;font-size:1.02rem}
+.shx{flex:none;width:40px;height:40px;border:0;background:none;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.shx svg{width:20px;height:20px}
+.shc{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.shw{align-items:center}.shb{border-radius:20px}}
+@keyframes shFade{from{opacity:0}}
+@keyframes shUp{from{transform:translateY(30px);opacity:.4}}
+.shw.still,.shw.still .shb{animation:none}
+@media (prefers-reduced-motion:reduce){.shw,.shb,.stamp.new{animation:none}}
+
+/* ---- v2 開口練習(跟讀錄音、語音打分) ---- */
+.vseg{margin:2px 0 10px}
+.vtext{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.vcue{font-weight:700;font-size:.95rem;margin-bottom:8px}
+.vj .jl{font-size:1.3rem;font-weight:700}
+.vz{color:var(--sub);font-size:.9rem;margin-top:2px}
+.vtb{margin:10px 0 0}
+.vmain{display:flex;flex-direction:column;align-items:center;margin:16px 0 6px}
+.vmic{width:76px;height:76px;border-radius:50%;border:0;background:var(--lcf);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.vmic svg{width:34px;height:34px}
+.vmic.on{background:var(--c-red-f);animation:vPulse 1.2s infinite}
+@keyframes vPulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}100%{box-shadow:0 0 0 18px rgba(192,57,43,0)}}
+@media (prefers-reduced-motion:reduce){.vmic.on{animation:none;box-shadow:0 0 0 6px rgba(192,57,43,.25)}}
+.vlv{width:150px;height:5px;border-radius:3px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:12px}
+.vlv i{display:block;height:100%;width:0;background:var(--lc);border-radius:3px}
+.vst{min-height:1.6em;margin-top:6px;font-size:.9rem;color:var(--sub);text-align:center}
+.vst.err{color:var(--no);font-weight:700}
+.vres .vtb{justify-content:center}
+.vcmp{margin-top:10px}
+.vrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.8rem;color:var(--sub)}
+.vrow>span{flex:none;width:2.4em;font-weight:800}
+.vrow>b{flex:none;width:4em;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.vwave{flex:1;min-width:0;height:34px;border-radius:8px;background:rgba(127,127,127,.1);overflow:hidden}
+.vwave>div{height:100%;display:flex;align-items:center;gap:1px;border-radius:8px;overflow:hidden}
+.vwave.std>div{background:var(--lcb)}
+.vwave i{flex:1;min-width:1px;background:var(--lc);border-radius:2px}
+.vtip{font-size:.86rem;margin:8px 0 0;text-align:center}
+.vask{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.vask p{font-size:.88rem;margin:4px 0 0}
+.vask .vtb{justify-content:flex-start}
+.vscore{display:flex;align-items:center;gap:14px;margin-top:4px}
+.vpct{flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--lc) calc(var(--p)*1%),rgba(127,127,127,.18) 0);display:flex;align-items:center;justify-content:center}
+.vpct b{width:60px;height:60px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800}
+.vmsg{font-weight:800}
+.vheard{font-size:.86rem;color:var(--sub);margin-top:2px}
+.vwords{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:12px;padding-top:12px;font-size:1.15rem;font-weight:700;line-height:1.9}
+.vwords .w1,.vtip .w1{color:var(--c-orange);text-decoration:underline wavy;text-underline-offset:4px;text-decoration-thickness:1px}
+.vwords .w0,.vtip .w0{color:var(--no);text-decoration:underline;text-underline-offset:4px}
+.vtip .w1,.vtip .w0{font-weight:800}
+.vnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.vnav>span{font-size:.82rem;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
+.vnote{font-size:.76rem;color:var(--sub);margin:12px 0 0;line-height:1.55}

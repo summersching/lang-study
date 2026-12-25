@@ -1,41 +1,48 @@
-/* 語言學習 — Service Worker(離線快取)· v1(2026-12-21)
+/* 語言學習 — Service Worker(離線快取)· v2(2026-12-25)
    ------------------------------------------------------------------
-   更新內容後把 CACHE 的版本號 +1(例 langstudy-v1 → langstudy-v2),手機重新整理就會換成新版。
+   版本號和 ASSETS 由 開發工具/release.py 自動產生,不要手改。
    重要:這個網站和「我的基地 / 考照中心」在同一個網域(summersching.github.io),快取空間是共用的,
      · 這裡清舊快取時只刪自己的(名字開頭是 langstudy-),不碰別人的;
      · 如果別的網站把這裡的快取刪了,頁面每次打開會送 'heal'(pwa.js),這裡發現缺檔就補回來。
-   抓檔方式:HTML 網路優先(有網路一律拿最新頁面,離線才用快取);lock_config.js 網路優先;其他(JS、CSS、圖)快取優先。 */
-const CACHE = 'langstudy-v1';
+   抓檔方式:全部先用手機裡存好的(在店裡訊號很弱、沒網路,都是一點就開),沒存到的才上網拿。
+     · 頁面引用的 JS、CSS 後面有 ?v=版本號,頁面和程式一定是同一版;
+     · lock_config.js:先用存好的,同時上網拿最新的存起來,下一頁就生效。
+   更新:瀏覽器每次換頁都會檢查 sw.js 有沒有變。新版的檔案全部存好才換過去(中途斷線就先用舊版,下次再接著下載缺的),
+     頁面會跳「有新版內容」(pwa.js);再點任何一頁就是新版。上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
+const CACHE = 'langstudy-v2';
 const PREFIX = 'langstudy-';
 const ASSETS = [
-  './', 'index.html', '日文.html', '日文課.html', '出處與授權.html', 'manifest.json',
-  'ui.css', 'lang.css', 'prefs.js', 'icons.js', 'art.js', 'lock_config.js', 'lock.js', 'pwa.js',
-  'jp_dict.js', 'jp_core.js', 'jp_lessons.js', 'jp_lesson.js',
-  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'
+  './', 'index.html', '日文.html', '出處與授權.html', '日文假名.html', '日文出示卡.html', '日文數字.html', '日文日記.html', '日文漢字.html', '日文紀錄.html',
+  '日文複習.html', '日文角色扮演.html', '日文課.html', 'manifest.json', 'lock_config.js', 'apple-touch-icon.png', 'icon-192.png',
+  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=2', 'prefs.js?v=2', 'icons.js?v=2', 'jp_dict.js?v=2', 'jp_core.js?v=2',
+  'jp_store.js?v=2', 'jp_lessons.js?v=2', 'pwa.js?v=2', 'ui.css?v=2', 'lang.css?v=2', 'art.js?v=2', 'jp_num.js?v=2',
+  'jp_diary.js?v=2', 'jp_kanji.js?v=2', 'jp_kana.js?v=2', 'jp_bank.js?v=2', 'jp_quiz.js?v=2', 'jp_ui.js?v=2', 'jp_voice.js?v=2',
+  'pages.css?v=2', 'pg_home.js?v=2', 'pg_kana.js?v=2', 'jp_cards.js?v=2', 'pg_cards.js?v=2', 'pg_num.js?v=2', 'pg_diary.js?v=2',
+  'pg_kanji.js?v=2', 'pg_log.js?v=2', 'pg_review.js?v=2', 'pg_role.js?v=2', 'jp_lesson.js?v=2'
 ];
-function fill(c, onlyMissing) {
-  return Promise.allSettled(ASSETS.map(u => (onlyMissing ? c.match(u) : Promise.resolve(null))
-    .then(hit => hit || c.add(new Request(u, { cache: 'no-cache' })))));
+function fill(c) {
+  return Promise.allSettled(ASSETS.map(u => c.match(u).then(hit => hit || c.add(new Request(u, { cache: 'no-cache' })))));
 }
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => fill(c, false)));
+  e.waitUntil(caches.open(CACHE).then(fill).then(r => {
+    if (r.some(x => x.status === 'rejected')) throw new Error('還有檔案沒存好,下次打開再接著下載');
+  }));
 });
+const num = k => +k.slice(PREFIX.length + 1) || 0;   /* langstudy-v12 → 12 */
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.indexOf(PREFIX) === 0 && k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then(keys => {
+      const mine = keys.filter(k => k.indexOf(PREFIX) === 0 && k !== CACHE), last = Math.max(0, ...mine.map(num).filter(n => n < num(CACHE)));
+      return Promise.all(mine.filter(k => num(k) !== last).map(k => caches.delete(k)));
+    }).then(() => self.clients.claim())
   );
 });
 /* 頁面打開時送來 'heal':快取被別人刪掉或缺檔時補回來(有網路才補得到) */
 self.addEventListener('message', e => {
-  if (e.data && e.data.type === 'heal') e.waitUntil(caches.open(CACHE).then(c => fill(c, true)));
+  if (e.data && e.data.type === 'heal') e.waitUntil(caches.open(CACHE).then(fill));
 });
-function put(req, res) {
-  if (res && res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-  return res;
-}
+const mine = (req, o) => caches.open(CACHE).then(c => c.match(req, o));
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -43,15 +50,20 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isHTML) {
-    /* 日文課.html?id=… 離線時用不看 ? 後面的快取(同一個頁面) */
-    e.respondWith(fetch(req).then(res => put(req, res))
-      .catch(() => caches.match(req).then(hit => hit || caches.match(req, { ignoreSearch: true })).then(hit => hit || caches.match('index.html'))));
+    /* 日文課.html?id=… 用不看 ? 後面的那一份(同一個頁面);沒存過又沒網路就回首頁 */
+    e.respondWith(mine(req, { ignoreSearch: true }).then(hit => hit || fetch(req).catch(() => mine('index.html').then(x => x || Response.error()))));
     return;
   }
   if (/\/lock_config\.js$/.test(url.pathname)) {
-    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => put(req, res)).catch(() => caches.match(req)));
+    const net = fetch(req.url, { cache: 'no-cache' }).then(res => {
+      if (!res.ok) return res;
+      const copy = res.clone();
+      return caches.open(CACHE).then(c => c.put(req, copy)).then(() => res);
+    });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(mine(req).then(hit => hit || net));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => put(req, res))
-    .catch(() => caches.match(req, { ignoreSearch: true }))));
+  /* 完全一樣的網址(含 ?v=)才算;上一版留著的也找得到。都沒有就上網;沒網路時拿不看 ?v= 的頂著用 */
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).catch(() => caches.match(req, { ignoreSearch: true }).then(x => x || Response.error()))));
 });

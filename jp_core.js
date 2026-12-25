@@ -11,15 +11,17 @@
    功能:
      JP.parse(標記) 詞的陣列 · JP.html(標記, 選項) 畫面用的 HTML · JP.rich(中文混日文) · JP.plain(標記) 朗讀用的純文字
      JP.romaji(假名) 羅馬拼音(長音寫成 ou、ii,例:おとうさん → otousan;助詞は/を/へ 依字典寫成 wa/o/e)
-     JP.say(文字, {pitch, voice, onend}) 用手機內建日文語音念(語速看設定)· JP.stop() 停止
-     點讀:點 .jw(可點的詞)→ 小卡(讀音、羅馬拼音、中文、詞性、原形)並念出來
+     JP.say(文字, {pitch, voice, rate, onstart, onend}) 用手機內建日文語音念(語速看設定)· JP.stop() 停止
+     JP.warm() 在按鈕的點擊裡先叫醒語音(iPhone 規定第一次發音要在點擊當下)· JP.mk(字典鍵) 做出帶讀音的標記
+     點讀:點 .jw(可點的詞)→ 小卡(讀音、羅馬拼音、中文、詞性、原形、加入單字本、漢字小卡)並念出來
      讀音顯示:html[data-yomi] = kana 漢字上標假名(預設)/ roma 再加羅馬拼音 / none 不標(點了才看)
      遮住中文 / 日文:區塊加 .hz / .hj,點被遮住的那句可以偷看(再點一次遮回去)
      進度:JP.prog(課) / JP.progSet(課, 修改函式)
    設定放在右上角「Aa」(prefs.js 讀 PREFS_EXTRA):日文讀音、朗讀速度
    儲存:localStorage lang_jp_yomi、lang_jp_rate、lang_jp_prog(全部 lang_ 開頭,和考照 App 同一個網域,避免撞名)
    朗讀用瀏覽器內建的 Web Speech API,沒有錄音檔、免費。有內建(離線)日文語音時只用內建的;沒有才用瀏覽器提供的線上語音。
-   變更履歷:v1 (2026-12-21) 初版(第 1 課「超商」);讀音改成不撐開字距的標法(.rb/.rt)、數字不標讀音;
+   變更履歷:v2 (2026-12-23) 點讀小卡加「加入單字本」與漢字小卡連結;JP.mk、JP.warm;朗讀可以指定語速與開始通知
+             v1 (2026-12-21) 初版(第 1 課「超商」);讀音改成不撐開字距的標法(.rb/.rt)、數字不標讀音;
              JP.zh() 中文裡的假名改用日文字型;〔句子〕自動加「」 */
 (function (root) {
   'use strict';
@@ -51,7 +53,7 @@
       if (ch.charAt(0) === '#') { out.push({ t: 'note', s: ch.slice(1) }); return; }
       if (ch === '___') { out.push({ t: 'blank' }); return; }
       if (PUNCT.test(ch)) { out.push({ t: 'punct', s: ch }); return; }
-      var kv = splitKey(ch), body = kv[0], s = '', r = '', h = '', okR = true, hid = false;
+      var kv = splitKey(ch), body = kv[0], s = '', r = '', h = '', okR = true, hid = false, oa = -1, oz = 0;   /* oa、oz:讀音比字長時,左右各凸出幾個字寬 */
       body.replace(/\{([^|}]+)\|([^}]+)\}|([^{]+)/g, function (_, kj, rd, txt) {
         if (kj) {
           s += kj; r += rd;
@@ -59,17 +61,18 @@
              含數字或英文字母的(例 680円、IC)不標:讀音太長會蓋到旁邊的字;詞下面加虛線(.hid),點一下就看得到 */
           var skip = /[0-9０-９A-Za-z]/.test(kj);
           if (skip) hid = true;
+          oz = skip ? 0 : Math.max(0, (rd.length * .56 - kj.length) / 2); if (oa < 0) oa = oz;
           h += skip ? esc(kj) : '<span class="rb">' + esc(kj) + '<span class="rt" aria-hidden="true">' + esc(rd) + '</span></span>';
           return '';
         }
-        s += txt; h += esc(txt);
+        s += txt; h += esc(txt); oz = 0; if (oa < 0) oa = 0;
         for (var i = 0; i < txt.length; i++) {
           var c = txt.charAt(i);
           if (/[㐀-鿿々]/.test(c)) okR = false; else r += c;
         }
         return '';
       });
-      out.push({ t: 'w', s: s, r: okR ? r : '', h: h, k: kv[1] || s, hid: hid });
+      out.push({ t: 'w', s: s, r: okR ? r : '', h: h, k: kv[1] || s, hid: hid, oa: Math.max(0, oa), oz: oz });
     });
     return out;
   }
@@ -106,13 +109,28 @@
   }
   var PRO = { '。': '.', '、': ',', '!': '!', '?': '?', '!': '!', '?': '?', '「': '“', '」': '”', '『': '“', '』': '”', '…': '...', '→': '→', '〜': '~', '・': '·' };
   /* 數字的讀音照位數分開,比較好讀:せんさんびゃくはちじゅうえん → せん さんびゃく はちじゅう えん */
-  function numSp(s, r) { return /[0-9０-９]/.test(s) ? String(r).replace(/(まん|せん|ぜん|ひゃく|びゃく|ぴゃく|じゅう)(?=.)/g, '$1 ') : r; }
+  function numSp(s, r) { return /[0-9０-９]/.test(s) ? String(r).replace(/(まん|せん|ぜん|ひゃく|びゃく|ぴゃく|じゅう|がつ|じ(?=はん))(?=.)/g, '$1 ') : r; }
+  /* 動詞、形容詞變化很長時,羅馬拼音在補助動詞前面空一格,比較好讀;「てはいけない」的は念 wa。
+     例:いれてはいけない → いれて わ いけない、もっていなかった → もって いなかった、ひらこうとする → ひらこう と する */
+  function auxSp(r, e, b) {
+    r = k2h(r); e = e || {};
+    var st = '', sr = e.r || b || '';
+    if (/する$/.test(b || '') && b.length > 2) { st = k2h(sr).replace(/する$/, ''); if (r.indexOf(st) === 0 && r.length > st.length) r = st + ' ' + r.slice(st.length); }
+    if (/な形容詞/.test(e.p || '') && /に$/.test(r)) r = r.replace(/に$/, ' に');
+    return r.replace(/^もってかえ/, 'もって かえ')
+      .replace(/なければ(なり|なら)/, 'なければ $1')
+      .replace(/([てで])は(いけ)/, '$1 わ $2')
+      .replace(/([てで])も(いい)/, '$1 も $2')
+      .replace(/([てで])(しまい|しまう|しまっ|くれ|くだ|あげ|みま|みた|みる|いま|いた|いな|いる|おき|おく)/, '$1 $2')
+      .replace(/([おこそとのほもよろごぞどぼぽ]う)と(し|する)/, '$1 と $2');
+  }
   function tokRo(t) {
     if (t.t === 'punct') return t.s.split('').map(function (c) { return PRO[c] || ''; }).join('');
     if (t.t !== 'w') return '';
     var e = dict()[t.k];
     if (e && e.ro && t.s === base(t.k)) return e.ro;
-    return romaji(numSp(t.s, t.r || (e && t.s === base(t.k) ? (e.r || t.s) : '')));
+    var r = t.r || (e && t.s === base(t.k) ? (e.r || t.s) : '');
+    return romaji(auxSp(numSp(t.s, r), t.s === base(t.k) && !/する$/.test(t.k) ? null : e, base(t.k)));
   }
   function roLine(toks) {
     var out = '';
@@ -126,25 +144,33 @@
       } else out += (out && !/[“\s]$/.test(out) ? ' ' : '') + r;
     });
     out = out.replace(/\s+/g, ' ').trim().replace(/([.?!→]\s+)([a-z])/g, function (_, a, b) { return a + b.toUpperCase(); });
-    return out.charAt(0).toUpperCase() + out.slice(1);
+    return out.replace(/^[“(.\s]*[a-z]/, function (x) { return x.toUpperCase(); });
   }
   /* 朗讀用的純文字(→ 換成句號,讓語音停一下) */
   function plain(m) {
     return parse(m).map(function (t) { return t.t === 'w' ? t.s : t.t === 'punct' ? (t.s === '→' ? '。' : t.s) : ''; }).join('');
   }
+  var TAIL = /^(は|が|を|に|で|と|の|も|へ|か|や|ね|よ|な|だ|です|から|まで|より|だけ|でも|には|では|ので|のに|さん|ちゃん)$/;
   /* 畫面用的 HTML:o.noRt 不標讀音、o.noTap 不能點、o.noRo 不要羅馬拼音行、o.inline 羅馬拼音放在後面括號裡 */
   function html(m, o) {
     o = o || {};
     var toks = parse(m), D = dict();
-    /* 一個詞連同前面的開括號、後面的標點包成一組(.ju 不換行),括號、句號才不會落單在行首或行尾 */
-    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '';
+    /* 一個詞連同前面的開括號、後面的標點包成一組(.ju 不換行),括號、句號才不會落單在行首或行尾;
+       助詞、です 這種短的跟前面的詞同一組(日文照「文節」換行),行首才不會是「を」「に」 */
+    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '', len = 0, pz = 0;   /* len:上一組現在幾個字(0=不能再接);pz:上一個詞的讀音往右凸出多少 */
     toks.forEach(function (t) {
-      var piece = '';
+      var piece = '', oz = 0;
       if (t.t === 'w') {
         var inner = o.noRt ? esc(t.s) : t.h;
         if (D[t.k] && !o.noTap) piece = '<span class="jw' + (t.hid && !o.noRt ? ' hid' : '') + '" role="button" tabindex="0" data-k="' + esc(t.k) + '" data-s="' + esc(t.s) + '" data-r="' + esc(t.r) + '">' + inner + '</span>';
         else piece = '<span class="jx">' + inner + '</span>';
-      } else if (t.t === 'punct') {
+        var gap = pz + t.oa; if (pz && gap > .04 && !o.noRt && /^<span class="rb">/.test(t.h)) piece = '<span class="rgap" style="--g:' + gap.toFixed(2) + 'em">' + piece + '</span>';   /* 兩個長讀音緊鄰:中間讓一點空間 */
+        pz = t.oz;
+        if (len && !open && TAIL.test(t.s) && len + t.s.length <= (t.s === 'か' ? 11 : 8)) { units[units.length - 1] += piece; len += t.s.length; return; }
+        units.push(open + piece); open = ''; len = t.s.length; return;
+      }
+      if (!(t.t === 'punct' && /^[」』))]+$/.test(t.s))) len = 0; pz = 0;   /* 」後面的助詞也跟著(「大丈夫です」の) */
+      if (t.t === 'punct') {
         var ph = '<span class="jpn' + (t.s === '→' ? ' jar' : '') + '">' + esc(t.s) + '</span>';
         if (/^[「『((〔【]+$/.test(t.s)) { open += ph; return; }
         if (units.length && /^[」』))〕】、。,.!?!?…~〜ー]+$/.test(t.s)) { units[units.length - 1] += ph; return; }
@@ -168,7 +194,14 @@
   }
   /* 中文字串:跳脫 HTML,並把裡面的假名包成 lang="ja"(中文字型的假名字距很寬,改用日文字型) */
   var KANA = /[\u3040-\u30ff\u31f0-\u31ff\u301c\uff66-\uff9f]+(?:[\u4e00-\u9fff\u3005]{1,2}[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]+)*/g;
-  function zh(t) { return esc(t).replace(KANA, function (k) { return '<span class="zk" lang="ja">' + k + '</span>'; }); }
+  /* 括號裡(或整串)就是一句日文、而且漢字開頭的(「大丈夫です」),連漢字一起包;含「形、的、是…」的是中文說明,只包假名 */
+  var JPQ = /([「『((/]|^)([\u4e00-\u9fff\u3005]{1,4}[\u3041-\u309f][\u3041-\u309f\u30a0-\u30ff\u4e00-\u9fff\u3005]*)(?=[」』))/]|$)/g, NOTJP = /^[和跟給在]|形|去掉|的|是|不|了|加|念|個|有|沒|小[っゃゅょ]/;
+  function zk(k) { return '<span class="zk" lang="ja">' + k + '</span>'; }
+  function zh(t) {
+    var keep = [];
+    return esc(t).replace(JPQ, function (m, a, b) { return NOTJP.test(b) ? m : a + '\u0001' + (keep.push(b) - 1) + '\u0002'; })
+      .replace(KANA, zk).replace(/\u0001(\d+)\u0002/g, function (_, i) { return zk(keep[i]); });
+  }
   /* 中文說明(可混〔日文標記〕與 **粗體**)。
      〔〕裡是一句話(兩個詞以上,或以。?!結尾)時,畫面上自動加「」並拿掉句尾的。(中文裡引用日文比較好讀);
      前後已經有「」的不再加 */
@@ -187,9 +220,19 @@
       return zh(part).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
     }).join('');
   }
+  /* 字典鍵 → 標記,漢字部分配上讀音(例:温める + あたためる → {温|あたた}める;いる:需要 → いる=いる:需要) */
+  var KJ = /[㐀-鿿々0-9０-９A-Za-z]/;
+  function mk(k) {
+    var b = base(k), r = (dict()[k] || {}).r || '', tail = b !== k ? '=' + k : '';
+    if (!r || !KJ.test(b)) return b + tail;
+    var runs = b.match(/[㐀-鿿々0-9０-９A-Za-z]+|[^㐀-鿿々0-9０-９A-Za-z]+/g);
+    var m = new RegExp('^' + runs.map(function (x) { return KJ.test(x) ? '(.+?)' : '(' + k2h(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')'; }).join('') + '$').exec(k2h(r)), i = 0;
+    if (!m) return '{' + b + '|' + r + '}' + tail;
+    return runs.map(function (x, n) { var len = m[n + 1].length, rd = r.substr(i, len); i += len; return KJ.test(x) ? '{' + x + '|' + rd + '}' : x; }).join('') + tail;
+  }
   function today() { var d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
 
-  var API = { parse: parse, romaji: romaji, roLine: roLine, plain: plain, html: html, rich: rich, zh: zh, esc: esc, base: base, k2h: k2h, today: today, dict: dict };
+  var API = { mk: mk, parse: parse, romaji: romaji, roLine: roLine, plain: plain, html: html, rich: rich, zh: zh, esc: esc, base: base, k2h: k2h, today: today, dict: dict };
   root.JP = API;
   if (typeof document === 'undefined') return;   // 開發工具(Node)只用上面這些
 
@@ -237,6 +280,7 @@
       u.lang = 'ja-JP'; u.rate = o.rate || rate(); u.pitch = o.pitch || 1;
       var n = VOICES.length ? 0 : loadVoices();
       if (VOICES.length) u.voice = VOICES[(o.voice || 0) % VOICES.length];
+      if (o.onstart) u.onstart = o.onstart;
       if (o.onend) { var done = false, fin = function () { if (done) return; done = true; o.onend(); }; u.onend = fin; u.onerror = fin; }
       if (busy) SAYT = setTimeout(function () { root.speechSynthesis.speak(u); }, 80); else root.speechSynthesis.speak(u);
       /* 語音清單有載到、但沒有日文語音時,提示一次(有些手機清單不完整,所以只說「如果聽不到」) */
@@ -246,6 +290,13 @@
       }, 1500);
       return true;
     } catch (e) { return false; }
+  }
+  /* iPhone 規定第一次發音要在「點擊當下」呼叫;之後要隔一下才念的(例如出題後自動播放),先在按鈕的點擊裡叫一次 */
+  var WARM = false;
+  function warm() {
+    if (WARM || !root.speechSynthesis || !root.SpeechSynthesisUtterance) return;
+    WARM = true;
+    try { var u = new SpeechSynthesisUtterance('あ'); u.lang = 'ja-JP'; u.volume = 0; u.rate = 1.5; root.speechSynthesis.speak(u); } catch (e) {}
   }
   function stop() { clearTimeout(SAYT); STOPT = Date.now(); try { root.speechSynthesis.cancel(); } catch (e) {} }
 
@@ -264,35 +315,54 @@
     if (POP) { POP.parentNode && POP.parentNode.removeChild(POP); POP = null; }
     Array.prototype.forEach.call(document.querySelectorAll('.jw.on'), function (x) { x.classList.remove('on'); });
   }
-  function formOf(s, b) {
+  /* 這個詞現在是什麼變化(點讀小卡用);認不出來就不寫。前面的規則比較長,先比對 */
+  var FORMS = [
+    [/なければなり?ま?せん$|なければならない$/, '必須…'], [/なくてもいい$/, '不必…'], [/[てで]もいい$/, '可以…'], [/[てで]は(いけない|いけません)$/, '不可以…'],
+    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜'], [/[てで]くれました$/, '別人為我做了…'], [/[てで]あげました$/, '我為別人做了…'], [/[てで]みました$/, '試著…了'],
+    [/[てで]いない$/, '沒有…(狀態)'], [/うとしました$/, '正要…'], [/うとする$/, '想要去…'], [/[てで]いなかった$/, '(那時)沒有…'], [/[てで]いたら$/, '正…的時候'], [/[てで]いました$/, '(那時)正…著'], [/[てで]います$/, '正在…、…著'],
+    [/ながら$/, '一邊…一邊'], [/[てで]も$/, '就算…也'], [/ませんでした$/, '過去否定(禮貌)'], [/ません$/, '否定(禮貌)'], [/^お.+します$/, '謙讓說法(我為您…)'], [/ましょうか?$/, '要不要…、…吧'],
+    [/ました$/, '過去(禮貌)'], [/ます$/, 'ます形(禮貌)'], [/なかった$/, '過去否定'], [/ない$/, 'ない形(否定)'], [/れば$|えば$|けば$|せば$/, '如果…']
+  ];
+  function formOf(s, b, p) {
     if (s === b) return '';
-    if (/ませんでした$/.test(s)) return '過去否定(禮貌)';
-    if (/ません$/.test(s)) return '否定(禮貌)';
-    if (/ました$/.test(s)) return '過去(禮貌)';
-    if (/ます$/.test(s)) return 'ます形(禮貌)';
+    var adj = /形容詞/.test(p || ''), i;
+    if (/^でし?た$/.test(s)) return '過去(禮貌)';
+    if (adj) { if (/かった$/.test(s)) return '過去'; if (/くて$/.test(s)) return 'て形(而且、因為)'; if (/に$/.test(s)) return '修飾動詞(…地)'; if (/く$/.test(s)) return '修飾動詞(…地)'; }
+    for (i = 0; i < FORMS.length; i++) if (FORMS[i][0].test(s)) return FORMS[i][1];
+    if (!/動詞/.test(p || '')) return '';
     if (/[てで]$/.test(s)) return 'て形';
-    if (/ない$/.test(s)) return 'ない形(否定)';
     if (/[ただ]$/.test(s)) return 'た形(過去)';
     return '';
   }
+  API.formOf = formOf;
   function icon(n) { return root.ICONS ? root.ICONS.svg(n) : ''; }
+  function starBtn(btn, on) { btn.innerHTML = icon('star') + (on ? '已在單字本' : '加入單字本'); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  /* 這個詞裡有做漢字小卡的字:放連結(頁面有載入 jp_kanji.js 才有) */
+  function kanjiLinks(b) {
+    if (typeof JPKANJI === 'undefined') return '';
+    var seen = {}, ks = b.split('').filter(function (c) { if (!JPKANJI[c] || seen[c]) return false; seen[c] = 1; return true; });
+    return ks.length ? '<div class="jpk">漢字小卡 ' + ks.map(function (c) { return '<a href="日文漢字.html?k=' + encodeURIComponent(c) + '" lang="ja">' + esc(c) + '</a>'; }).join('') + '</div>' : '';
+  }
   function openPop(el) {
     closePop();
     var k = el.getAttribute('data-k'), s = el.getAttribute('data-s'), r = el.getAttribute('data-r') || '', e = dict()[k] || {}, b = base(k);
     if (!r && s === b) r = e.r || s;
     r = numSp(s, r);
-    var ro = (e.ro && s === b) ? e.ro : romaji(r);
-    var f = formOf(s, b);
+    var ro = (e.ro && s === b) ? e.ro : romaji(auxSp(r, s === b && !/する$/.test(b) ? null : e, b));
+    var f = formOf(s, b, e.p);
     var p = document.createElement('div');
     p.className = 'jpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', s + ' 的讀音與意思');
     p.innerHTML = '<button class="jpx" type="button" aria-label="關閉">' + icon('close') + '</button>' +
       '<div class="jpw" lang="ja">' + esc(s) + '</div>' +
       '<div class="jpr"><span lang="ja">' + esc(r) + '</span><span class="jpro">' + esc(ro) + '</span></div>' +
-      (s !== b ? '<div class="jpb">原形 <b lang="ja">' + esc(b) + '</b>' + (e.r && e.r !== b ? '<span lang="ja">(' + esc(e.r) + ')</span>' : '') + (f ? ' · ' + esc(f) : '') + '</div>' : '') +
+      (s !== b ? '<div class="jpb">' + (/[0-9０-９]/.test(s) ? '單位' : '原形') + ' <b lang="ja">' + esc(b) + '</b>' + (e.r && e.r !== b ? '<span lang="ja">(' + esc(e.r) + ')</span>' : '') + (f ? ' · ' + esc(f) : '') + '</div>' : '') +
       '<div class="jpm">' + zh(e.m || '') + '</div>' +
       ((e.p || e.lv) ? '<div class="jpp">' + esc([e.p, e.lv ? '約 ' + e.lv : ''].filter(Boolean).join(' · ')) + '</div>' : '') +
       (e.n ? '<div class="jpnote">' + rich(e.n) + '</div>' : '') +
-      '<button class="jps" type="button">' + icon('speaker') + '再聽一次</button>';
+      kanjiLinks(b) +
+      '<div class="jpbt"><button class="jps" type="button" data-p="say">' + icon('speaker') + '再聽一次</button>' +
+      (root.ST && dict()[k] ? '<button class="jps" type="button" data-p="star"></button>' : '') + '</div>';
+    var st0 = p.querySelector('[data-p="star"]'); if (st0) starBtn(st0, root.ST.starred(k));
     document.body.appendChild(p); POP = p;
     el.classList.add('on');
     /* 位置:詞的下方;下方放不下就放上方;左右不超出畫面 */
@@ -304,13 +374,35 @@
     p.style.left = (left + root.scrollX) + 'px'; p.style.top = (top + root.scrollY) + 'px';
     var sayTxt = (e.sy && s === b) ? e.sy : s;
     say(sayTxt);
-    p.querySelector('.jps').addEventListener('click', function (ev) { ev.stopPropagation(); say(sayTxt); });
+    p.querySelector('[data-p="say"]').addEventListener('click', function (ev) { ev.stopPropagation(); say(sayTxt); });
+    var sb = p.querySelector('[data-p="star"]');
+    if (sb) {
+      sb.addEventListener('click', function (ev) {
+        ev.stopPropagation(); var on = !root.ST.starred(k); root.ST.star(k, on); starBtn(sb, on);
+        toast(on ? '加入單字本,明天開始幫你複習' : '從單字本移除了', 1800);
+        try { document.dispatchEvent(new CustomEvent('jpstar', { detail: { k: k, on: on } })); } catch (e) {}
+      });
+    }
     p.querySelector('.jpx').addEventListener('click', function (ev) { ev.stopPropagation(); closePop(); });
     p.addEventListener('click', function (ev) {
       ev.stopPropagation();
       var w = ev.target.closest && ev.target.closest('.jw');   // 小卡裡的補充說明也能點讀
-      if (w) { var keep = w; setTimeout(function () { openPop(keep); }, 0); }
+      if (w) { var keep = w; setTimeout(function () { openPop(keep); }, 0); return; }
+      var zw = ev.target.closest && ev.target.closest('.zk'); if (zw && !zw.closest(NOZK)) say(zw.textContent.replace(/[〜~\s]/g, ''));
     });
+  }
+  /* 中文說明裡的日文(.zk)也能點:詞庫有這個詞就開小卡,沒有就直接念。
+     按鈕、連結裡的不算;題目裡的也不算(還沒作答,念出來等於給答案) */
+  var NOZK = 'button,a,label,summary,[role="button"],[data-a],[data-act],.qq,.qshow', RK = null;
+  function dictKey(s) {
+    var D = dict(); if (D[s]) return s;
+    if (!RK) { RK = {}; Object.keys(D).forEach(function (k) { var r = D[k].r; if (r && r.length > 2) RK[r] = RK[r] ? '-' : k; }); }   /* 用讀音找:三個字以上、只有一個詞念這樣才算 */
+    return RK[s] && RK[s] !== '-' ? RK[s] : '';
+  }
+  function tapZk(el) {
+    var s = el.textContent.replace(/[〜~\s]/g, ''), k = dictKey(s); if (!s) return;
+    if (k) { if (el.classList.contains('on') && POP) { closePop(); return; } el.setAttribute('data-k', k); el.setAttribute('data-s', base(k)); el.setAttribute('data-r', ''); openPop(el); return; }
+    closePop(); say(s); el.classList.add('on'); setTimeout(function () { el.classList.remove('on'); }, 900);
   }
   document.addEventListener('click', function (ev) {
     var t = ev.target;
@@ -325,13 +417,50 @@
     if (w) { ev.preventDefault(); if (w.classList.contains('on') && POP) { closePop(); return; } openPop(w); return; }
     var sb = t.closest('[data-say]');
     if (sb) { closePop(); say(sb.getAttribute('data-say'), { pitch: parseFloat(sb.getAttribute('data-pitch')) || 1, voice: parseInt(sb.getAttribute('data-voice'), 10) || 0 }); return; }
+    var zw = t.closest('.zk');
+    if (zw && !zw.closest(NOZK)) { tapZk(zw); return; }
     if (POP && !t.closest('.jpop')) closePop();
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') { closePop(); return; }
+    if (ev.key === 'Escape') { if (POP) closePop(); else closeSheet(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.classList && ev.target.classList.contains('jw')) { ev.preventDefault(); ev.target.click(); }
   });
   root.addEventListener('resize', closePop);
+
+  /* ---- 從下面滑上來的面板(跟讀、漢字小卡共用)----
+     sheet({ title, html, cls, onclose }) 回傳面板裡放內容的元素;按 ✕、點外面、Esc、手機的「上一頁」都能關 */
+  var SH = null, AFTER = null;
+  function sheet(o) {
+    var keep = !!(SH && SH.pushed);   /* 從一張面板換到下一張(假名、漢字的上一個 / 下一個):沿用同一筆上一頁紀錄,不然要按好多次「返回」才回得去 */
+    if (SH) shut(false);
+    closePop(); var tt = document.getElementById('toast'); if (tt) tt.classList.remove('on');   /* 剛才的小提示不要蓋在面板的按鈕上 */
+    var w = document.createElement('div');
+    w.className = 'shw' + (keep ? ' still' : '') + (o.cls ? ' ' + o.cls : '');   /* still:換下一張時不再滑一次 */
+    w.innerHTML = '<div class="shb" role="dialog" aria-modal="true" aria-label="' + esc(o.title) + '" tabindex="-1"><div class="shh"><span class="sht">' + zh(o.title) + '</span><button class="shx" type="button" aria-label="關閉">' + icon('close') + '</button></div><div class="shc">' + (o.html || '') + '</div></div>';
+    document.body.appendChild(w);
+    SH = { el: w, onclose: o.onclose, back: document.activeElement };
+    document.documentElement.classList.add('sh-open');
+    if (keep) SH.pushed = true; else try { root.history.pushState({ sh: 1 }, ''); SH.pushed = true; } catch (e) {}
+    w.addEventListener('click', function (ev) { if (ev.target === w || (ev.target.closest && ev.target.closest('.shx'))) closeSheet(); });
+    w.querySelector('.shc').addEventListener('scroll', closePop, { passive: true });
+    w.querySelector('.shb').focus({ preventScroll: true });
+    return w.querySelector('.shc');
+  }
+  function shut(focus) {
+    var s = SH; if (!s) return;
+    SH = null; closePop();
+    s.el.parentNode && s.el.parentNode.removeChild(s.el);
+    document.documentElement.classList.remove('sh-open');
+    if (s.onclose) s.onclose();
+    if (focus && s.back && s.back.focus) try { s.back.focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* then:關好之後才做的事(要換網址的 # 時一定要等關好,不然會被「返回」蓋掉) */
+  function closeSheet(then) {
+    var s = SH; if (typeof then !== 'function') then = null; if (!s) { if (then) then(); return; }
+    shut(true); if (!s.pushed) { if (then) then(); return; }
+    AFTER = then; try { root.history.back(); } catch (e) { AFTER = null; if (then) then(); }
+  }
+  root.addEventListener('popstate', function () { if (SH) shut(true); var f = AFTER; AFTER = null; if (f) f(); });
 
   /* ---- 進度 ---- */
   var PKEY = 'lang_jp_prog';
@@ -339,7 +468,7 @@
   function prog(id) { return progAll()[id] || {}; }
   function progSet(id, fn) { var a = progAll(), p = a[id] || {}; fn(p); a[id] = p; LS.set(PKEY, JSON.stringify(a)); return p; }
 
-  API.say = say; API.stop = stop; API.toast = toast; API.closePop = closePop; API.icon = icon;
+  API.say = say; API.stop = stop; API.warm = warm; API.toast = toast; API.closePop = closePop; API.sheet = sheet; API.closeSheet = closeSheet; API.icon = icon;
   API.yomi = yomi; API.applyYomi = applyYomi; API.rate = rate; API.voices = function () { return VOICES.slice(); };
   API.prog = prog; API.progSet = progSet; API.progAll = progAll; API.LS = LS;
 })(typeof window !== 'undefined' ? window : globalThis);
