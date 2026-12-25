@@ -3,65 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=2"></script>
+<script src="lock.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#8ccff0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1230" media="(prefers-color-scheme: dark)">
 <title>語言學習</title>
-<!-- 語言學習(入口頁)· v1(2026-12-21)
-     我的基地的第二個功能。和我的基地同一個樣子(暖米色、每個功能自己的顏色),一個語言一張卡。
-     順序:日文 → 英文 → 韓文;做好一個才加一張卡,不放「準備中」的空卡片。
-     要加語言:在下面的 LANGS 陣列加一筆 { icon, color, name, desc, href }(icon 是 icons.js 的名稱,color 是 ui.css 的 teal / purple / coral / amber / gray)。
+<!-- 語言學習(入口頁)· v3(2026-12-25)
+     我的基地的第二個功能:一個語言一列車。日文是「小夏號」;順序:日文 → 英文 → 韓文,做好一個才加一列,不放「準備中」的空卡片。
+     要加語言:在下面的 LANGS 陣列加一筆 { name, sub, sl, car(畫火車的函式), desc, href }。插圖在 cars.js。
      返回連結回到我的基地(另一個儲存庫:summersching.github.io/tour-exam/)。 -->
 <style>
-  .hub{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));position:relative}
-  .date{margin:10px 0 0;font-size:.86rem;color:var(--sub)}
-  .hub h1{margin:2px 0 6px;font-size:1.75rem;font-weight:800;letter-spacing:-.01em;line-height:1.3;padding-right:44px}
-  .hub .lead{margin:0;color:var(--sub);font-size:.9rem}
-  .mods{display:grid;grid-template-columns:1fr;gap:12px}
-  .lk{display:flex;align-items:center;gap:13px;background:var(--cb);border-radius:18px;padding:16px;text-decoration:none;color:var(--ink);transition:transform .15s}
-  a.lk:active{transform:scale(.99)}
-  .lk .ic{flex:none;width:48px;height:48px;border-radius:14px;background:var(--c);color:var(--cb);display:flex;align-items:center;justify-content:center}
-  .lk .ic svg{width:27px;height:27px}
-  .lk .tx{flex:1;min-width:0}
-  .lk .nm{display:block;font-weight:800;font-size:1.08rem;line-height:1.35}
-  .lk .nm [lang]{font-size:.78em;font-weight:700;color:var(--sub);margin-left:6px}
-  .lk .ds{display:block;font-size:.84rem;color:var(--c);font-weight:700;margin-top:3px;line-height:1.45}
-  .lk .ds+.ds{color:var(--sub);font-weight:600;margin-top:0}
-  .lk .go{flex:none;color:var(--c);display:flex}
-  .lk .go svg{width:22px;height:22px}
-  .later{margin:14px 2px 0;font-size:.8rem;color:var(--sub)}
-  .hub footer{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--sub);font-size:.8rem}
-  .hub footer a{color:var(--sub)}
+  .lk{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px 13px;text-decoration:none;color:var(--ink);margin:0 0 12px}
+  .lk .nm{display:flex;align-items:baseline;gap:9px;font-weight:800;font-size:1.35rem;line-height:1.35}
+  .lk .nm [lang]{font-size:.92rem;font-weight:700;color:var(--sub)}
+  .lk .nm svg{width:22px;height:22px;margin-left:auto;align-self:center;color:var(--lc)}
+  .lk .tr{display:block;margin:6px 0 7px}
+  .lk .ds{display:block;font-size:.9rem;color:var(--lc);font-weight:700;line-height:1.5}
+  .lk .ds+.ds{color:var(--sub);font-weight:600}
+  .later{margin:0 2px;font-size:.84rem;color:var(--sub)}
+  .hvt .date{margin:0;font-size:.86rem;font-weight:700;opacity:.9}
+  #links{position:relative;z-index:1;margin-top:-14px}
+  .hubf{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:34px;color:var(--sub);font-size:.8rem}
+  .hubf a{color:var(--sub)}
   #lockNow{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--sub);font:inherit;font-weight:700;cursor:pointer;padding:6px 2px}
   #lockNow[hidden]{display:none}
   #lockNow svg{width:16px;height:16px}
-  .back{display:inline-flex;align-items:center;gap:6px;padding:4px 0;color:var(--sub);font-size:.84rem;font-weight:600;text-decoration:none;line-height:1.2}
-  .back::before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 1px 0 3px;border-radius:1px}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=2"></script>
-<script src="icons.js?v=2"></script>
-<script src="jp_dict.js?v=2"></script>
-<script src="jp_core.js?v=2"></script>
-<script src="jp_store.js?v=2"></script>
-<script src="jp_lessons.js?v=2"></script>
-<script src="pwa.js?v=2" defer></script>
-<link rel="stylesheet" href="ui.css?v=2">
-<link rel="stylesheet" href="lang.css?v=2">
+<script src="prefs.js?v=3"></script>
+<script src="icons.js?v=3"></script>
+<script src="cars.js?v=3"></script>
+<script src="jp_dict.js?v=3"></script>
+<script src="jp_core.js?v=3"></script>
+<script src="jp_store.js?v=3"></script>
+<script src="jp_lessons.js?v=3"></script>
+<script src="pwa.js?v=3" defer></script>
+<link rel="stylesheet" href="rail.css?v=3">
+<link rel="stylesheet" href="lang.css?v=3">
+<link rel="stylesheet" href="pages.css?v=3">
 </head>
-<body>
-<main class="hub">
-  <a class="back" href="https://summersching.github.io/tour-exam/">我的基地</a>
-  <p class="date" id="hubDate"></p>
-  <h1>語言學習</h1>
-  <p class="lead">每天一點點:情境會話、點讀發音、圖解和比較。</p>
-  <div class="sec">語言</div>
-  <nav class="mods" id="links" aria-label="語言"></nav>
-  <p class="later">英文、韓文做好後會加在這裡</p>
-  <footer>
+<body data-car="station" data-lc="blue">
+<header class="hv">
+  <div class="scene" id="scene"></div>
+  <div class="wrap top"><a class="hubl" href="https://summersching.github.io/tour-exam/">我的基地</a></div>
+  <div class="wrap hvt">
+    <p class="date" id="hubDate"></p>
+    <h1>語言學習</h1>
+  </div>
+</header>
+<script>CAR.mount(CAR.station());</script>
+<main class="wrap hub">
+  <nav id="links" aria-label="語言"></nav>
+  <p class="later">英文、韓文做好後,會多開兩列車。</p>
+  <footer class="hubf">
     <span>免費 · 無廣告 · 不需註冊</span>
     <a href="出處與授權.html">出處與授權</a>
     <button id="lockNow" type="button" hidden></button>
@@ -72,7 +68,7 @@
 (function () {
   function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  /* 日文卡的即時狀態:第一行今天做了多少,第二行下一步 */
+  /* 日文列車的即時狀態:第一行今天做了多少,第二行下一步 */
   function jpStatus() {
     var L = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], next = L.filter(function (x) { return !JP.prog(x.id).stamp; })[0];
     var s = ST.streak(), due = ST.due().length;
@@ -80,15 +76,14 @@
       due ? '該複習 ' + due + ' 題' : next ? '下一課:第 ' + next.no + ' 課 ' + next.t : s.total ? '點進來看今天練什麼' : ''].filter(Boolean);
   }
   var LANGS = [
-    { icon: 'torii', color: 'coral', name: '日文', sub: 'にほんご', sl: 'ja', desc: jpStatus, href: '日文.html' }
+    { name: '日文', sub: 'にほんご', sl: 'ja', car: function () { return CAR.train(ST.day().q / ST.goal()); }, desc: jpStatus, href: '日文.html' }
   ];
   var D = new Date();
   document.getElementById('hubDate').textContent = (D.getMonth() + 1) + ' 月 ' + D.getDate() + ' 日 週' + '日一二三四五六'[D.getDay()];
   document.getElementById('links').innerHTML = LANGS.map(function (l) {
     var ds = []; try { ds = typeof l.desc === 'function' ? l.desc() : [].concat(l.desc || []); } catch (e) { ds = []; }
-    return '<a class="lk" href="' + esc(l.href) + '" style="--c:var(--k-' + l.color + ');--cb:var(--k-' + l.color + '-bg)"><span class="ic">' + IC(l.icon) + '</span>' +
-      '<span class="tx"><span class="nm">' + esc(l.name) + (l.sub ? '<span lang="' + l.sl + '">' + esc(l.sub) + '</span>' : '') + '</span>' +
-      ds.map(function (x) { return '<span class="ds">' + esc(x) + '</span>'; }).join('') + '</span><span class="go">' + IC('chevron') + '</span></a>';
+    return '<a class="lk" href="' + esc(l.href) + '"><span class="nm">' + esc(l.name) + (l.sub ? '<span lang="' + l.sl + '">' + esc(l.sub) + '</span>' : '') + IC('chevron') + '</span>' +
+      (l.car ? '<span class="tr">' + l.car() + '</span>' : '') + ds.map(function (x) { return '<span class="ds">' + esc(x) + '</span>'; }).join('') + '</a>';
   }).join('');
   /* 有設定進入密碼時才顯示「上鎖」 */
   var b = document.getElementById('lockNow');

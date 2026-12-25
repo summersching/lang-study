@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=2"></script>
+<script src="lock.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#566079" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3b435a" media="(prefers-color-scheme: dark)">
 <title>出處與授權 · 語言學習</title>
 <!-- 出處與授權 · v1(2026-12-21)
      列出本站內容從哪裡來、用了哪些資料與授權。之後只要用到開放授權資料(例如辭典、例句、筆順),
@@ -14,11 +14,12 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=2"></script>
-<script src="icons.js?v=2"></script>
-<script src="pwa.js?v=2" defer></script>
-<link rel="stylesheet" href="ui.css?v=2">
-<link rel="stylesheet" href="lang.css?v=2">
+<script src="prefs.js?v=3"></script>
+<script src="icons.js?v=3"></script>
+<script src="cars.js?v=3"></script>
+<script src="pwa.js?v=3" defer></script>
+<link rel="stylesheet" href="rail.css?v=3">
+<link rel="stylesheet" href="lang.css?v=3">
 <style>
   .lic h3{margin:0 0 6px}
   .lic p,.lic li{font-size:.92rem}
@@ -26,17 +27,23 @@
   .lic li{margin:5px 0}
 </style>
 </head>
-<body data-lc="blue">
-<header><div class="wrap">
-  <a class="hubl" href="index.html">語言學習</a>
-  <h1>出處與授權</h1>
-  <p>這個網站免費、沒有廣告,內容都是自己寫的;查證用的公開資料列在這裡。</p>
-</div></header>
+<body data-car="depot" data-lc="steel">
+<header>
+  <div class="wrap top"><a class="hubl" href="index.html">語言學習</a></div>
+  <div class="scene" id="scene"></div>
+  <div class="hdw"><div class="wrap">
+    <p class="carno" id="carno"></p>
+    <h1>出處與授權</h1>
+    <p>這個網站免費、沒有廣告,內容都是自己寫的;查證用的公開資料列在這裡。</p>
+  </div></div>
+</header>
+<script>CAR.mount();</script>
 <main class="wrap">
   <section class="card lic">
     <h3>內容</h3>
     <ul>
-      <li>課程的句子、對話、日記、角色扮演劇本、出示卡、解說、技巧、漢字記法、測驗題,都是為這個網站新寫的,沒有照抄教科書、補習班講義或其他學習書。</li>
+      <li>課程的句子、對話、日記、角色扮演劇本、出示卡、拼音和重音的說明、技巧、漢字記法、測驗題,都是為這個網站新寫的,沒有照抄教科書、補習班講義或其他學習書。</li>
+      <li>「小夏號」火車、九節車廂、車站和風景都是本站自己設計、用程式畫的,不是任何真實的列車、鐵路公司或卡通裡的火車。</li>
       <li>角色(小夏、<span lang="ja">ハル</span>、<span lang="ja">ふく</span>先生)是原創角色;頭像、印章和圖示是本站自己畫的。</li>
       <li>五十音手寫練習的筆畫是本站自己一筆一筆畫的,沒有用別人的字帖、字型檔或筆順資料檔。</li>
       <li>畫面上的字用你手機本身的字型,沒有放字型檔;沒有圖片、錄音、影片素材,網站程式也沒有用外部套件。</li>
@@ -45,7 +52,7 @@
   </section>
   <section class="card lic">
     <h3>發音</h3>
-    <p>發音用瀏覽器本身的朗讀功能(Web Speech API)即時念出來,沒有錄音檔,免費。</p>
+    <p>發音用瀏覽器本身的朗讀功能(Web Speech API)即時念出來,沒有錄音檔,免費。「哼一次」「數拍子」的聲音是網頁自己即時產生的,也沒有聲音檔。</p>
     <ul>
       <li>手機或電腦有內建日文語音:只用內建的,沒有網路也能念。</li>
       <li>沒有內建日文語音、但瀏覽器有提供線上的日文語音(例如電腦版 Chrome):會用線上的,念的那一句會傳到提供語音的公司產生聲音。</li>
@@ -63,6 +70,7 @@
     <p>只取事實、改寫成自己的話,沒有照抄原文。查證日期 2026 年 12 月。</p>
     <ul>
       <li>漢字的音讀、訓讀:<a href="https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/joyokanjisakuin/index.html" target="_blank" rel="noopener">日本文化廳 <span lang="ja">常用漢字表の音訓索引</span></a></li>
+      <li>單字的重音(東京口音):逐詞查 <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a> 的發音欄,只取「第幾拍後面降下來」這個數字;<span lang="ja">〜ます</span>等變化形照一般規則標。查不到的詞不標。</li>
       <li>五十音每個字幾畫:<a href="https://eleschool-compass.com/contents/kakijun/hiragana.html" target="_blank" rel="noopener">平假名筆順一覽</a>、<a href="https://eleschool-compass.com/contents/kakijun/katakana.html" target="_blank" rel="noopener">片假名筆順一覽</a>(<span lang="ja">エレスクールコンパス</span>);<span lang="ja">ヒ</span>的第一筆方向:<a href="https://en.wikipedia.org/wiki/Hi_(kana)" target="_blank" rel="noopener">Wikipedia: Hi (kana)</a></li>
       <li>食物過敏標示的品項(9 種必須、20 種建議,2026 年 4 月起):<a href="https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/" target="_blank" rel="noopener">日本消費者廳</a>、<a href="https://www.city.fukuoka.lg.jp/hofuku/hokensho/shokuhinanzen/allergy_hyouji.html" target="_blank" rel="noopener">福岡市</a>、<a href="https://www.city.sendai.jp/sekatsuese-shokuhin/cashew-pistachio.html" target="_blank" rel="noopener">仙台市</a></li>
       <li>緊急電話和旅客專線:<a href="https://www.japan.travel/tw/plan/hotline/" target="_blank" rel="noopener">日本觀光局 旅客專線</a>、<a href="https://www.jnto.go.jp/emergency/eng/mi_guide.html" target="_blank" rel="noopener">日本觀光局 就醫指南</a></li>
@@ -73,11 +81,12 @@
   </section>
   <section class="card lic">
     <h3>開放授權資料</h3>
-    <p>目前沒有使用。之後如果用到(例如開放授權的辭典或例句),會在這裡寫出資料名稱、作者或單位、授權條款和連結,並照授權條件標示。</p>
+    <p>重音數字查自 Wiktionary,由 Wiktionary 的編輯者們整理,內容採 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">創用 CC 姓名標示-相同方式分享 4.0</a>。本站只查個別單字的重音這項事實,沒有複製它的文字或整份資料,線條和車廂圖是自己畫的。</p>
+    <p>其他內容沒有使用開放授權資料。之後如果用到(例如辭典或例句),會在這裡寫出資料名稱、作者或單位、授權條款和連結,並照授權條件標示。</p>
   </section>
   <section class="card lic">
     <h3>名稱與商標</h3>
-    <p>說明裡提到的手機、瀏覽器、公司和考試名稱,只是用來說明怎麼操作或大概程度,權利屬於各自的所有人。這個網站和這些公司、日本語能力試驗的主辦單位,以及上面列出的機關都沒有關係,也沒有經過他們認可。</p>
+    <p>說明裡提到的手機、瀏覽器、公司、網站和考試名稱,只是用來說明怎麼操作或大概程度,權利屬於各自的所有人。這個網站和這些公司、日本語能力試驗的主辦單位,以及上面列出的機關都沒有關係,也沒有經過他們認可。</p>
   </section>
   <section class="card lic">
     <h3>隱私</h3>
@@ -90,7 +99,7 @@
     <h3>使用提醒</h3>
     <p>出示卡的過敏說明只是幫忙溝通,不能代替醫療建議;電話、免稅和收費規定可能會改,出發前請看官方網站。</p>
   </section>
-  <div class="foot"><span>語言學習 v2 · 2026-12-25</span><a href="日文.html">回日文</a></div>
+  <div class="foot"><span>語言學習 v3 · 2026-12-25</span><a href="日文.html">回日文</a></div>
 </main>
 </body>
 </html>

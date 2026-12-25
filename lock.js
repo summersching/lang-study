@@ -11,6 +11,7 @@
    APPLOCK.lock()     立即上鎖(清除這台裝置的記住狀態並重新整理)
    注意:這是網站入口的門鎖,擋住不知道密碼的人使用;題庫檔案本身仍放在公開的 GitHub 專案上。
    變更履歷:
+     語言學習 v3 (2026-12-25) 只改長相(天空底色、小夏號圖示);比對方式、記住的方式和考照 App 完全一樣
      v342 (2026-11-25) 上鎖畫面的 class 改成 al- 開頭並寫明 display:首頁的 .lk / .ic / .go 樣式會蓋過來,
                        手機上「請輸入密碼」被擠成直排、輸入框很窄、「進入」超出畫面
      v132 (2026-10-06) 畫面簡化為「請輸入密碼 / 輸入框 / 進入」;一律記住這台裝置(不再勾選、不再 30 天到期);
@@ -54,17 +55,17 @@
     'html.app-locked body{visibility:hidden!important;overflow:hidden!important}' +
     'html.app-locked #appLock{visibility:visible!important}' +
     '#appLock{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;' +
-    'background:linear-gradient(160deg,#1e3a8a,#0f766e);font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}' +
-    '#appLock .al-box{display:block;width:100%;max-width:340px;background:#fff;color:#1c2330;border-radius:20px;padding:26px 22px 22px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}' +
-    '#appLock .al-ic{display:block;font-size:2.4rem;line-height:1}#appLock h1{display:block;font-size:1.2rem;font-weight:800;line-height:1.35;letter-spacing:0;color:inherit;margin:10px 0 16px}' +
+    'background:linear-gradient(180deg,#62bdea,#d8f1fb 62%,#66b97a 62.2%,#2f8f5d);font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}' +
+    '#appLock .al-box{display:block;width:100%;max-width:340px;background:#fff;color:#1c2447;border-radius:20px;padding:24px 22px 22px;box-shadow:0 14px 40px rgba(20,40,90,.28);text-align:center}' +
+    '#appLock .al-ic{display:block;width:84px;height:84px;margin:0 auto}#appLock h1{display:block;font-size:1.2rem;font-weight:800;line-height:1.35;letter-spacing:0;color:inherit;margin:10px 0 16px}' +
     '#appLock input[type=password]{display:block;margin:0;width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;color:#1c2330;background:#fff}' +
     '#appLock input[type=password]:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.18)}' +
-    '#appLock button.al-go{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:1rem;font-weight:800;color:#fff;background:#2563eb;cursor:pointer;margin-top:12px;font-family:inherit}' +
+    '#appLock button.al-go{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:1rem;font-weight:800;color:#fff;background:#2058b8;cursor:pointer;margin-top:12px;font-family:inherit}' +
     '#appLock button.al-go:disabled{opacity:.6;cursor:default}' +
     '#appLock .al-err{color:#c62a2a;font-size:.85rem;font-weight:700;margin-top:10px}#appLock .al-err:empty{margin-top:0}' +
     '#appLock .al-shake{animation:lkShake .35s}@keyframes lkShake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}' +
-    '@media (prefers-color-scheme:dark){#appLock .al-box{background:#1b2029;color:#e8edf5}' +
-    '#appLock input[type=password]{background:#12161c;color:#e8edf5;border-color:#334155}#appLock .al-err{color:#ff8080}}';
+    '@media (prefers-color-scheme:dark){#appLock{background:linear-gradient(180deg,#0d1230,#2c3672 62%,#182450 62.2%,#0f1838)}#appLock .al-box{background:#1a2149;color:#eef0fb}' +
+    '#appLock input[type=password]{background:#0f1430;color:#eef0fb;border-color:#46528c}#appLock .al-err{color:#ff8080}}';
   (document.head || root).appendChild(css);
 
   function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
@@ -82,7 +83,7 @@
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-labelledby', 'lkTitle');
     box.innerHTML = '<form class="al-box" autocomplete="on">' +
-      '<div class="al-ic" aria-hidden="true">🔒</div><h1 id="lkTitle">請輸入密碼</h1>' +
+      '<img class="al-ic" src="icon-192.png" width="84" height="84" alt=""><h1 id="lkTitle">請輸入密碼</h1>' +
       '<input type="text" name="username" value="考照App" autocomplete="username" hidden>' +
       '<input type="password" id="lkPw" autocomplete="current-password" enterkeyhint="go" aria-label="密碼" required>' +
       '<button class="al-go" type="submit" id="lkGo">進入</button>' +

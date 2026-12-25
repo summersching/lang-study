@@ -3,57 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=2"></script>
+<script src="lock.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#8ccff0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1230" media="(prefers-color-scheme: dark)">
 <title>日文 · 語言學習</title>
-<!-- 日文首頁 · v2(2026-12-24)
-     今天的練習 → 今日一句 → 情境會話課 → 一項一項練 → 御朱印帳 → 故事的主角 → 聲音與顯示。畫面在 pg_home.js。 -->
+<!-- 日文首頁 · v3(2026-12-25)
+     風景 → 今天的練習 → 小夏號(九節車廂)→ 今日一句 → 下車走走(情境會話課)→ 御朱印帳 → 車上的人 → 聲音與顯示。畫面在 pg_home.js,插圖在 cars.js。 -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=2"></script>
-<script src="icons.js?v=2"></script>
-<script src="art.js?v=2"></script>
-<script src="jp_dict.js?v=2"></script>
-<script src="jp_core.js?v=2"></script>
-<script src="jp_store.js?v=2"></script>
-<script src="jp_num.js?v=2"></script>
-<script src="jp_lessons.js?v=2"></script>
-<script src="jp_diary.js?v=2"></script>
-<script src="jp_kanji.js?v=2"></script>
-<script src="jp_kana.js?v=2"></script>
-<script src="jp_bank.js?v=2"></script>
-<script src="jp_quiz.js?v=2"></script>
-<script src="jp_ui.js?v=2"></script>
-<script src="jp_voice.js?v=2"></script>
-<script src="pwa.js?v=2" defer></script>
-<link rel="stylesheet" href="ui.css?v=2">
-<link rel="stylesheet" href="lang.css?v=2">
-<link rel="stylesheet" href="pages.css?v=2">
+<script src="prefs.js?v=3"></script>
+<script src="icons.js?v=3"></script>
+<script src="cars.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="jp_dict.js?v=3"></script>
+<script src="jp_core.js?v=3"></script>
+<script src="jp_accent.js?v=3"></script>
+<script src="jp_store.js?v=3"></script>
+<script src="jp_num.js?v=3"></script>
+<script src="jp_lessons.js?v=3"></script>
+<script src="jp_diary.js?v=3"></script>
+<script src="jp_kanji.js?v=3"></script>
+<script src="jp_kana.js?v=3"></script>
+<script src="jp_sound.js?v=3"></script>
+<script src="jp_bank.js?v=3"></script>
+<script src="jp_quiz.js?v=3"></script>
+<script src="jp_ui.js?v=3"></script>
+<script src="jp_voice.js?v=3"></script>
+<script src="pwa.js?v=3" defer></script>
+<link rel="stylesheet" href="rail.css?v=3">
+<link rel="stylesheet" href="lang.css?v=3">
+<link rel="stylesheet" href="pages.css?v=3">
 </head>
-<body data-lc="red">
-<header><div class="wrap">
-  <a class="hubl" href="index.html">語言學習</a>
-  <h1>日文 <span class="h1jp" lang="ja">にほんご</span></h1>
-  <p>點任何日文字都會念出來、顯示意思。</p>
-</div></header>
+<body data-car="home" data-lc="blue">
+<header class="hv">
+  <div class="scene" id="scene"></div>
+  <div class="wrap top"><a class="hubl" href="index.html">語言學習</a></div>
+  <div class="wrap hvt">
+    <h1>日文 <span class="h1jp" lang="ja">にほんご</span></h1>
+    <p>點任何日文字都會念出來、顯示意思。</p>
+  </div>
+</header>
+<script>CAR.mount(CAR.view());</script>
 <main class="wrap" id="main">
-  <section class="card" id="today"></section>
-  <section class="card today" id="daily"></section>
+  <section class="tday" id="today"></section>
 
-  <div class="sec">情境會話課</div>
+  <div class="sec">小夏號 <small>點一節車廂,進去練</small></div>
+  <nav class="consist" id="tiles" aria-label="各種練習"></nav>
+
+  <section class="fog" id="daily"></section>
+
+  <div class="sec">下車走走 <small>情境會話課</small></div>
   <div class="segc" id="catf" role="tablist" aria-label="課程分類"></div>
   <div id="lessons"></div>
 
-  <div class="sec">一項一項練</div>
-  <nav class="htiles" id="tiles" aria-label="各種練習"></nav>
-
   <div class="sec">御朱印帳</div>
-  <section class="card" id="stampbook"></section>
+  <div id="stampbook"></div>
 
-  <div class="sec">故事的主角</div>
+  <div class="sec">車上的人</div>
   <section class="card"><div class="cast" id="cast"></div></section>
 
   <div class="sec">聲音與顯示</div>
@@ -74,6 +82,6 @@
     <a href="出處與授權.html">出處與授權</a>
   </div>
 </main>
-<script src="pg_home.js?v=2"></script>
+<script src="pg_home.js?v=3"></script>
 </body>
 </html>

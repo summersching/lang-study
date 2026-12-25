@@ -1,4 +1,4 @@
-/* pg_kana.js — 日文假名.html:五十音 · v1(2026-12-24)
+/* pg_kana.js — 日文假名.html:五十音 · v2(2026-12-25 加「拼音」「連音」「重音」三段,畫面在 pg_sound.js)
    ------------------------------------------------------------------
    五十音表:點一格就念,並打開小卡(筆順動畫、字源、發音技巧、例詞、長得像的字);每一行可以整行念。下面有濁音、拗音、「差一拍」的比較。
    手寫:照著描 / 自己寫。一筆一筆判斷(起點、方向、形狀、筆順),錯了會說原因;寫完會看是不是寫成長得像的字。
@@ -9,12 +9,12 @@
 (function () {
   'use strict';
   var Z = JP.zh, R = JP.rich, H = JP.html, esc = JP.esc, IC = UI.IC, main = document.getElementById('main');
-  var SET = JP.LS.get('lang_jp_kset') === 'k' ? 'k' : 'h', TABS = [['table', '五十音表'], ['write', '手寫'], ['like', '形近字'], ['quiz', '測驗']], cur = '', RUN = null, B = null;
+  var SET = JP.LS.get('lang_jp_kset') === 'k' ? 'k' : 'h', TABS = [['table', '五十音表'], ['spell', '拼音'], ['link', '連音'], ['accent', '重音'], ['write', '手寫'], ['like', '形近字'], ['quiz', '測驗']], cur = '', RUN = null, B = null;
   var MODE = 'trace', ROW = 0, CH = 'あ', QT = 'listen', ROWB = null;
   function conv(c) { return SET === 'k' ? KANA.toK(c) : c; }
   function rows() { return KANA.ROWS.map(function (r) { return r.split('').map(function (c) { return c === ' ' ? '' : conv(c); }); }); }
   function log(c) { return ST.read('lang_jp_kana')[c] || { t: 0, w: 0 }; }
-  function halt() { if (RUN) { RUN.stop(); RUN = null; } if (B) { B.stop(); B = null; } UI.stop(); JP.closePop(); }
+  function halt() { SNDP.halt(); if (RUN) { RUN.stop(); RUN = null; } if (B) { B.stop(); B = null; } UI.stop(); JP.closePop(); }
   function say(c, o) { JP.say(KANA.say(c), o); }
   function setSeg(fn) { return function (v) { SET = v; JP.LS.set('lang_jp_kset', v); CH = v === 'k' ? KANA.toK(CH) : KANA.toH(CH); fn(); }; }
   var SETS = [['h', '平假名'], ['k', '片假名']];
@@ -56,10 +56,7 @@
       '<section class="card"><h3>清音</h3><div class="kgrid">' + R0.map(function (r, i) { return rowOf(r, 'r' + i); }).join('') + '</div></section>' +
       '<section class="card"><h3>濁音、半濁音</h3><p class="lead" style="margin-top:0">' + Z('加兩點:喉嚨先震動,か ka → が ga。加圈:只有は行,は ha → ぱ pa。') + '</p><div class="kgrid">' + KANA.DAK.map(function (r, i) { return rowOf(r.split('').map(conv), 'd' + i); }).join('') + '</div></section>' +
       '<section class="card"><h3>拗音</h3><p class="lead" style="margin-top:0">後面的ゃゅょ寫小一點,兩個字合起來只念<b>一拍</b>。</p><div class="kgrid y">' + KANA.YOON.map(function (r, i) { return '<button class="say sm" type="button" data-row="y' + i + '" aria-label="念這一行">' + IC('speaker') + '</button>' + r.map(function (c) { var k = conv(c); return '<button class="kcell" type="button" data-y="' + k + '"><b lang="ja">' + k + '</b><span>' + JP.romaji(c) + '</span></button>'; }).join(''); }).join('') + '</div></section>' +
-      '<section class="card xcard"><div class="xh">' + UI.tag('比較') + '<h3>差一拍,意思就不一樣</h3></div><p class="xnote" style="margin:0 0 6px">日文一個假名一拍。拉長的音、小っ、ん都要<b>算一拍</b>,偷懶省掉就變成別的詞。</p><div class="pairs">' + [
-        ['おばさん', '阿姨', 'おばあさん', '奶奶', '多拉長一拍,輩分差一代。'], ['ビル', '大樓', 'ビール', '啤酒', '點啤酒要拉長,不然店員會愣一下。'], ['きて', '來', 'きって', '郵票', '小っ:停一拍再念て。'],
-        ['びよういん', '美容院', 'びょういん', '醫院', 'よ寫大是兩拍,ょ寫小是一拍。'], ['ゆき', '雪', 'ゆうき', '勇氣', 'ゆう要拉長。']].map(function (p) {
-        return '<div class="pr"><div class="prs"><button class="ncell" type="button" data-say="' + p[0] + '"><b lang="ja">' + p[0] + '</b><span>' + p[1] + '</span></button><span class="vsx">↔</span><button class="ncell" type="button" data-say="' + p[2] + '"><b lang="ja">' + p[2] + '</b><span>' + p[3] + '</span></button></div><p>' + Z(p[4]) + '</p></div>'; }).join('') + '</div></section>';
+      '<section class="card">' + UI.tip('ふく先生的技巧:接下來學怎麼連著念', '單獨一個字會念了,接著看「拼音」:一個假名一拍、小っ停一拍、ー拉長。再來是「連音」和「重音」。') + '<div class="tb" style="margin-bottom:0"><button class="btn pri" type="button" data-a="spell"><span>去學拼音</span>' + IC('arrow') + '</button></div></section>';
     UI.seg(document.getElementById('ks'), SETS, SET, setSeg(paneTable));
   }
   function playRow(b) {
@@ -192,6 +189,7 @@
     main.innerHTML = '<section class="card"><div class="srow"><span class="lb">字</span><div class="segc" id="ks" role="tablist" aria-label="平假名或片假名"></div></div><div class="srow"><span class="lb">題型</span><div class="segc" id="kq" role="tablist" aria-label="題型"></div></div>' +
       '<div class="nds"><span class="pi">' + IC(QT === 'read' ? 'kana' : 'speaker') + '</span><div><b>' + (QT === 'listen' ? '聽聲音,選出是哪個字' : QT === 'read' ? '看字,選出怎麼念' : '聽音和看字混著考') + '</b><span>' + (b ? '最高 ' + b.b + ' / 10 · 考過 ' + b.n + ' 次' : '還沒考過') + '</span></div></div>' +
       '<div class="tb"><button class="btn pri" type="button" data-a="go">' + IC('play') + '<span>開始 10 題</span></button><button class="btn" type="button" data-a="qlike"><span>只考長得像的</span></button></div></section>' +
+      '<section class="card"><h3>' + IC('note') + '拼音、連音、重音也有題目</h3><p class="lead" style="margin-top:0">數拍子、聽長短、連起來怎麼念、看數字選圖。</p><div class="tb" style="margin-bottom:0">' + [['spell', '考拼音'], ['link', '考連音'], ['accent', '考重音']].map(function (x) { return '<button class="btn" type="button" data-a="qs" data-q="' + x[0] + '"><span>' + x[1] + '</span></button>'; }).join('') + '</div></section>' +
       '<section class="card">' + UI.tip('ふく先生的技巧:一行一行來', '一天記一到兩行就好。先在「五十音表」按行首的喇叭聽一遍,「手寫」描一遍,最後來這裡考。答錯的會進錯題本,1、3、7、14 天後再考你。') + '</section>';
     UI.seg(document.getElementById('ks'), SETS, SET, setSeg(paneQuiz));
     UI.seg(document.getElementById('kq'), [['listen', '聽音選字'], ['read', '看字選讀音'], ['both', '混合']], QT, function (v) { QT = v; paneQuiz(); });
@@ -214,7 +212,8 @@
 
   /* ---- 切換 ---- */
   function hash(t) { try { history.replaceState(null, '', '#' + t); } catch (e) {} }
-  var PANE = { table: paneTable, write: paneWrite, like: paneLike, quiz: paneQuiz };
+  function paneSound(t) { return function () { halt(); SNDP.show(t); }; }
+  var PANE = { table: paneTable, spell: paneSound('spell'), link: paneSound('link'), accent: paneSound('accent'), write: paneWrite, like: paneLike, quiz: paneQuiz };
   function show(t, scroll) { cur = PANE[t] ? t : 'table'; paint(cur); hash(cur); PANE[cur](); if (cur === 'write') fitBoard(); else if (scroll) UI.top(); }
   /* 手寫:小一點的手機,頁首先捲上去,方格和按鈕才會完整在畫面裡(寫的時候不用捲) */
   function fitBoard() {
@@ -223,13 +222,14 @@
   }
   var paint = UI.seg(document.getElementById('tabs'), TABS, 'table', function (v) { show(v, true); });
   main.addEventListener('click', function (ev) {
+    if (SNDP.has(cur) && SNDP.click(ev)) return;
     var t = ev.target, b = t.closest('[data-row]'); if (b) { playRow(b); return; }
     b = t.closest('.klb'); if (b) { UI.stop(); say(b.getAttribute('data-c')); return; }
     b = t.closest('[data-c]'); if (b) { UI.stop(); open(b.getAttribute('data-c')); return; }
     b = t.closest('[data-y]'); if (b) { UI.stop(); JP.say(b.getAttribute('data-y')); return; }
     b = t.closest('[data-w]'); if (b) { CH = b.getAttribute('data-w'); strip(); newBoard(); if (MODE === 'trace') say(CH); return; }
     b = t.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a');
-    if (a === 'go') startQuiz(); else if (a === 'qlike') startQuiz(true); else if (a === 'quit') { paneQuiz(); UI.top(); }
+    if (a === 'spell') show('spell', true); else if (a === 'go') startQuiz(); else if (a === 'qs') { cur = b.getAttribute('data-q'); paint(cur); hash(cur); halt(); SNDP.quiz(cur); } else if (a === 'qlike') startQuiz(true); else if (a === 'quit') { paneQuiz(); UI.top(); }
     else if (a === 'say') say(CH); else if (a === 'redo') newBoard(); else if (a === 'anim') B.anim();
     else if (a === 'nextc') { var l = GROUP.join('').replace(/ /g, '').split(''), i = l.indexOf(KANA.toH(CH)); CH = conv(l[(i + 1) % l.length]); if (groupOf(CH) !== ROW) paneWrite(); else { strip(); newBoard(); } say(CH); }
   });

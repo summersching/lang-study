@@ -1,7 +1,7 @@
 /* jp_bank.js — 日文題庫:由「代號」做出一題 · v1(2026-12-23)
    ------------------------------------------------------------------
    今天的練習、錯題本、單字本都只記代號(jp_store.js),要考的時候才由這裡做出題目,內容改了題目也會跟著改。
-   代號:q:課程:題目id(課程測驗)· w:字典鍵(單字,自動出題)· n:種類:值(數字聽力)· d:日記:題目id(旅行日記)· k:假名(五十音)
+   代號:q:課程:題目id(課程測驗)· w:字典鍵(單字,自動出題)· n:種類:值(數字聽力)· d:日記:題目id(旅行日記)· k:假名(五十音)· s:…(拼音、連音、重音,見 jp_sound.js)
    BANK.get(代號, 型) 做出一題(內容已經拿掉的回傳 null)· BANK.info(代號) 清單上顯示的類別與文字
    BANK.daily() 今日一句 · BANK.numLevel() 數字聽力出哪一級
    BANK.words() 可以學的單字(課程、日記)· BANK.fresh(n) 還沒學過的 n 個 · BANK.gloss(鍵) 簡短的中文
@@ -118,6 +118,7 @@
     if (t === 'w') return wordQ(id.slice(2), ty);
     if (t === 'n') return root.NUM ? root.NUM.q(id) : null;
     if (t === 'k') return root.KANA ? root.KANA.q(id) : null;
+    if (t === 's') return root.SOUND ? root.SOUND.q(id) : null;
     if (t === 'q' || t === 'd') {
       s = find(t === 'q' ? lessons() : diary(), a[1]); q = s && find(s.quiz || [], a[2]);
       return q ? copy(q, { id: id, kind: t, label: q.q }) : null;
@@ -145,7 +146,7 @@
     function pass(l) { return Object.keys(N).filter(function (k) { return k.split(':')[1] === String(l) && N[k] && N[k].b >= 8; }).length; }
     return pass(1) < 2 ? 1 : pass(2) < 2 ? 2 : 3;
   }
-  var KIND = { q: '課程', w: '單字', n: '數字', d: '日記', k: '五十音' };
+  var KIND = { q: '課程', w: '單字', n: '數字', d: '日記', k: '五十音', s: '發音' };
   function info(id) { var q = get(id, 'j2z'); return q ? { k: KIND[id.charAt(0)] || '', t: q.label, q: q } : null; }
 
   root.BANK = { daily: daily, numLevel: numLevel, get: get, info: info, words: words, word: word, fresh: fresh, gloss: gloss, types: types, shuffle: shuffle, KIND: KIND };

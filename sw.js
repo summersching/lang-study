@@ -9,16 +9,17 @@
      · lock_config.js:先用存好的,同時上網拿最新的存起來,下一頁就生效。
    更新:瀏覽器每次換頁都會檢查 sw.js 有沒有變。新版的檔案全部存好才換過去(中途斷線就先用舊版,下次再接著下載缺的),
      頁面會跳「有新版內容」(pwa.js);再點任何一頁就是新版。上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
-const CACHE = 'langstudy-v2';
+const CACHE = 'langstudy-v3';
 const PREFIX = 'langstudy-';
 const ASSETS = [
   './', 'index.html', '日文.html', '出處與授權.html', '日文假名.html', '日文出示卡.html', '日文數字.html', '日文日記.html', '日文漢字.html', '日文紀錄.html',
   '日文複習.html', '日文角色扮演.html', '日文課.html', 'manifest.json', 'lock_config.js', 'apple-touch-icon.png', 'icon-192.png',
-  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=2', 'prefs.js?v=2', 'icons.js?v=2', 'jp_dict.js?v=2', 'jp_core.js?v=2',
-  'jp_store.js?v=2', 'jp_lessons.js?v=2', 'pwa.js?v=2', 'ui.css?v=2', 'lang.css?v=2', 'art.js?v=2', 'jp_num.js?v=2',
-  'jp_diary.js?v=2', 'jp_kanji.js?v=2', 'jp_kana.js?v=2', 'jp_bank.js?v=2', 'jp_quiz.js?v=2', 'jp_ui.js?v=2', 'jp_voice.js?v=2',
-  'pages.css?v=2', 'pg_home.js?v=2', 'pg_kana.js?v=2', 'jp_cards.js?v=2', 'pg_cards.js?v=2', 'pg_num.js?v=2', 'pg_diary.js?v=2',
-  'pg_kanji.js?v=2', 'pg_log.js?v=2', 'pg_review.js?v=2', 'pg_role.js?v=2', 'jp_lesson.js?v=2'
+  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=3', 'prefs.js?v=3', 'icons.js?v=3', 'cars.js?v=3', 'jp_dict.js?v=3',
+  'jp_core.js?v=3', 'jp_store.js?v=3', 'jp_lessons.js?v=3', 'pwa.js?v=3', 'rail.css?v=3', 'lang.css?v=3', 'pages.css?v=3',
+  'art.js?v=3', 'jp_accent.js?v=3', 'jp_num.js?v=3', 'jp_diary.js?v=3', 'jp_kanji.js?v=3', 'jp_kana.js?v=3', 'jp_sound.js?v=3',
+  'jp_bank.js?v=3', 'jp_quiz.js?v=3', 'jp_ui.js?v=3', 'jp_voice.js?v=3', 'pg_home.js?v=3', 'pg_sound.js?v=3', 'pg_kana.js?v=3',
+  'jp_cards.js?v=3', 'pg_cards.js?v=3', 'pg_num.js?v=3', 'pg_diary.js?v=3', 'pg_kanji.js?v=3', 'pg_log.js?v=3', 'pg_review.js?v=3',
+  'pg_role.js?v=3', 'jp_lesson.js?v=3'
 ];
 function fill(c) {
   return Promise.allSettled(ASSETS.map(u => c.match(u).then(hit => hit || c.add(new Request(u, { cache: 'no-cache' })))));

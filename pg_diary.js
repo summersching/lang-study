@@ -16,7 +16,7 @@
   function list() {
     bar.hidden = true;
     main.innerHTML = '<div class="dls">' + JPDIARY.map(function (d) {
-      var s = score(d); return '<a class="lcard" href="' + link(d) + '" style="' + UI.color(d.c) + '"><span class="lic">' + IC(d.ic) + '</span><span class="ltx"><span class="lno">第 ' + d.no + ' 篇 · ' + Z(d.lv) + ' · ' + d.p.length + ' 句</span><span class="lnm">' + Z(d.t) + '</span><span class="lgo">' + Z(d.sum) + '</span><span class="lpr"><span>' + (s ? '讀完了 · 測驗最高 ' + s.b + ' / ' + d.quiz.length : '還沒讀') + '</span></span></span><span class="lgo2">' + IC('chevron') + '</span></a>'; }).join('') + '</div>' +
+      var s = score(d); return '<a class="dcard" href="' + link(d) + '" style="' + UI.color(d.c) + '"><span class="dph">' + CAR.photo(d.id) + '</span><span class="ltx"><span class="lno">第 ' + d.no + ' 篇 · ' + Z(d.lv) + ' · ' + d.p.length + ' 句</span><span class="lnm">' + Z(d.t) + '</span><span class="lgo">' + Z(d.sum) + '</span><span class="lpr"><span>' + (s ? '讀完了 · 測驗最高 ' + s.b + ' / ' + d.quiz.length : '還沒讀') + '</span></span></span><span class="lgo2">' + IC('chevron') + '</span></a>'; }).join('') + '</div>' +
       '<section class="card">' + UI.tip('ふく先生的技巧:怎麼讀才會進步', '**先聽、再讀、最後才看中文。**①按「遮住中文」和「整篇念」,聽一遍抓得到幾個字。②自己念一遍,不懂的字點一下。③打開中文對答案。一篇重複讀三天,比一天讀三篇有用。') + '</section>';
   }
 
@@ -36,7 +36,7 @@
     var W = JP.dict();
     main.innerHTML = '<p class="lead">這篇的新單字,會排進「今天的練習」。</p><div class="tb"><button class="btn" type="button" data-act="playw">' + IC('play') + '<span>全部念一次</span></button><button class="btn" type="button" data-act="voicew">' + IC('mic') + '<span>跟讀</span></button><button class="btn" type="button" data-act="hz" aria-pressed="false">' + IC('eyeoff') + '<span>遮住中文</span></button></div><div class="wlist">' + D.words.map(function (w, i) {
       var t = JP.parse(w.w)[0], e = W[t.k] || {};
-      return '<div class="wcard" data-i="' + i + '"><div class="wtop"><div class="wj jv">' + H(w.w) + '</div>' + UI.sayBtn(w.w) + '</div><div class="wm zh">' + Z(e.m || '') + '</div><div class="wmeta">' + (e.p ? UI.chip(e.p, true) : '') + (e.lv ? UI.chip('約 ' + e.lv) : '') + '</div><div class="weg"><div style="flex:1;min-width:0"><div class="jv">' + H(w.eg) + '</div><div class="zh">' + Z(w.z) + '</div></div>' + UI.sayBtn(w.eg, true) + '</div></div>'; }).join('') + '</div>' + nextBtn(TABS[2]);
+      return '<div class="wcard" data-i="' + i + '"><div class="wtop"><div class="wj jv">' + H(w.w) + '</div>' + UI.sayBtn(w.w) + '</div>' + ACC.row(JP.parse(w.w)[0].k) + '<div class="wm zh">' + Z(e.m || '') + '</div><div class="wmeta">' + (e.p ? UI.chip(e.p, true) : '') + (e.lv ? UI.chip('約 ' + e.lv) : '') + '</div><div class="weg"><div style="flex:1;min-width:0"><div class="jv">' + H(w.eg) + '</div><div class="zh">' + Z(w.z) + '</div></div>' + UI.sayBtn(w.eg, true) + '</div></div>'; }).join('') + '</div>' + nextBtn(TABS[2]);
   }
   function paneTips() {
     main.innerHTML = D.tips.map(function (x) {

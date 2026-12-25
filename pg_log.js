@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var Z = JP.zh, esc = JP.esc, IC = UI.IC, main = document.getElementById('main'), TABLE = false, SEL = -1, IN = null;
-  var KN = { w: ['單字', '日文複習.html'], q: ['課程測驗', '日文.html'], n: ['數字聽力', '日文數字.html'], k: ['五十音', '日文假名.html'], d: ['旅行日記', '日文日記.html'], r: ['角色扮演', '日文角色扮演.html'], v: ['開口說', '日文.html'] };
+  var KN = { w: ['單字', '日文複習.html'], q: ['課程測驗', '日文.html'], n: ['數字聽力', '日文數字.html'], k: ['五十音', '日文假名.html'], s: ['拼音、重音', '日文假名.html#spell'], d: ['旅行日記', '日文日記.html'], r: ['角色扮演', '日文角色扮演.html'], v: ['開口說', '日文.html'] };
   function N(v) { return Number(v).toLocaleString('en-US'); }   /* 1,234 */
   function range(from, n) { var L = ST.log(), o = []; for (var i = n - 1; i >= 0; i--) { var d = ST.addDays(from, -i), x = L[d] || {}; o.push({ d: d, q: x.q || 0, ok: x.ok || 0, n: x.n || 0 }); } return o; }
   function sum(a, k) { return a.reduce(function (s, x) { return s + x[k]; }, 0); }

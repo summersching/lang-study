@@ -24,7 +24,7 @@
     if (RUN) { RUN.stop(); RUN = null; }
     UI.stop(); JP.closePop(); cur = t; drawTabs();
     try { history.replaceState(null, '', '#' + t); } catch (e) {}
-    main.className = 'wrap';
+    main.className = 'wrap'; car();
     if (t === 'today') paneToday(); else if (t === 'wrong') paneWrong(); else paneWords();
     if (scroll) UI.top();
   }
@@ -40,10 +40,8 @@
     p.none = !p.due.length && !p.fresh.length && !p.early.length;
     return p;
   }
-  function ring(d) {
-    var g = ST.goal(), pct = Math.min(100, Math.round(d.q / g * 100));
-    return '<div class="ring' + (d.q >= g ? ' full' : '') + '" style="--p:' + pct + '" role="img" aria-label="今天做了 ' + d.q + ' 題,目標 ' + g + ' 題"><div><b>' + d.q + '</b><span>/ ' + g + ' 題</span></div></div>';
-  }
+  /* 頁首:今天 = 車頭拉著今天接好的車廂;錯題本、單字本 = 行李車 */
+  function car() { if (cur === 'today') CAR.swap('loco', 'blue', CAR.run(ST.day().q / ST.goal())); else CAR.swap('luggage', 'brown'); }
   function li(ic, t, d, off) { return '<li' + (off ? ' class="off"' : '') + '><span class="pi">' + IC(ic) + '</span><div><b>' + t + '</b><span>' + d + '</span></div></li>'; }
   function names(ws) { return '<span lang="ja">' + ws.map(function (w) { return JP.esc(JP.base(w.k)); }).join('、') + '</span>'; }
   function paneToday() {
@@ -54,13 +52,14 @@
       (p.due.length ? li('refresh', '複習到期的 ' + p.due.length + ' 題', p.rest ? '還有 ' + p.rest + ' 題留到下一輪' : '以前學過、答錯過的,今天該再考一次') : first ? '' : li('check', '到期的複習都做完了', '下一批明天以後再出現', 1)) +
       (p.fresh.length ? li('cards', '新單字 ' + p.fresh.length + ' 個', names(p.fresh)) : li('check', BANK.fresh(1).length ? '今天的新單字學完了' : '目前的單字都學過了', BANK.fresh(1).length ? '明天再學新的,比較記得住' : '之後加新的課,會有新單字', 1)) +
       li('num', '數字聽力 ' + p.num + ' 題', '價錢、時間、日期,聽了選答案') + li('mic', '今日一句', '聽一次、跟著念一次') + '</ul>';
-    main.innerHTML = '<section class="card pday">' + ring(d) + '<div class="pdx"><div class="pdh">' + head + '</div><div class="pds">' + sub + '</div>' +
-      '<div class="pdg"><span class="lb">每天</span><div class="segc" id="goal" role="tablist" aria-label="每天練多久"></div></div></div></section>' +
+    main.innerHTML = '<section class="card pday"><div class="pdh">' + head + '</div><div class="pds">' + sub + '</div>' +
+      '<div class="pdq"><b>' + d.q + '</b><span>/ ' + ST.goal() + ' 題,接了 ' + Math.min(10, Math.floor(d.q / ST.goal() * 10 + 1e-6)) + ' 節車廂</span></div>' +
+      '<div class="pdg"><span class="lb">每天</span><div class="segc" id="goal" role="tablist" aria-label="每天練多久"></div></div></section>' +
       (did ? '<section class="card pdone"><span class="av">' + UI.FACE('fuku') + '</span><div><h3>今天該做的都做完了!</h3><p>想多練一點也可以,答對不會打亂複習的時間。</p><div class="tb"><button class="btn pri" type="button" data-a="again">' + IC('refresh') + '<span>再練一輪</span></button>' +
         (BANK.fresh(1).length ? '<button class="btn" type="button" data-a="new">' + IC('cards') + '<span>再學 5 個新單字</span></button>' : '') + '</div></div></section>'
         : '<section class="card"><h3>' + IC('target') + '這一輪練什麼</h3>' + list + '<div class="tb"><button class="btn pri" type="button" data-a="go">' + IC('play') + '<span>' + (d.q ? '繼續練習' : '開始練習') + '</span></button></div></section>') +
       '<section class="card howuse"><h3>' + IC('bulb') + '怎麼幫你記住</h3><ul><li>答對的題目,下次隔更久才出現:1 天 → 3 天 → 7 天 → 14 天</li><li>答錯就回到「明天再考」,同一輪最後還會再問一次</li><li>連續答對四次就算「熟了」,不再出現</li></ul></section>';
-    UI.seg(document.getElementById('goal'), ST.GOALS.map(function (g) { return [g[0], g[1]]; }), ST.goal(), function (v) { ST.setGoal(+v); paneToday(); });
+    UI.seg(document.getElementById('goal'), ST.GOALS.map(function (g) { return [g[0], g[1]]; }), ST.goal(), function (v) { ST.setGoal(+v); car(); paneToday(); });
   }
 
   /* ---- 一輪練習:照步驟往下 ---- */
@@ -88,7 +87,7 @@
       function draw(say) {
         var w = ws[i], e = JP.dict()[w.k];
         box.innerHTML = '<div class="qhead"><div class="qbar"><i style="width:' + Math.round((i + 1) / ws.length * 100) + '%"></i></div><span class="qnum">' + (i + 1) + ' / ' + ws.length + '</span></div>' +
-          '<section class="card nw"><div class="nwj jv">' + H(w.m) + '</div><div class="nwm">' + Z(e.m || '') + '</div><div class="wmeta">' + (e.p ? UI.chip(e.p, true) : '') + (e.lv ? UI.chip('約 ' + e.lv) : '') + '</div>' +
+          '<section class="card nw"><div class="nwj jv">' + H(w.m) + '</div>' + ACC.row(w.k) + '<div class="nwm">' + Z(e.m || '') + '</div><div class="wmeta">' + (e.p ? UI.chip(e.p, true) : '') + (e.lv ? UI.chip('約 ' + e.lv) : '') + '</div>' +
           (w.eg ? '<div class="nwe">' + UI.eg([w.eg, w.z]) + '</div>' : '') + (e.n ? '<p class="nwn">' + R(e.n) + '</p>' : '') +
           '<div class="tb nwb"><button class="btn" type="button" data-w="say">' + IC('speaker') + '<span>再聽一次</span></button></div></section>' +
           '<div class="vnav"><button class="btn" type="button" data-w="prev"' + (i ? '' : ' disabled') + '>上一個</button><button class="btn pri" type="button" data-w="next">' + (i < ws.length - 1 ? '記住了,下一個' : '考考看') + IC('arrow') + '</button></div>';
@@ -144,7 +143,7 @@
         var x = BANK.info(id), y = S[id];
         return '<div class="wri" data-id="' + JP.esc(id) + '"><button class="wrh" type="button" data-a="open" aria-expanded="false"><span class="wrk">' + UI.chip(x.k, true) + '<span>' + Z('錯 ' + y.w + ' 次 · ' + ST.when(y.d)) + '</span></span><span class="wrq">' + R(x.t, { noTap: true }) + '</span></button><div class="wrb" hidden></div></div>';
       }).join('') + '</div>';
-    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'w', 'n', 'd'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
+    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'w', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
   }
   function answer(id) {
     var q = BANK.get(id, 'j2z'), a;
@@ -167,7 +166,7 @@
       '<div class="wlist">' + ks.map(function (k) {
         var e = JP.dict()[k], w = BANK.word(k), x = S['w:' + k];
         return '<div class="wcard" data-k="' + JP.esc(k) + '"><div class="wtop"><div class="wj jv">' + H(w ? w.m : JP.mk(k)) + '</div><button class="say" type="button" data-say="' + JP.esc(e.sy || JP.base(k)) + '" aria-label="念這個字">' + IC('speaker') + '</button><button class="say stx on" type="button" data-a="unstar" aria-label="從單字本移除">' + IC('star') + '</button></div>' +
-          '<div class="wm zh">' + Z(e.m || '') + '</div><div class="wmeta">' + (e.p ? UI.chip(e.p, true) : '') + (e.lv ? UI.chip('約 ' + e.lv) : '') + (x ? UI.chip(x.m ? '熟了' : '複習:' + ST.when(x.d), true) : '') + '</div>' +
+          ACC.row(k) + '<div class="wm zh">' + Z(e.m || '') + '</div><div class="wmeta">' + (e.p ? UI.chip(e.p, true) : '') + (e.lv ? UI.chip('約 ' + e.lv) : '') + (x ? UI.chip(x.m ? '熟了' : '複習:' + ST.when(x.d), true) : '') + '</div>' +
           (w && w.eg ? '<div class="weg"><div style="flex:1;min-width:0"><div class="jv">' + H(w.eg) + '</div><div class="zh">' + Z(w.z) + '</div></div>' + UI.sayBtn(w.eg, true) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
   }

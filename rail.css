@@ -1,0 +1,201 @@
+/* rail.css — 小夏號:語言學習自己的樣子 · v3(2026-12-25)
+   ------------------------------------------------------------------
+   取代原本從考照 App 複製的 ui.css。操作和我的基地一樣(返回連結、右上角 Aa、分段按鈕、字級),長相是自己的:
+   整個網站是一列火車,每一頁是一節不一樣的車廂,各有自己的牆面、底色、主色和卡片的樣子。
+   淺色模式是白天,深色模式是夜行列車(天空變夜空、窗戶亮燈)。插圖在 cars.js。
+   用法:<body data-car="cargo|meter|dining|books|sleeper|poster|luggage|deck|loco|depot|place|home">,每頁第一個載入的樣式檔。
+     --wall 牆面  --wall2 牆面深一點  --floor 地板  --onw 牆面上的字  --bg 頁面底色  --cb 卡片裝飾的顏色
+     --lc --lcb --lcf 主色(文字 / 淡底 / 按鈕底,寫在 lang.css 的 --c-*)
+   規則:選取框 1px 細藍線;多選一用 .segc;不放整條白色橫帶、不加多餘分隔線 */
+:root{
+  --bg:#e8f3fa;--card:#fff;--ink:#1c2447;--sub:#56618a;--line:#d2dbec;--accent:#2058b8;--ui-acc:#2058b8;
+  --wall:#2058b8;--wall2:#173f86;--floor:#122f66;--onw:#fff;--cb:#c4d4f0;
+  /* 風景:白天 */
+  --sky1:#8ccff0;--sky2:#e9f7fb;--sea:#3f9fca;--sea2:#a4dbee;--h1:#9db4dd;--h2:#66b97a;--h3:#2f8f5d;--cloud:#fff;--sunc:#ffd25a;--halo:rgba(255,232,160,.5);
+  --hs:#fff6e4;--hw:#8fc7e6;--pole:#747a99;--brg:#f3e5cb;--brg2:#d9c39a;--shop:#fff3c4;--road:#c9d1e2;--plat:#e6e9f2;--tie:#8a6a4a;
+  --wk:#1c2447;--wh:#98a3c7;--rail:#6f7aa0;--rail2:#a3aecb;--win:#cfeefb;--winz:#cdd5ff;--zz:#423fae;--smk:#fff}
+/* 夜行列車:每一頁外面都是同一片夜色,只有車廂自己的顏色不同 */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1430;--card:#1a2149;--ink:#eef0fb;--sub:#a9b1d4;--line:#313b6d;--accent:#8fb8ff;--ui-acc:#8fb8ff;--cb:#3a4680;
+  --sky1:#0d1230;--sky2:#2c3672;--sea:#1b2b5c;--sea2:#34498c;--h1:#262f66;--h2:#182450;--h3:#0f1838;--cloud:#323d78;--sunc:#ffe9a8;--halo:rgba(255,233,168,.16);
+  --hs:#39447e;--hw:#ffdf94;--pole:#4a5590;--brg:#38437c;--brg2:#4c5894;--shop:#ffe7a6;--road:#232c59;--plat:#39447e;--tie:#4a3c4c;
+  --wk:#46528c;--wh:#a9b4da;--rail:#7885b8;--rail2:#525d94;--win:#ffdf94;--winz:#2a2f6b;--zz:#c9c7ff;--smk:#5b6596}}
+:root[data-theme="dark"]{
+  --bg:#0f1430;--card:#1a2149;--ink:#eef0fb;--sub:#a9b1d4;--line:#313b6d;--accent:#8fb8ff;--ui-acc:#8fb8ff;--cb:#3a4680;
+  --sky1:#0d1230;--sky2:#2c3672;--sea:#1b2b5c;--sea2:#34498c;--h1:#262f66;--h2:#182450;--h3:#0f1838;--cloud:#323d78;--sunc:#ffe9a8;--halo:rgba(255,233,168,.16);
+  --hs:#39447e;--hw:#ffdf94;--pole:#4a5590;--brg:#38437c;--brg2:#4c5894;--shop:#ffe7a6;--road:#232c59;--plat:#39447e;--tie:#4a3c4c;
+  --wk:#46528c;--wh:#a9b4da;--rail:#7885b8;--rail2:#525d94;--win:#ffdf94;--winz:#2a2f6b;--zz:#c9c7ff;--smk:#5b6596}
+/* 淺色模式:傍晚 4~7 點是夕陽、清晨 5~7 點是朝霞(data-tod 由 cars.js 依手機時間設定) */
+@media not all and (prefers-color-scheme:dark){
+  :root[data-tod=dusk]:not([data-theme="dark"]){--sky1:#f6a078;--sky2:#ffe7bd;--sea:#5a8cb8;--sea2:#ffd3a0;--h1:#a78fc0;--h2:#7da76b;--h3:#4d7c55;--cloud:#fff0e0;--sunc:#ff8250;--halo:rgba(255,190,120,.5)}
+  :root[data-tod=dawn]:not([data-theme="dark"]){--sky1:#f5b9cb;--sky2:#fff3dc;--sea:#6fa8cc;--sea2:#ffe3d0;--h1:#b0a7d6;--cloud:#fff6f8;--sunc:#ffb35c;--halo:rgba(255,215,160,.55)}}
+:root[data-theme="light"][data-tod=dusk]{--sky1:#f6a078;--sky2:#ffe7bd;--sea:#5a8cb8;--sea2:#ffd3a0;--h1:#a78fc0;--h2:#7da76b;--h3:#4d7c55;--cloud:#fff0e0;--sunc:#ff8250;--halo:rgba(255,190,120,.5)}
+:root[data-theme="light"][data-tod=dawn]{--sky1:#f5b9cb;--sky2:#fff3dc;--sea:#6fa8cc;--sea2:#ffe3d0;--h1:#b0a7d6;--cloud:#fff6f8;--sunc:#ffb35c;--halo:rgba(255,215,160,.55)}
+/* 寢台車的車窗:白天也是晚上 */
+.nite{--sky1:#0d1230;--sky2:#2c3672;--sea:#1b2b5c;--sea2:#34498c;--h1:#262f66;--h2:#182450;--h3:#0f1838;--sunc:#ffe9a8;--hs:#39447e;--hw:#ffdf94;--pole:#4a5590}
+.stars{opacity:0}
+.nite .stars{opacity:1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stars{opacity:1}}
+:root[data-theme="dark"] .stars{opacity:1}
+
+/* ---------- 每節車廂的顏色 ---------- */
+body[data-car=cargo]{--wall:#f6b820;--wall2:#dd9c0a;--floor:#a86f0a;--onw:#1c2447;--bg:#fff5d6;--cb:#ecca6e}
+body[data-car=meter]{--wall:#ee7a1c;--wall2:#c95f0b;--floor:#8c3f06;--onw:#1c2447;--bg:#fff0e3;--cb:#f3bd92}
+body[data-car=dining]{--wall:#cb3148;--wall2:#a11f36;--floor:#7d1629;--bg:#fdf0ec;--cb:#efb9b6}
+body[data-car=books]{--wall:#238251;--wall2:#1a6a41;--floor:#7a5230;--bg:#eaf5ec;--cb:#b3d9bf}
+body[data-car=sleeper]{--wall:#423fae;--wall2:#33308c;--floor:#25226c;--bg:#eeedfc;--cb:#c3c1f1}
+body[data-car=poster]{--wall:#c93776;--wall2:#a5275c;--floor:#6d1840;--bg:#fdeef5;--cb:#f0b5d0}
+body[data-car=luggage]{--wall:#9a5627;--wall2:#7a4019;--floor:#54290d;--bg:#f9efe5;--cb:#dcb692}
+body[data-car=deck]{--wall:#1b74ae;--wall2:#155f90;--floor:#0f4870;--bg:#e7f4fb;--cb:#abd6ee}
+body[data-car=loco]{--wall:#2058b8;--wall2:#173f86;--floor:#c9b48a;--bg:#eaf1fd;--cb:#b9cff3}
+body[data-car=depot]{--wall:#566079;--wall2:#444d64;--floor:#343c51;--bg:#eff1f6;--cb:#c5cbdb}
+body[data-car=home],body[data-car=place],body[data-car=station]{--wall:var(--sky1);--onw:#1c2447}
+body[data-car=station]{--floor:#b9a98c}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body[data-car]{--bg:#0f1430}
+  :root:not([data-theme="light"]) body[data-car=cargo]{--wall:#8f6700;--wall2:#745300;--floor:#4d3600;--onw:#fff;--cb:#5f501f}
+  :root:not([data-theme="light"]) body[data-car=meter]{--wall:#9a4708;--wall2:#7a3704;--floor:#4f2202;--onw:#fff;--cb:#66402a}
+  :root:not([data-theme="light"]) body[data-car=dining]{--wall:#8c2033;--wall2:#6d1526;--floor:#4b0d19;--cb:#663040}
+  :root:not([data-theme="light"]) body[data-car=books]{--wall:#175c39;--wall2:#10482b;--floor:#4b3220;--cb:#2c5a49}
+  :root:not([data-theme="light"]) body[data-car=sleeper]{--wall:#2d2a80;--wall2:#232064;--floor:#19174a;--cb:#46479a}
+  :root:not([data-theme="light"]) body[data-car=poster]{--wall:#8c2452;--wall2:#6f1a40;--floor:#480f29;--cb:#66345a}
+  :root:not([data-theme="light"]) body[data-car=luggage]{--wall:#6b3a18;--wall2:#532b0f;--floor:#371a07;--cb:#5f463e}
+  :root:not([data-theme="light"]) body[data-car=deck]{--wall:#125379;--wall2:#0d4262;--floor:#092f47;--cb:#2b577c}
+  :root:not([data-theme="light"]) body[data-car=loco]{--wall:#173f86;--wall2:#112f66;--floor:#4a4254;--cb:#34508e}
+  :root:not([data-theme="light"]) body[data-car=depot]{--wall:#3b435a;--wall2:#2e3547;--floor:#222838;--cb:#404a6c}
+  :root:not([data-theme="light"]) body[data-car=home],:root:not([data-theme="light"]) body[data-car=place],:root:not([data-theme="light"]) body[data-car=station]{--wall:var(--sky1);--onw:#fff}
+  :root:not([data-theme="light"]) body[data-car=station]{--floor:#262f5c}}
+:root[data-theme="dark"] body[data-car]{--bg:#0f1430}
+:root[data-theme="dark"] body[data-car=cargo]{--wall:#8f6700;--wall2:#745300;--floor:#4d3600;--onw:#fff;--cb:#5f501f}
+:root[data-theme="dark"] body[data-car=meter]{--wall:#9a4708;--wall2:#7a3704;--floor:#4f2202;--onw:#fff;--cb:#66402a}
+:root[data-theme="dark"] body[data-car=dining]{--wall:#8c2033;--wall2:#6d1526;--floor:#4b0d19;--cb:#663040}
+:root[data-theme="dark"] body[data-car=books]{--wall:#175c39;--wall2:#10482b;--floor:#4b3220;--cb:#2c5a49}
+:root[data-theme="dark"] body[data-car=sleeper]{--wall:#2d2a80;--wall2:#232064;--floor:#19174a;--cb:#46479a}
+:root[data-theme="dark"] body[data-car=poster]{--wall:#8c2452;--wall2:#6f1a40;--floor:#480f29;--cb:#66345a}
+:root[data-theme="dark"] body[data-car=luggage]{--wall:#6b3a18;--wall2:#532b0f;--floor:#371a07;--cb:#5f463e}
+:root[data-theme="dark"] body[data-car=deck]{--wall:#125379;--wall2:#0d4262;--floor:#092f47;--cb:#2b577c}
+:root[data-theme="dark"] body[data-car=loco]{--wall:#173f86;--wall2:#112f66;--floor:#4a4254;--cb:#34508e}
+:root[data-theme="dark"] body[data-car=depot]{--wall:#3b435a;--wall2:#2e3547;--floor:#222838;--cb:#404a6c}
+:root[data-theme="dark"] body[data-car=home],:root[data-theme="dark"] body[data-car=place],:root[data-theme="dark"] body[data-car=station]{--wall:var(--sky1);--onw:#fff}
+:root[data-theme="dark"] body[data-car=station]{--floor:#262f5c}
+
+/* ---------- 頁首:返回 + Aa(牆面上)→ 車廂內裝 → 標題 ---------- */
+header{background:var(--wall);color:var(--onw);padding:env(safe-area-inset-top) 0 0}
+header .wrap.top{position:relative;display:flex;align-items:center;height:46px;padding:5px 64px 5px 16px}
+header .hubl{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--onw);font-size:.86rem;font-weight:700;text-decoration:none;line-height:1.2}
+header .hubl::before{content:"";width:7px;height:7px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 1px 0 3px;border-radius:1px}
+.scene{display:block;max-width:720px;margin:0 auto;aspect-ratio:390/108;overflow:hidden}
+/* 首頁、入口頁、課程頁:整片風景,標題寫在天空上 */
+header.hv{display:grid}
+header.hv>*{grid-area:1/1}
+header.hv .scene{align-self:end;width:100%;aspect-ratio:auto}
+header.hv .top,header.hv .hvt{z-index:1;width:100%}
+header.hv .top{align-self:start}
+header.hv .hvt{align-self:start;padding-top:44px}
+header.hv h1{color:var(--onw);font-size:2rem;letter-spacing:.02em}
+header.hv h1 .h1jp{color:inherit;opacity:.8}
+header.hv h1+p{color:var(--onw);font-weight:600}
+@media(min-width:721px){header.hv .scene{border-radius:0 0 22px 22px}}
+.cscene,.cview,.cout,.ctrain{display:block;width:100%;height:auto}
+.cscene text,.cview text,.cout text{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic Medium","Yu Gothic","Meiryo",system-ui,sans-serif}
+header .hdw{background:var(--bg);color:var(--ink)}
+header .hdw .wrap{padding-top:12px;padding-bottom:4px}
+.carno{margin:0;font-size:.76rem;font-weight:800;color:var(--lc);letter-spacing:.04em}
+.carno:empty{display:none}
+header h1{font-size:1.6rem;font-weight:800;line-height:1.3;margin:0;color:var(--ink)}
+header h1+p{margin:3px 0 0;color:var(--sub);font-size:.88rem;line-height:1.6}
+header h1+p:empty{display:none}
+/* 作答、照步驟練習時:收起插圖,題目往上移(手機上少捲一次) */
+body:has(main .steps) .scene,body:has(.pane:not([hidden]) .qhead) .scene{display:none}
+
+/* ---------- 分段按鈕:選中的那格是一節車廂,停在鐵軌上 ---------- */
+.segc{display:inline-flex;flex-wrap:wrap;align-items:flex-end;gap:2px;padding:0 3px 8px;border:0;max-width:100%;box-sizing:border-box;vertical-align:middle;
+  background:linear-gradient(var(--rail2),var(--rail2)) 0 100%/100% 2px no-repeat}
+.segc:empty{display:none}
+.segc.segc>*{position:relative;flex:0 0 auto;width:auto;min-width:0;margin:0;border:0;border-radius:9px 9px 5px 5px;background:transparent;color:var(--sub);padding:5px 13px;box-shadow:none;
+  font-size:.86rem;font-family:inherit;font-weight:700;line-height:1.5;white-space:nowrap;text-decoration:none;cursor:pointer}
+.segc.segc>*:hover{color:var(--ink)}
+:root .segc.segc>.on{background:var(--lcf);color:#fff}
+.segc.segc>.on::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,var(--wh) 0 1px,var(--wk) 1.3px 2.8px,transparent 3.1px) 18% 0/7px 6px no-repeat,radial-gradient(circle at 50% 50%,var(--wh) 0 1px,var(--wk) 1.3px 2.8px,transparent 3.1px) 82% 0/7px 6px no-repeat}
+.segc.segc>:disabled{opacity:.45;cursor:not-allowed}
+.segc.segc>[hidden]{display:none}
+@media (max-width:600px){
+  .segc{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .segc::-webkit-scrollbar{display:none}
+  .segc.segc>*{padding:5px 11px}
+}
+@media (pointer:coarse){.segc.segc>*{min-height:34px}}
+.srow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:3px 0}
+.srow .lb{font-size:.76rem;color:var(--sub);font-weight:700;margin-right:2px;min-width:30px;flex:none}
+.srow>.segc{flex:0 1 auto;min-width:0}
+
+/* 頁首下方黏在頂端的列:和頁面同底色,蓋住內容時才有一點影子 */
+body>.bar{position:sticky;top:0;z-index:6;background:var(--bg);transition:box-shadow .15s}
+body>.bar .wrap{padding:8px 16px}
+body>.bar.is-stuck{box-shadow:0 5px 10px -6px rgba(20,30,70,.28)}
+
+/* ---------- 右上角 Aa(prefs.js 做的)---------- */
+#prefsFab.in-head{border:0;background:rgba(255,255,255,.92);color:#1c2447;font-weight:800;width:36px;height:36px}
+#prefsFab.in-head,#prefsPanel.in-head{right:16px!important}
+#prefsPanel{color:var(--ink)}
+
+/* ---------- 例 / 反例 ---------- */
+.egline{margin:4px 0 2px;padding:4px 9px;border-radius:9px;background:rgba(110,125,170,.1);font-size:.92em;line-height:1.6;font-weight:400}
+.egb{display:inline-block;margin-right:6px;padding:0 7px;border-radius:5px;background:var(--lcf);color:#fff;font-size:.72rem;font-weight:800;line-height:1.55;vertical-align:1px}
+.egb.no{background:#bf3a2c}
+
+/* ---------- 卡片:每節車廂一個小特徵 ---------- */
+/* 貨車:木箱,四個角釘釘子 */
+body[data-car=cargo] .card{border:2px solid var(--cb);border-radius:9px;background-image:radial-gradient(circle,var(--cb) 1.8px,transparent 2.3px),radial-gradient(circle,var(--cb) 1.8px,transparent 2.3px),radial-gradient(circle,var(--cb) 1.8px,transparent 2.3px),radial-gradient(circle,var(--cb) 1.8px,transparent 2.3px);background-size:9px 9px;background-repeat:no-repeat;background-position:2px 2px,calc(100% - 2px) 2px,2px calc(100% - 2px),calc(100% - 2px) calc(100% - 2px)}
+/* 計器車:儀表板,四個角是螺絲 */
+body[data-car=meter] .card{border:0;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--cb);background-image:radial-gradient(circle,var(--card) 1.1px,var(--cb) 1.5px 3px,transparent 3.5px),radial-gradient(circle,var(--card) 1.1px,var(--cb) 1.5px 3px,transparent 3.5px),radial-gradient(circle,var(--card) 1.1px,var(--cb) 1.5px 3px,transparent 3.5px),radial-gradient(circle,var(--card) 1.1px,var(--cb) 1.5px 3px,transparent 3.5px);background-size:9px 9px;background-repeat:no-repeat;background-position:4px 4px,calc(100% - 4px) 4px,4px calc(100% - 4px),calc(100% - 4px) calc(100% - 4px)}
+/* 食堂車:菜單的雙線框 */
+body[data-car=dining] .card{border:1.5px solid var(--cb);border-radius:14px;padding-left:20px;padding-right:20px;outline:1px solid var(--cb);outline-offset:-5px}
+/* 圖書車:書籤 */
+body[data-car=books] .card{position:relative;border:1.5px solid var(--cb);border-radius:4px 12px 12px 4px;border-left-width:6px}
+body[data-car=books] .card::before{content:"";position:absolute;right:20px;top:-3px;width:11px;height:15px;background:var(--c-red-f);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+/* 寢台車:棉被的車縫線 */
+body[data-car=sleeper] .card{border:0;border-radius:24px;padding-left:21px;padding-right:21px;outline:1.5px dashed var(--cb);outline-offset:-4px}
+/* 海報車:上面有夾子 */
+body[data-car=poster] .card{position:relative;border:1.5px solid var(--cb);border-radius:3px;margin-top:18px}
+body[data-car=poster] .card::before{content:"";position:absolute;left:50%;top:-7px;width:36px;height:11px;margin-left:-18px;border-radius:3px;background:var(--lcf)}
+/* 行李車:皮箱的包角 */
+body[data-car=luggage] .card{border:1.5px solid var(--cb);border-radius:13px;background-image:radial-gradient(circle at 0 0,var(--cb) 10px,transparent 10.5px),radial-gradient(circle at 100% 0,var(--cb) 10px,transparent 10.5px),radial-gradient(circle at 0 100%,var(--cb) 10px,transparent 10.5px),radial-gradient(circle at 100% 100%,var(--cb) 10px,transparent 10.5px)}
+/* 展望車:大窗框 */
+body[data-car=deck] .card{border:4px solid var(--cb);border-radius:20px}
+/* 車頭:金色腰帶 */
+body[data-car=loco] .card{border:1.5px solid var(--cb);border-radius:15px;box-shadow:inset 0 -4px 0 #ffc63a}
+/* 車庫:虛線的零件盒 */
+body[data-car=depot] .card{border:1.5px dashed var(--cb);border-radius:9px}
+
+/* ---------- 會動的東西 ---------- */
+.mv{animation:land 90s linear infinite}.m2{animation-duration:42s}.m3{animation-duration:16s}
+@keyframes land{to{transform:translateX(390px)}}
+.cl1{animation:cloud 34s ease-in-out infinite alternate}.cl2{animation:cloud 48s ease-in-out infinite alternate-reverse}
+@keyframes cloud{to{transform:translateX(36px)}}
+.swg{animation:swg 3.4s ease-in-out infinite alternate}
+@keyframes swg{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.puf{animation:puf 2.6s ease-in-out infinite}
+@keyframes puf{0%{transform:translateY(3px);opacity:.3}50%{opacity:1}100%{transform:translateY(-3px);opacity:.2}}
+.smk{animation:smk 2.8s ease-in-out infinite}
+@keyframes smk{0%{transform:translate(-5px,4px);opacity:.35}45%{opacity:1}100%{transform:translate(7px,-4px);opacity:0}}
+.zz{animation:zz 3.2s ease-in-out infinite}.z2{animation-delay:.6s}
+@keyframes zz{0%,100%{opacity:.25}50%{opacity:1}}
+.slp{animation:slp 2.8s cubic-bezier(.7,0,.9,.6) infinite}
+@keyframes slp{from{transform:scale(.03)}to{transform:scale(1)}}
+.slp.rev{animation-direction:reverse;animation-duration:3.5s;animation-timing-function:cubic-bezier(.1,.4,.3,1)}
+.ndl{animation:ndl 4s ease-in-out infinite alternate}
+@keyframes ndl{from{transform:rotate(-26deg)}to{transform:rotate(34deg)}}
+.jog{animation:jog .9s ease-in-out infinite alternate}
+@keyframes jog{to{transform:translateY(-1px)}}
+.arrive{animation:arrive 2s cubic-bezier(.12,.75,.25,1)}
+@keyframes arrive{from{transform:translateX(420px)}}
+.jog .whl,.wagon:hover .whl,.wagon:active .whl{animation:spin 1.6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{opacity:0}.glow{opacity:.35}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .beam{opacity:.32}:root:not([data-theme="light"]) .glow{opacity:.75}}
+:root[data-theme="dark"] .beam{opacity:.32}:root[data-theme="dark"] .glow{opacity:.75}
+.nite~* .glow,.s-sleeper .glow{opacity:.55}
+@media (prefers-reduced-motion:reduce){.mv,.cl1,.cl2,.swg,.puf,.smk,.zz,.slp,.ndl,.jog,.arrive,.whl{animation:none!important}.slp:nth-of-type(odd){transform:scale(.4)}}
+@media print{header{background:#fff!important;color:#000}.scene,header .top{display:none!important}}

@@ -3,43 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=2"></script>
+<script src="lock.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ee7a1c" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#9a4708" media="(prefers-color-scheme: dark)">
 <title>數字聽力 · 日文</title>
 <!-- 數字聽力 · v1(2026-12-24)
      練習(種類 × 難度,一次 10 題)和念法表(每一格都能點來聽)。念法與出題在 jp_num.js,畫面在 pg_num.js。 -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=2"></script>
-<script src="icons.js?v=2"></script>
-<script src="art.js?v=2"></script>
-<script src="jp_dict.js?v=2"></script>
-<script src="jp_core.js?v=2"></script>
-<script src="jp_store.js?v=2"></script>
-<script src="jp_num.js?v=2"></script>
-<script src="jp_lessons.js?v=2"></script>
-<script src="jp_diary.js?v=2"></script>
-<script src="jp_kanji.js?v=2"></script>
-<script src="jp_bank.js?v=2"></script>
-<script src="jp_quiz.js?v=2"></script>
-<script src="jp_ui.js?v=2"></script>
-<script src="jp_voice.js?v=2"></script>
-<script src="pwa.js?v=2" defer></script>
-<link rel="stylesheet" href="ui.css?v=2">
-<link rel="stylesheet" href="lang.css?v=2">
-<link rel="stylesheet" href="pages.css?v=2">
+<script src="prefs.js?v=3"></script>
+<script src="icons.js?v=3"></script>
+<script src="cars.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="jp_dict.js?v=3"></script>
+<script src="jp_core.js?v=3"></script>
+<script src="jp_accent.js?v=3"></script>
+<script src="jp_store.js?v=3"></script>
+<script src="jp_num.js?v=3"></script>
+<script src="jp_lessons.js?v=3"></script>
+<script src="jp_diary.js?v=3"></script>
+<script src="jp_kanji.js?v=3"></script>
+<script src="jp_bank.js?v=3"></script>
+<script src="jp_quiz.js?v=3"></script>
+<script src="jp_ui.js?v=3"></script>
+<script src="jp_voice.js?v=3"></script>
+<script src="pwa.js?v=3" defer></script>
+<link rel="stylesheet" href="rail.css?v=3">
+<link rel="stylesheet" href="lang.css?v=3">
+<link rel="stylesheet" href="pages.css?v=3">
 </head>
-<body data-lc="blue">
-<header><div class="wrap">
-  <a class="hubl" href="日文.html">日文</a>
-  <h1 id="hTitle">數字聽力 <span class="h1jp" lang="ja">すうじ</span></h1>
-  <p id="hSub">價錢、時間、日期、數量:聽一次,選出正確的數字。</p>
-</div></header>
+<body data-car="meter" data-lc="orange">
+<header>
+  <div class="wrap top"><a class="hubl" href="日文.html">日文</a></div>
+  <div class="scene" id="scene"></div>
+  <div class="hdw"><div class="wrap">
+    <p class="carno" id="carno"></p>
+    <h1 id="hTitle">數字聽力 <span class="h1jp" lang="ja">すうじ</span></h1>
+    <p id="hSub">價錢、時間、日期、數量:聽一次,選出正確的數字。</p>
+  </div></div>
+</header>
+<script>CAR.mount();</script>
 <div class="bar" id="tabbar"><div class="wrap"><div class="segc" id="tabs" role="tablist" aria-label="數字分段"></div></div></div>
 <main class="wrap" id="main"></main>
-<script src="pg_num.js?v=2"></script>
+<script src="pg_num.js?v=3"></script>
 </body>
 </html>

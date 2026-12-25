@@ -66,7 +66,7 @@
     var list = L.words.map(function (w, i) {
       var t = JP.parse(w.w)[0], e = D[t ? t.k : ''] || {};
       return '<div class="wcard" data-i="' + i + '"><div class="wtop"><div class="wj jv">' + H(w.w) + '</div>' + sayBtn(w.w) + '</div>' +
-        '<div class="wm zh">' + Z(e.m || '') + '</div>' +
+        ACC.row(JP.parse(w.w)[0].k) + '<div class="wm zh">' + Z(e.m || '') + '</div>' +
         '<div class="wmeta">' + (e.p ? chip(e.p, true) : '') + (e.lv ? chip('約 ' + e.lv) : '') + '</div>' +
         '<div class="weg"><div style="flex:1;min-width:0"><div class="jv">' + H(w.eg) + '</div><div class="zh">' + Z(w.z) + '</div></div>' + sayBtn(w.eg, true) + '</div></div>';
     }).join('');

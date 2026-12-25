@@ -349,13 +349,15 @@
     if (!r && s === b) r = e.r || s;
     r = numSp(s, r);
     var ro = (e.ro && s === b) ? e.ro : romaji(auxSp(r, s === b && !/する$/.test(b) ? null : e, b));
-    var f = formOf(s, b, e.p);
+    var f = formOf(s, b, e.p), A = root.ACC, cj = A && s !== b ? A.conj(s, r, e.p) : null;
+    /* 重音線:原形查詞庫;〜ます、〜ました 照規則;其他變化形只在「原形」那一行標 */
+    var ac = !A || !r || r.indexOf(' ') >= 0 ? '' : s === b ? A.tag(k) : cj ? A.line(r, cj) + A.num(r, [cj]) : '';
     var p = document.createElement('div');
     p.className = 'jpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', s + ' 的讀音與意思');
     p.innerHTML = '<button class="jpx" type="button" aria-label="關閉">' + icon('close') + '</button>' +
       '<div class="jpw" lang="ja">' + esc(s) + '</div>' +
-      '<div class="jpr"><span lang="ja">' + esc(r) + '</span><span class="jpro">' + esc(ro) + '</span></div>' +
-      (s !== b ? '<div class="jpb">' + (/[0-9０-９]/.test(s) ? '單位' : '原形') + ' <b lang="ja">' + esc(b) + '</b>' + (e.r && e.r !== b ? '<span lang="ja">(' + esc(e.r) + ')</span>' : '') + (f ? ' · ' + esc(f) : '') + '</div>' : '') +
+      '<div class="jpr">' + (ac ? ac : '<span lang="ja">' + esc(r) + '</span>') + '<span class="jpro">' + esc(ro) + '</span></div>' +
+      (s !== b ? '<div class="jpb">' + (/[0-9０-９]/.test(s) ? '單位' : '原形') + ' <b lang="ja">' + esc(b) + '</b>' + (root.ACC && root.ACC.of(k).length ? ' ' + root.ACC.tag(k) : e.r && e.r !== b ? '<span lang="ja">(' + esc(e.r) + ')</span>' : '') + (f ? ' · ' + esc(f) : '') + '</div>' : '') +
       '<div class="jpm">' + zh(e.m || '') + '</div>' +
       ((e.p || e.lv) ? '<div class="jpp">' + esc([e.p, e.lv ? '約 ' + e.lv : ''].filter(Boolean).join(' · ')) + '</div>' : '') +
       (e.n ? '<div class="jpnote">' + rich(e.n) + '</div>' : '') +
