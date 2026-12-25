@@ -1,7 +1,7 @@
-/* lang.css — 語言學習網站自己的樣式(課程、點讀、對話、圖解 / 表格 / 比較、測驗、印章)· v3(2026-12-25)
+/* lang.css — 語言學習網站自己的樣式(課程、點讀、對話、圖解 / 表格 / 比較、測驗、印章)· v4(2026-12-25)
    ------------------------------------------------------------------
-   放在 rail.css 後面(rail.css:車廂的牆面和底色、頁首、分段按鈕 .segc、卡片特徵、例 / 反例 .egb)。
-   主色照小夏號各車廂的塗裝;每一頁、每一課有自己的主題色 body[data-lc=…]
+   放在 neko.css 後面(neko.css:每隻貓的牆面、底色、底紋、頁首、分段按鈕 .segc、卡片形狀、例 / 反例 .egb)。
+   主色照貓貓列車各節車廂的顏色;每一頁、每一課有自己的主題色 body[data-lc=…]
      --lc 主色(文字、線條)  --lcb 淡底  --lcf 填滿按鈕的底色(白字;深色模式也維持深色,字才看得清楚)
    標籤顏色:圖解(藍)、表格(琥珀)、比較(紫)
    選取框一律 1px 細藍線(淺色 #2563eb、深色 #5b8cff);不做整條白色橫帶、不加多餘分隔線 */
@@ -16,6 +16,8 @@
   --c-brown:#87481c;--c-brown-bg:#f4e0ce;--c-brown-f:#8a4a1d;
   --c-sky:#15608f;--c-sky-bg:#d2eaf8;--c-sky-f:#17659a;
   --c-steel:#434d68;--c-steel-bg:#dfe4ee;--c-steel-f:#47516c;
+  --c-mint:#0e6656;--c-mint-bg:#cdeee6;--c-mint-f:#127564;
+  --c-ink:#33313c;--c-ink-bg:#ece2ca;--c-ink-f:#2b2a35;
   --lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f);
   --tag-diag:#2058b8;--tag-table:#8a5200;--tag-cmp:#6340b8;
   --ok:#17713e;--okbg:rgba(31,138,76,.12);--no:#b5362a;--nobg:rgba(192,69,58,.1);
@@ -24,12 +26,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --c-green:#6fd39b;--c-green-bg:#163a2a;--c-blue:#8fb8ff;--c-blue-bg:#1b3164;--c-red:#ff96a2;--c-red-bg:#45192c;
   --c-orange:#ffb46b;--c-orange-bg:#45280f;--c-purple:#b8b4ff;--c-purple-bg:#2c2a6e;--c-pink:#ff98c5;--c-pink-bg:#471a3c;
-  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;
+  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;--c-mint:#74dcc6;--c-mint-bg:#17463d;--c-ink:#f0c75a;--c-ink-bg:#3b3527;--c-ink-f:#99382b;
   --tag-diag:#8fb8ff;--tag-table:#f7c86e;--tag-cmp:#c3adff;--ok:#5fd28e;--okbg:rgba(95,210,142,.14);--no:#ff8f80;--nobg:rgba(255,143,128,.13);--focus:#5b8cff;--hl:rgba(255,196,0,.28)}}
 :root[data-theme="dark"]{
   --c-green:#6fd39b;--c-green-bg:#163a2a;--c-blue:#8fb8ff;--c-blue-bg:#1b3164;--c-red:#ff96a2;--c-red-bg:#45192c;
   --c-orange:#ffb46b;--c-orange-bg:#45280f;--c-purple:#b8b4ff;--c-purple-bg:#2c2a6e;--c-pink:#ff98c5;--c-pink-bg:#471a3c;
-  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;
+  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;--c-mint:#74dcc6;--c-mint-bg:#17463d;--c-ink:#f0c75a;--c-ink-bg:#3b3527;--c-ink-f:#99382b;
   --tag-diag:#8fb8ff;--tag-table:#f7c86e;--tag-cmp:#c3adff;--ok:#5fd28e;--okbg:rgba(95,210,142,.14);--no:#ff8f80;--nobg:rgba(255,143,128,.13);--focus:#5b8cff;--hl:rgba(255,196,0,.28)}
 body[data-lc=green]{--lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f)}
 body[data-lc=blue]{--lc:var(--c-blue);--lcb:var(--c-blue-bg);--lcf:var(--c-blue-f)}
@@ -41,6 +43,8 @@ body[data-lc=yellow]{--lc:var(--c-yellow);--lcb:var(--c-yellow-bg);--lcf:var(--c
 body[data-lc=brown]{--lc:var(--c-brown);--lcb:var(--c-brown-bg);--lcf:var(--c-brown-f)}
 body[data-lc=sky]{--lc:var(--c-sky);--lcb:var(--c-sky-bg);--lcf:var(--c-sky-f)}
 body[data-lc=steel]{--lc:var(--c-steel);--lcb:var(--c-steel-bg);--lcf:var(--c-steel-f)}
+body[data-lc=mint]{--lc:var(--c-mint);--lcb:var(--c-mint-bg);--lcf:var(--c-mint-f)}
+body[data-lc=ink]{--lc:var(--c-ink);--lcb:var(--c-ink-bg);--lcf:var(--c-ink-f)}
 
 /* ---- 基本 ---- */
 *{box-sizing:border-box}
@@ -75,6 +79,7 @@ html[data-yomi=none] .jw.hid{border-bottom:0}
 .jv{text-wrap:balance}
 .jans{display:inline-block}
 .zk{word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;border-radius:4px;transition:background .15s}   /* cursor:iPhone 要有這個,點了才會有反應 */
+.zs{white-space:nowrap}
 .zk.on{background:var(--hl)}
 .rt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:.1em;font-size:.56em;line-height:1.1;white-space:nowrap;
   color:var(--sub);font-weight:500;letter-spacing:0;text-decoration:none;user-select:none;-webkit-user-select:none;pointer-events:none}
@@ -87,6 +92,7 @@ html[data-yomi=none] .jl{line-height:1.75}
 .jw{cursor:pointer;border-radius:4px;transition:background .15s}
 .jw:hover{background:rgba(127,127,127,.12)}
 .jw.on{background:var(--hl)}
+.jw.on .rt,.jw.on .ro{color:var(--ink)}   /* 點到的詞有底色:讀音用深一點的字才看得清楚 */
 .jnote{font-size:.78em;color:var(--sub);margin-right:4px}
 .jblank{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--lc);margin:0 3px;vertical-align:-2px;height:1em}
 .jin .jl{line-height:2.25}
@@ -142,7 +148,7 @@ html[data-yomi=none] .jin .jl{line-height:inherit}
 .tag svg{width:13px;height:13px}
 .tag.diag{color:var(--tag-diag)} .tag.table{color:var(--tag-table)} .tag.cmp{color:var(--tag-cmp)}
 .xcard .xh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.xcard .xh h3{margin:0}
+.xcard .xh h3{margin:0;display:block}
 .xnote{font-size:.84rem;color:var(--sub);margin:8px 0 0}
 
 /* 流程圖 */
@@ -162,10 +168,13 @@ html[data-yomi=none] .jin .jl{line-height:inherit}
 
 /* 表格 */
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px -2px 0}
-table.tbl{border-collapse:collapse;width:100%;font-size:.9rem;min-width:280px}
+table.tbl{border-collapse:collapse;width:100%;font-size:.9rem;min-width:min(280px,100%)}
 table.tbl th{font-size:.74rem;font-weight:800;color:var(--sub);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.tbl tr:last-child td{border-bottom:0}
+table.tbl tr:last-child td,table.tbl tbody tr:last-child th{border-bottom:0}
+.nb{white-space:nowrap}
+table.tbl .tz{display:block;font-size:.92em;color:var(--sub);line-height:1.45}
+@media(max-width:420px){table.tbl td,table.tbl th{padding-left:6px;padding-right:6px}}
 table.tbl td.k{cursor:pointer}
 table.tbl td.k:active{background:var(--hl)}
 table.tbl td.hl{background:var(--hl);font-weight:800}
@@ -223,7 +232,7 @@ table.tbl td .say{margin-left:auto}
 .egline .eg-row .jv{flex:1;min-width:0}
 .egline .zh{margin-top:1px}
 .egline.ng .ngx{font-size:.84rem;color:var(--no);margin-top:2px}
-.egline.ng .jl,.egline.ng .rb,.egline.ng .jans{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}
+.egline.ng .eg-row .jl,.egline.ng .eg-row .rb,.egline.ng .eg-row .jans{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}
 .tipbox{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--lcb)}
 .tipbox .tav svg,.av svg{width:40px;height:40px;display:block}
 .tipbox .tt{font-size:.78rem;font-weight:800;color:var(--lc)}
@@ -356,6 +365,7 @@ table.tbl td .say{margin-left:auto}
 .jps.on svg{fill:currentColor}
 .jpk{margin-top:7px;font-size:.8rem;color:var(--sub);display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .jpk a{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:8px;background:var(--lcb);color:var(--lc);font-weight:800;font-size:1rem;text-decoration:none}
+.jpk a.jpg{padding:0 9px;font-size:.84rem}
 
 /* ---- v2 測驗:放大的詞、兩欄選項、再試一次、數字拆解 ---- */
 .qshow{text-align:center;font-size:1.9rem;font-weight:800;color:var(--lc);margin:6px 0 14px}

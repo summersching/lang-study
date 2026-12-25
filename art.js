@@ -1,4 +1,4 @@
-/* art.js — 角色頭像與印章(全部本站自己畫的 SVG,不用別人的圖)· v1(2026-12-21)
+/* art.js — 角色頭像與印章(全部本站自己畫的 SVG,不用別人的圖)· v4(2026-12-25)
    ------------------------------------------------------------------
    ART.face('natsu')  頭像:natsu 小夏、haru ハル、clerk 店員、fuku ふく先生(招財貓)
    ART.who            角色名字與介紹
@@ -35,24 +35,17 @@
       '<circle cx="24" cy="17.6" r="1.7" fill="#f4c542"/>' +
       '<path d="M18.4 29.4q1.6-1.7 3.2 0M26.4 29.4q1.6-1.7 3.2 0" stroke="#2b2a27" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
       '<path d="M21 33.4q3 2.6 6 0" stroke="#a5523a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
-    /* ふく先生:會說話的招財貓,白貓、紅項圈、金鈴鐺 */
-    fuku: S + '<circle cx="24" cy="24" r="24" fill="#ffe0d3"/>' +
-      '<path d="M11.8 21 13.6 9.6l8.2 6.6z" fill="#fff" stroke="#c9b8a8" stroke-width="1"/><path d="M36.2 21 34.4 9.6l-8.2 6.6z" fill="#fff" stroke="#c9b8a8" stroke-width="1"/>' +
-      '<path d="M14.3 17.8 15.1 12.6l3.6 2.9z" fill="#f6a5b5"/><path d="M33.7 17.8 32.9 12.6l-3.6 2.9z" fill="#f6a5b5"/>' +
-      '<ellipse cx="24" cy="27.5" rx="13.2" ry="11.6" fill="#fff" stroke="#c9b8a8" stroke-width="1"/>' +
-      '<path d="M27.6 16.4c3.2.1 6 2.2 7 5.2-3.1 0-5.3-1.3-7-5.2z" fill="#f2a65a"/>' +
-      '<path d="M17.4 27.4q2-2.2 4 0M26.6 27.4q2-2.2 4 0" stroke="#2b2a27" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
-      '<path d="M24 30.2l-1.1 1h2.2z" fill="#e57373"/>' +
-      '<path d="M24 31.2q-1.5 2-3 .8M24 31.2q1.5 2 3 .8" stroke="#2b2a27" stroke-width="1.1" fill="none" stroke-linecap="round"/>' +
-      '<path d="M11.6 29.4h5.2M11.8 32l5-.8M36.4 29.4h-5.2M36.2 32l-5-.8" stroke="#9c8f84" stroke-width=".9" stroke-linecap="round"/>' +
-      '<path d="M15.2 37q8.8 3.6 17.6 0" stroke="#d64541" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="24" cy="39.6" r="2.3" fill="#f4c542" stroke="#b8860b" stroke-width=".8"/></svg>'
+    /* ふく先生:會說話的招財貓,也是車長。臉和車頭裡那隻同一份(cars.js),加車長帽、紅項圈、金鈴鐺 */
+    fuku: !window.CAR ? '' : S + '<defs><clipPath id="fkA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#ffe0c9"/><g clip-path="url(#fkA)">' +
+      '<path d="M8 52q0-14 16-14t16 14z" fill="#fffdf8"/>' + CAR._.face('fuku', 24, 28, .86) +
+      '<path d="M14.200 15.400q9.800-7.400 19.600 0l-1.300 4.600q-8.500-3.400-17 0z" fill="#d63a2e"/><path d="M15 18.200q9-3.600 18 0l-.500 2q-8.500-3.400-17 0z" fill="#ffc63a"/><circle cx="24" cy="14.400" r="1.700" fill="#ffc63a"/>' +
+      '<path d="M13.500 41.400q10.500 4.200 21 0" stroke="#d63a2e" stroke-width="2.800" fill="none" stroke-linecap="round"/><circle cx="24" cy="44" r="2.700" fill="#ffc730" stroke="#b8860b" stroke-width=".8"/></g></svg>'
   };
   var WHO = {
     natsu: { n: '小夏', d: '從台灣來的旅人,好奇心旺盛,常常出糗' },
     haru: { n: 'ハル', d: '小夏的日本朋友,很會吐槽,其實很照顧人' },
     clerk: { n: '店員', d: '' },
-    fuku: { n: 'ふく先生', d: '會說話的招財貓,專門教你小技巧' }
+    fuku: { n: 'ふく先生', d: '會說話的招財貓,貓貓列車的車長,專門教你小技巧' }
   };
   /* 御朱印風格的印章:雙圓框、上排小字、中間大字、下排日期(微微傾斜,像真的蓋上去) */
   function stamp(title, date, sub) {

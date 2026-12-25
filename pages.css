@@ -1,4 +1,4 @@
-/* pages.css — 日文各功能頁的樣式(今天的練習、數字聽力、角色扮演、五十音、漢字、出示卡、日記、紀錄)· v1(2026-12-24)
+/* pages.css — 日文各功能頁的樣式(今天的練習、數字聽力、角色扮演、五十音、漢字、出示卡、日記、紀錄、文法)· v4(2026-12-25)
    ------------------------------------------------------------------
    放在 lang.css 後面;顏色一律用 lang.css 的變數(--lc 主題色、--lcb 淡底、--lcf 填滿底色),深色模式自動跟著換 */
 
@@ -345,7 +345,7 @@ table.tbl.nt td:first-child{white-space:nowrap}
 .btn.dang{background:var(--c-red-f);border-color:var(--c-red-f);color:#fff}
 
 /* ---- 日文首頁 ---- */
-/* 今天的練習:練越多,車頭後面接的車廂越多 */
+/* 今天的練習:練越多,車頭後面的貓越多 */
 .tday{position:relative;z-index:1;margin:-16px 0 0;background:var(--card);border-radius:18px;padding:14px 16px 16px;box-shadow:0 8px 22px -12px rgba(20,30,70,.45)}
 .tdh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin-bottom:6px}
 .tdh h2{margin:0;font-size:1.18rem;font-weight:800;line-height:1.4}
@@ -355,18 +355,32 @@ table.tbl.nt td:first-child{white-space:nowrap}
 .tday .tb{margin:10px 0 0}
 .mc{animation:hook .5s cubic-bezier(.2,.8,.3,1.1) both}
 @keyframes hook{from{transform:translateX(26px);opacity:0}}
-/* 小夏號:三節一排,點哪一節就進哪一頁 */
-.consist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px;margin:4px -16px 0}
-@media(min-width:721px){.consist{margin:4px 0 0}}
-.wagon{display:block;min-width:0;color:var(--ink);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
+/* 貓貓列車:學、練、帶著走三排;一格一隻貓一個底色,三節連在一起開過去 */
+.crow{display:flex;align-items:baseline;gap:8px;margin:14px 2px 6px;font-size:1rem;font-weight:800;line-height:1.4}
+.crow:first-child{margin-top:2px}
+.crow small{font-size:.76rem;font-weight:700;color:var(--sub)}
+.consist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;overflow:hidden}
+.wagon{display:block;min-width:0;padding:9px 0 11px;background:var(--tb);color:var(--ink);text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
 .wagon .cout{transition:transform .25s}
 .wagon:active .cout{transform:translateX(-5px)}
-.wagon .rl{display:block;height:6px;margin-top:-2px;border-top:2px solid var(--rail);background:repeating-linear-gradient(90deg,var(--tie) 0 7px,transparent 7px 16px) 4px 0/100% 4px no-repeat;opacity:.9}
-.wagon b{display:block;font-size:1rem;font-weight:800;line-height:1.35;margin-top:4px}
-.wagon .ws{display:block;font-size:.76rem;color:var(--sub);line-height:1.4;padding:0 4px;text-wrap:balance}
+.wagon .rl{display:block;height:6px;margin-top:-2px;border-top:2px solid var(--rail);background:repeating-linear-gradient(90deg,var(--tie) 0 7px,transparent 7px 16px) 4px 0/100% 4px no-repeat;opacity:.85}
+.wagon b{display:block;font-size:.98rem;font-weight:800;line-height:1.35;margin-top:6px}
+.wagon .ws{display:block;font-size:.74rem;color:var(--ink);opacity:.78;line-height:1.4;padding:0 4px;text-wrap:balance}
+.wagon:focus-visible{outline-offset:-3px;border-radius:14px}
+/* 車上的貓 */
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+@media(min-width:560px){.cats{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.ct{border:1px solid transparent;border-radius:14px;background:none;padding:5px 6px 3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ct .cface{max-width:52px;margin:0 auto}
+.ct.on{border-color:var(--focus);background:var(--lcb)}
+.catd{margin-top:9px;min-height:6em;font-size:.9rem;line-height:1.6} .catd b{font-size:1.1rem} .catd .muted{font-size:.8rem} .catd p{margin:2px 0 3px}
+.tfrom{font-size:.84rem;font-weight:700;text-decoration:none;color:var(--lc)}
 /* 今日一句:起霧的車窗 */
 .fog{position:relative;margin:26px 0 0;padding:13px 16px 14px;border:5px solid var(--frm);border-radius:24px;--frm:#b9c9e2;
   background:radial-gradient(circle at 12% 88%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 91% 22%,rgba(255,255,255,.9) 0 4px,transparent 5px),radial-gradient(circle at 84% 80%,rgba(255,255,255,.75) 0 2.5px,transparent 3.5px),linear-gradient(168deg,#cfe7f1,#f3fafc 48%,#d9ecf4)}
+.fog::after{content:"";position:absolute;right:16px;bottom:12px;width:30px;height:32px;background:#fff;opacity:.85;-webkit-mask:var(--m-paw) center/contain no-repeat;mask:var(--m-paw) center/contain no-repeat;transform:rotate(16deg);pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fog::after{opacity:.2}}
+:root[data-theme="dark"] .fog::after{opacity:.2}
 .fog h2{margin:0 0 2px;font-size:.8rem;font-weight:800;color:var(--sub);display:flex;align-items:center;gap:6px}
 .fog .trow{display:flex;gap:10px;align-items:flex-start}
 .fog .tj{flex:1;min-width:0;font-size:1.35rem;font-weight:800}

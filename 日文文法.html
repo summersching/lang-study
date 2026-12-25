@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<script src="lock_config.js"></script>
+<script src="lock.js?v=4"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2f4f9e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#26407f" media="(prefers-color-scheme: dark)">
+<title>日文文法 · 貓貓列車</title>
+<!-- 日文文法 · v1(2026-12-25)
+     沒有 ?p 時是文法表 / 變化機 / 助詞 / 比較 / 測驗;?p=代號 打開一個文法點。
+     內容在 jp_grammar.js,動詞怎麼變在 jp_conj.js,圖解在 jp_gram.js,畫面在 pg_grammar.js,樣式在 gram.css。 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="prefs.js?v=4"></script>
+<script src="icons.js?v=4"></script>
+<script src="cars.js?v=4"></script>
+<script src="art.js?v=4"></script>
+<script src="jp_dict.js?v=4"></script>
+<script src="jp_core.js?v=4"></script>
+<script src="jp_accent.js?v=4"></script>
+<script src="jp_conj.js?v=4"></script>
+<script src="jp_store.js?v=4"></script>
+<script src="jp_num.js?v=4"></script>
+<script src="jp_lessons.js?v=4"></script>
+<script src="jp_diary.js?v=4"></script>
+<script src="jp_grammar.js?v=4"></script>
+<script src="jp_kanji.js?v=4"></script>
+<script src="jp_bank.js?v=4"></script>
+<script src="jp_quiz.js?v=4"></script>
+<script src="jp_ui.js?v=4"></script>
+<script src="jp_voice.js?v=4"></script>
+<script src="jp_gram.js?v=4"></script>
+<script src="pwa.js?v=4" defer></script>
+<link rel="stylesheet" href="neko.css?v=4">
+<link rel="stylesheet" href="lang.css?v=4">
+<link rel="stylesheet" href="pages.css?v=4">
+<link rel="stylesheet" href="gram.css?v=4">
+</head>
+<body data-car="tool" data-lc="blue">
+<header>
+  <div class="wrap top"><a class="hubl" href="日文.html">日文</a></div>
+  <div class="scene" id="scene"></div>
+  <div class="hdw"><div class="wrap">
+    <p class="carno" id="carno"></p>
+    <h1 id="hTitle">文法 <span class="h1jp" lang="ja">ぶんぽう</span></h1>
+    <p id="hSub">一個文法一張圖:看懂、開口、考考看。</p>
+  </div></div>
+</header>
+<script>CAR.mount();</script>
+<div class="bar" id="tabbar"><div class="wrap"><div class="segc" id="tabs" role="tablist" aria-label="文法分頁"></div></div></div>
+<main class="wrap" id="main"></main>
+<script src="pg_grammar.js?v=4"></script>
+</body>
+</html>

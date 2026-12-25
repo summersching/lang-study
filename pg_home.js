@@ -1,20 +1,20 @@
-/* pg_home.js — 日文.html:日文首頁 · v3(2026-12-25)
+/* pg_home.js — 日文.html:日文首頁 · v4(2026-12-25)
    ------------------------------------------------------------------
-   由上往下:海邊的風景(頁首)→ 今天的練習(車頭後面的車廂越接越長)→ 小夏號(九節車廂 = 九個練習,點哪一節就進哪一頁)
-     → 今日一句(寫在起霧的車窗上)→ 下車走走(情境會話課,只列做好的課)→ 御朱印帳 → 車上的人。
-   還沒做的不放「準備中」。課程在 jp_lessons.js,紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
+   由上往下:睡著的貓山(頁首)→ 今天的練習(車頭後面的貓越接越多)→ 貓貓列車(學、練、帶著走三排,每排三節;一隻貓 = 一頁)
+     → 今日一句(寫在起霧的車窗上)→ 下車走走(情境會話課,只列做好的課)→ 御朱印帳 → 車上的人和貓。
+   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
 (function () {
   'use strict';
   var esc = JP.esc, H = JP.html, Z = JP.zh, IC = UI.IC;   /* Z:中文字串(假名用日文字型);esc 只用在屬性值 */
   var LESSONS = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], SECS = 7;
   function $(id) { return document.getElementById(id); }
 
-  /* ---- 今天的練習:完成一成,車頭後面就多接一節 ---- */
+  /* ---- 今天的練習:完成一成,車頭後面就多接一隻貓 ---- */
   function today() {
     var d = ST.day(), s = ST.streak(), g = ST.goal(), alive = function (id) { return !!BANK.info(id); };
     var due = ST.due().filter(alive).length, fresh = BANK.fresh(5).length, first = !s.total && !Object.keys(ST.srs()).length;
-    var head = first ? '第一天,從這裡上車' : d.q >= g ? '今天滿編發車!' : s.n > 1 ? '連續 ' + s.n + ' 天' : s.today ? '今天出發了!' : '歡迎回來';
-    var sub = first ? '先學 5 個單字,再聽幾題數字,大約 5 分鐘。練越多,車廂接越多。' : [due ? '該複習 ' + due + ' 題' : '', fresh && !(d.n > 0) ? '新單字 ' + fresh + ' 個' : '', d.q < g ? '再 ' + (g - d.q) + ' 題滿編發車' : ''].filter(Boolean).join(' · ') || '想多練一點也可以。';
+    var head = first ? '第一天,從這裡上車' : d.q >= g ? '十隻貓都上車了!' : s.n > 1 ? '連續 ' + s.n + ' 天' : s.today ? '今天出發了!' : '歡迎回來';
+    var sub = first ? '先學 5 個單字、1 個文法,再聽幾題數字,大約 8 分鐘。練越多,上車的貓越多。' : [due ? '該複習 ' + due + ' 題' : '', fresh && !(d.n > 0) ? '新單字 ' + fresh + ' 個' : '', typeof GRAM !== 'undefined' && !GRAM.today() && GRAM.next() ? '文法 1 個' : '', d.q < g ? '再 ' + (g - d.q) + ' 題全員上車' : ''].filter(Boolean).map(function (x) { return '<span class="nb">' + x + '</span>'; }).join(' · ') || '想多練一點也可以。';
     $('today').innerHTML = '<div class="tdh"><h2>' + head + '</h2><span class="tdn"><b>' + d.q + '</b> / ' + g + ' 題</span></div>' +
       '<div role="img" aria-label="今天做了 ' + d.q + ' 題,目標 ' + g + ' 題">' + CAR.train(d.q / g) + '</div><p class="pds">' + sub + '</p>' +
       '<div class="tb"><a class="btn pri" href="日文複習.html">' + IC('play') + '<span>' + (d.q ? '繼續練習' : '開始今天的練習') + '</span></a>' + (first ? '<a class="btn" href="日文假名.html">' + IC('kana') + '<span>先學五十音</span></a>' : '') + '</div>';
@@ -46,24 +46,30 @@
   if (LESSONS.length > 3 && CATS.length > 1) UI.seg($('catf'), [['全部', '全部']].concat(CATS.map(function (c) { return [c, c]; })), cat, function (v) { cat = v; JP.LS.set('lang_jp_cat', v); lessons(); });
   else { cat = '全部'; $('catf').hidden = true; }
 
-  /* ---- 小夏號:三節一排,第二行是現在的進度 ---- */
+  /* ---- 貓貓列車:學、練、帶著走三排,每排三節;第二行是現在的進度 ---- */
   function tiles() {
     var K = ST.read('lang_jp_kana'), w = Object.keys(K).filter(function (k) { return k.length < 3 && K[k].w > 0; }).length, alive = function (id) { return !!BANK.info(id); };
     var N = ST.read('lang_jp_num'), nb = Object.keys(N).reduce(function (m, k) { return Math.max(m, N[k].b || 0); }, -1);
     var Rr = ST.read('lang_jp_role'), rb = Object.keys(Rr)[0], D = ST.read('lang_jp_diary'), dn = Object.keys(D).length, dt = typeof JPDIARY !== 'undefined' ? JPDIARY.length : 0;
-    var wrong = ST.wrong().filter(alive).length, star = ST.stars().filter(function (k) { return JP.dict()[k]; }).length, d = ST.day(), s = ST.streak();
-    var T = [
-      ['日文複習.html', 'loco', '今天的練習', d.q ? '做了 ' + d.q + ' 題' : '複習、新單字'],
-      ['日文假名.html', 'cargo', '五十音', w ? '會寫 ' + w + ' / 92 個' : '拼音、重音、手寫'],
-      ['日文數字.html', 'meter', '數字聽力', nb >= 0 ? '最高 ' + nb + ' / 10' : '價錢、時間、日期'],
-      ['日文角色扮演.html', 'dining', '角色扮演', rb ? '最好 ' + Rr[rb].b + ' / ' + Rr[rb].t + ' 項' : '店員問,你來答'],
-      ['日文漢字.html', 'books', '漢字小卡', '和台灣差在哪'],
-      ['日文日記.html', 'sleeper', '旅行日記', dn ? '讀完 ' + dn + ' / ' + dt + ' 篇' : '由淺到深的短文'],
-      ['日文出示卡.html', 'poster', '出示卡', '大字給店員看'],
-      ['日文複習.html#' + (wrong || !star ? 'wrong' : 'words'), 'luggage', '錯題・單字本', wrong || star ? [wrong ? '錯題 ' + wrong : '', star ? '單字 ' + star : ''].filter(Boolean).join(' · ') : '自動幫你收好'],
-      ['日文紀錄.html', 'deck', '學習紀錄', s.total ? '練了 ' + s.total + ' 天' : '回頭看走過的路']
+    var G = typeof GRAM !== 'undefined' ? GRAM.done() : { n: 0, t: 0 };
+    var wrong = ST.wrong().filter(alive).length, star = ST.stars().filter(function (k) { return JP.dict()[k]; }).length, s = ST.streak();
+    var ROWS = [
+      ['學', '規則先搞懂', [
+        ['日文假名.html', 'cargo', '五十音', w ? '會寫 ' + w + ' / 92 個' : '拼音、重音、手寫'],
+        ['日文文法.html', 'tool', '文法', G.n ? '過了 ' + G.n + ' / ' + G.t + ' 點' : G.t + ' 個文法點'],
+        ['日文漢字.html', 'books', '漢字小卡', '和台灣差在哪']]],
+      ['練', '用耳朵和嘴巴', [
+        ['日文數字.html', 'meter', '數字聽力', nb >= 0 ? '最高 ' + nb + ' / 10' : '價錢、時間'],
+        ['日文角色扮演.html', 'dining', '角色扮演', rb ? '最好 ' + Rr[rb].b + ' / ' + Rr[rb].t + ' 項' : '店員問,你來答'],
+        ['日文日記.html', 'sleeper', '旅行日記', dn ? '讀完 ' + dn + ' / ' + dt + ' 篇' : '由淺到深的短文']]],
+      ['帶著走', '出門和複習', [
+        ['日文出示卡.html', 'poster', '出示卡', '大字給店員看'],
+        ['日文複習.html#' + (wrong || !star ? 'wrong' : 'words'), 'luggage', '錯題・單字本', wrong || star ? [wrong ? '錯題 ' + wrong : '', star ? '單字 ' + star : ''].filter(Boolean).join(' · ') : '自動幫你收好'],
+        ['日文紀錄.html', 'deck', '學習紀錄', s.total ? '練了 ' + s.total + ' 天' : '走過的路']]]
     ];
-    $('tiles').innerHTML = T.map(function (t) { return '<a class="wagon" href="' + t[0] + '">' + CAR.out(t[1]) + '<span class="rl"></span><b>' + Z(t[2]) + '</b><span class="ws">' + t[3] + '</span></a>'; }).join('');
+    $('tiles').innerHTML = ROWS.map(function (R) {
+      return '<h3 class="crow">' + R[0] + '<small>' + R[1] + '</small></h3><div class="consist">' + R[2].map(function (t) { return '<a class="wagon w-' + t[1] + '" href="' + t[0] + '">' + CAR.out(t[1]) + '<span class="rl"></span><b>' + Z(t[2]) + '</b><span class="ws">' + t[3] + '</span></a>'; }).join('') + '</div>';
+    }).join('');
   }
 
   /* ---- 御朱印帳:一頁一課,還沒蓋的是虛線圈;至少四頁(像摺起來的本子) ---- */
@@ -75,12 +81,21 @@
     $('stampbook').innerHTML = '<div class="pbook">' + pg.join('') + '</div><p class="pbn">' + (got.length ? '已經蓋了 ' + got.length + ' 個章,共 ' + LESSONS.length + ' 課。' : '完成一課的測驗,就在這裡蓋一個章(像日本神社、寺廟的「御朱印」)。') + '</p>';
   }
 
-  /* ---- 車上的人(故事的主角)---- */
+  /* ---- 車上的人(故事的主角)和十隻貓:點一隻,看是誰、在哪一頁 ---- */
   var WHO = (window.ART && ART.who) || {};
-  $('cast').innerHTML = ['natsu', 'haru', 'fuku'].map(function (w) {
+  $('cast').innerHTML = ['natsu', 'haru'].map(function (w) {
     var o = WHO[w] || {};
     return '<div class="cm"><span class="av">' + UI.FACE(w) + '</span><div><div class="cn">' + Z(o.n || '') + '</div><div class="cd">' + Z(o.d || '') + '</div></div></div>';
   }).join('');
+  var AT = { loco: ['今天的練習', '日文複習.html'], cargo: ['五十音', '日文假名.html'], tool: ['文法', '日文文法.html'], books: ['漢字小卡', '日文漢字.html'], meter: ['數字聽力', '日文數字.html'], dining: ['角色扮演', '日文角色扮演.html'], sleeper: ['旅行日記', '日文日記.html'], poster: ['出示卡', '日文出示卡.html'], luggage: ['錯題・單字本', '日文複習.html#wrong'], deck: ['學習紀錄', '日文紀錄.html'] };
+  var CREW = Object.keys(AT), who = CREW[new Date().getDate() % CREW.length];
+  function crew() {
+    $('cats').innerHTML = CREW.map(function (n) { var c = CAR.CATS[CAR.NAME[n][2]]; return '<button type="button" class="ct' + (n === who ? ' on' : '') + '" data-c="' + n + '" aria-pressed="' + (n === who) + '" aria-label="' + esc(c.n + ' ' + c.z) + '">' + CAR.face(CAR.NAME[n][2]) + '</button>'; }).join('');
+    var a = CAR.NAME[who], c = CAR.CATS[a[2]];
+    $('catd').innerHTML = '<b lang="ja">' + c.n + '</b> <span class="muted">' + c.z + ' · ' + a[0] + ' 號車「' + a[1] + '」</span><p>' + c.s + '</p><a class="tfrom" href="' + AT[who][1] + '">去找他:' + Z(AT[who][0]) + ' ›</a>';
+  }
+  $('cats').onclick = function (e) { var b = e.target.closest('.ct'); if (!b) return; who = b.getAttribute('data-c'); crew(); $('cats').querySelector('[data-c="' + who + '"]').focus({ preventScroll: true }); };
+  crew();
 
   function draw() { today(); sentence(); lessons(); tiles(); stamps(); }
   draw();

@@ -53,8 +53,10 @@
         if (hl[ri + ',' + ci]) cls.push('hl');
         if (jc.indexOf(ci) >= 0) inner = '<span class="jv">' + H(c, { noRo: true }) + '</span>';
         else if (kc.indexOf(ci) >= 0) { cls.push('k'); attr = ' data-say="' + esc(c) + '" lang="ja"'; inner = Z(c); }
-        else if (x.rich) inner = R(c);
-        else { if (/^[\d,]+$/.test(c)) cls.push('num'); inner = Z(c); }
+        else if (/^〔[^〕]*〕$/.test(c)) inner = '<span class="jv">' + H(c.slice(1, -1).replace(/\s*。\s*$/, ''), { noRo: true }) + '</span>';   /* 整格都是日文:不用再加「」 */
+        else if (/^〔[^〕]*〕[^〔(、,。 +]/.test(c) && c.indexOf('〔', 1) < 0) { var k = c.indexOf('〕');   /* 日文 + 中文翻譯:中文放下一行 */
+          inner = '<span class="jv">' + H(c.slice(1, k).replace(/\s*。\s*$/, ''), { noRo: true }) + '</span><span class="tz">' + R(c.slice(k + 1)) + '</span>'; }
+        else { if (/^[\d,]+$/.test(c)) cls.push('num'); inner = R(c, { nb: x.head.length > 3 ? 4 : x.head.length > 2 ? 5 : 8 }); }
         return '<td' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + attr + '>' + inner + '</td>';
       }).join('') + (x.say != null ? '<td><button class="say sm" type="button" data-say="' + esc(r[x.say]) + '" aria-label="念">' + IC('speaker') + '</button></td>' : '') + '</tr>';
     }).join('');
@@ -76,8 +78,9 @@
         '<div class="zh">' + Z(it.z) + '</div><div class="vd">' + Z(it.d) + '</div></div>';
     }).join('') + '</div>';
   }
+  var FIG = {};   /* 其他種類的圖解由各頁登記:UI.FIG.種類 = 函式(x) → HTML(文法區在 jp_gram.js)*/
   function extraHtml(x) {
-    var body = x.ty === 'flow' ? flowHtml(x) : x.ty === 'table' ? tableHtml(x) : x.ty === 'ladder' ? ladderHtml(x) : x.ty === 'vs' ? vsHtml(x) : '';
+    var body = x.ty === 'flow' ? flowHtml(x) : x.ty === 'table' ? tableHtml(x) : x.ty === 'ladder' ? ladderHtml(x) : x.ty === 'vs' ? vsHtml(x) : FIG[x.ty] ? FIG[x.ty](x) : '';
     return '<section class="card xcard"><div class="xh">' + tagHtml(x.k) + '<h3>' + Z(x.t) + '</h3></div>' + body + (x.note ? '<p class="xnote">' + R(x.note) + '</p>' : '') + '</section>';
   }
 
@@ -173,6 +176,6 @@
     VOICE.open(items, at, mode);
   }
 
-  window.UI = { IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, table: tableHtml, color: color,
+  window.UI = { IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
     play: playSeq, stop: stopPlay, playing: function (b) { return !!PLAY && (!b || PLAY.btn === b); }, seg: seg, top: toTop, step: centerStep, mask: mask, voice: voice, all: $$ };
 })();

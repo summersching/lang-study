@@ -92,9 +92,10 @@
         '<div class="pform"><div class="pfl">公式</div>' + p.f.map(formulaHtml).join('') + '</div>' +
         (p.eg || []).map(function (e) { return egLine(e); }).join('') +
         (p.ng || []).map(function (e) { return egLine(e, true); }).join('') +
-        (p.tip ? tipBox('ふく先生的技巧', p.tip) : '') + '</section>';
+        (p.tip ? tipBox('ふく先生的技巧', p.tip) : '') +
+        (p.g ? '<div class="jpk plk">為什麼這樣說?看文法 ' + p.g.map(function (g) { return '<a class="jpg" href="日文文法.html?p=' + g[0] + '">' + Z(g[1]) + '</a>'; }).join('') + '</div>' : '') + '</section>';
     }).join('');
-    return '<h2>' + IC('book') + '句型</h2><p class="lead">先看公式(虛線框是要換的地方),再看「例」;紅色「反例」是常見的錯誤說法。</p>' +
+    return '<h2>' + IC('book') + '句型</h2><p class="lead">句型是整句背起來就能用的話。先看公式(虛線框是要換的地方),再看「例」;紅色「反例」是常見的錯誤說法。</p>' +
       '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="pats">' + IC('mic') + '<span>跟讀例句</span></button></div>' +
       list + extrasAt('pats') + nextBtn('dlg');
   }

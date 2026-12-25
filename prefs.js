@@ -22,7 +22,7 @@
      v358 (2026-12-07) 全站分段按鈕(.segc)選中的那格自動捲進畫面(取代 .rowf>.hs);「Aa」面板的字級、主題改成分段按鈕(每格同寬同高)
      v357 (2026-12-07) 篩選列一排左右滑的選項(.rowf>.hs)選中的自動捲進畫面;收起篩選也用在實務工具箱、考點速記、條文反查、歷屆試題
      v352 (2026-12-01) 「Aa」改放頁首右上角(跟著頁首捲走,不再浮在右下角蓋住內容);複習頁、錯題本的篩選列可以「收起篩選」,收起後只剩一行
-     v325 (2026-11-24) 頁首下方的切換列、篩選列黏在頂端時加 is-stuck(rail.css 依此顯示細線與淡陰影)
+     v325 (2026-11-24) 頁首下方的切換列、篩選列黏在頂端時加 is-stuck(neko.css 依此顯示細線與淡陰影)
      v1 (2026-09-29) 初版
 */
 (function(){
@@ -60,7 +60,7 @@
       '#prefsPanel.on{display:block}',
       '#prefsPanel .pl{font-size:12px;font-weight:700;color:var(--sub,#5a6b82);margin:2px 0 6px}',
       '#prefsPanel .pl:not(:first-child){margin-top:12px}',
-      /* v358 字級、主題是分段按鈕(.segc,樣式在 rail.css),每格一樣寬、一樣高(字級四格字大小不同,拉成同高,選中那格才填滿底軌) */
+      /* v358 字級、主題是分段按鈕(.segc,樣式在 neko.css),每格一樣寬、一樣高(字級四格字大小不同,拉成同高,選中那格才填滿底軌) */
       '#prefsPanel .grp{display:flex;flex-wrap:nowrap;align-items:stretch}',
       '#prefsPanel .pbtn{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px;text-align:center}',
       '#prefsPanel .aa1{font-size:12px} #prefsPanel .aa2{font-size:15px} #prefsPanel .aa3{font-size:17px} #prefsPanel .aa4{font-size:19px}',
@@ -144,7 +144,7 @@
     });
     document.addEventListener('click',function(){ panel.classList.remove('on'); });
   }
-  /* v325 頁首下方的切換列、篩選列:黏在頂端、蓋住下方內容時才加 is-stuck(rail.css 依此顯示細線與淡陰影),平常和頁面融在一起。
+  /* v325 頁首下方的切換列、篩選列:黏在頂端、蓋住下方內容時才加 is-stuck(neko.css 依此顯示細線與淡陰影),平常和頁面融在一起。
      作法:在每個黏頂的列前面放一個 1px 的隱形探針,探針捲出黏頂位置以上就代表這一列已經黏住 */
   function markStuck(){
     if(!('IntersectionObserver' in window))return;

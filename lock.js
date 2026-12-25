@@ -11,7 +11,7 @@
    APPLOCK.lock()     立即上鎖(清除這台裝置的記住狀態並重新整理)
    注意:這是網站入口的門鎖,擋住不知道密碼的人使用;題庫檔案本身仍放在公開的 GitHub 專案上。
    變更履歷:
-     語言學習 v3 (2026-12-25) 只改長相(天空底色、小夏號圖示);比對方式、記住的方式和考照 App 完全一樣
+     語言學習 v4 (2026-12-25) 只改長相(天空底色、貓貓列車圖示、紅色按鈕);比對方式、記住的方式和考照 App 完全一樣
      v342 (2026-11-25) 上鎖畫面的 class 改成 al- 開頭並寫明 display:首頁的 .lk / .ic / .go 樣式會蓋過來,
                        手機上「請輸入密碼」被擠成直排、輸入框很窄、「進入」超出畫面
      v132 (2026-10-06) 畫面簡化為「請輸入密碼 / 輸入框 / 進入」;一律記住這台裝置(不再勾選、不再 30 天到期);
@@ -60,7 +60,7 @@
     '#appLock .al-ic{display:block;width:84px;height:84px;margin:0 auto}#appLock h1{display:block;font-size:1.2rem;font-weight:800;line-height:1.35;letter-spacing:0;color:inherit;margin:10px 0 16px}' +
     '#appLock input[type=password]{display:block;margin:0;width:100%;box-sizing:border-box;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;color:#1c2330;background:#fff}' +
     '#appLock input[type=password]:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.18)}' +
-    '#appLock button.al-go{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:1rem;font-weight:800;color:#fff;background:#2058b8;cursor:pointer;margin-top:12px;font-family:inherit}' +
+    '#appLock button.al-go{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:1rem;font-weight:800;color:#fff;background:#c0342a;cursor:pointer;margin-top:12px;font-family:inherit}' +
     '#appLock button.al-go:disabled{opacity:.6;cursor:default}' +
     '#appLock .al-err{color:#c62a2a;font-size:.85rem;font-weight:700;margin-top:10px}#appLock .al-err:empty{margin-top:0}' +
     '#appLock .al-shake{animation:lkShake .35s}@keyframes lkShake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}' +

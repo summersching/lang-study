@@ -2,7 +2,7 @@
   "id": "langstudy",
   "name": "語言學習",
   "short_name": "語言學習",
-  "description": "語言學習:日文情境會話課,五十音、拼音、重音、點讀發音、圖解、表格、比較與測驗;免費、無廣告、可離線",
+  "description": "語言學習:日文文法、情境會話、五十音、拼音、重音、點讀發音、圖解、表格、比較與測驗;免費、無廣告、可離線",
   "lang": "zh-Hant",
   "start_url": "./index.html",
   "scope": "./",

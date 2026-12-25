@@ -196,7 +196,7 @@
   var KANA = /[\u3040-\u30ff\u31f0-\u31ff\u301c\uff66-\uff9f]+(?:[\u4e00-\u9fff\u3005]{1,2}[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]+)*/g;
   /* 括號裡(或整串)就是一句日文、而且漢字開頭的(「大丈夫です」),連漢字一起包;含「形、的、是…」的是中文說明,只包假名 */
   var JPQ = /([「『((/]|^)([\u4e00-\u9fff\u3005]{1,4}[\u3041-\u309f][\u3041-\u309f\u30a0-\u30ff\u4e00-\u9fff\u3005]*)(?=[」』))/]|$)/g, NOTJP = /^[和跟給在]|形|去掉|的|是|不|了|加|念|個|有|沒|小[っゃゅょ]/;
-  function zk(k) { return '<span class="zk" lang="ja">' + k + '</span>'; }
+  function zk(k) { return '<span class="zk' + (k.length <= 12 ? ' zs' : '') + '" lang="ja">' + k + '</span>'; }   /* zs:短的不從中間斷行 */
   function zh(t) {
     var keep = [];
     return esc(t).replace(JPQ, function (m, a, b) { return NOTJP.test(b) ? m : a + '\u0001' + (keep.push(b) - 1) + '\u0002'; })
@@ -217,9 +217,11 @@
         if (sent && !quoted) m = m.replace(/\s*[。?!?!]\s*$/, '');
         return '<span class="jin">' + html(m, { inline: true, noRt: o.noRt, noTap: o.noTap, q: (sent || words > 1) && !quoted }) + '</span>';
       }
-      return zh(part).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-    }).join('');
+      return o.nb && part.indexOf('**') < 0 ? (part.match(NBS) || []).map(function (x) { return x.length <= o.nb ? '<span class="nb">' + zh(x) + '</span>' : zh(x); }).join('') : zh(part);
+    }).join('').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');   /* 接好才換粗體:**〔…〕** 也可以 */
   }
+  /* o.nb:照標點切開,幾個字以內的整段不換行(表格窄的欄位才不會被擠成一個字一行) */
+  var NBS = /[^、,;:。?!(]*[、,;:。?!(]+|[^、,;:。?!(]+/g;
   /* 字典鍵 → 標記,漢字部分配上讀音(例:温める + あたためる → {温|あたた}める;いる:需要 → いる=いる:需要) */
   var KJ = /[㐀-鿿々0-9０-９A-Za-z]/;
   function mk(k) {
@@ -233,6 +235,34 @@
   function today() { var d = new Date(); return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
 
   var API = { mk: mk, parse: parse, romaji: romaji, roLine: roLine, plain: plain, html: html, rich: rich, zh: zh, esc: esc, base: base, k2h: k2h, today: today, dict: dict };
+  /* 這個詞現在是什麼變化(點讀小卡用)→ [說明, 形的代號];先用變化機(jp_conj.js)比對,比不到的(〜ています、〜てもいい…)用下面的規則。
+     認不出來就不寫。規則比較長的先比對 */
+  var FORMS = [
+    [/なければなり?ま?せん$|なければならない$/, '必須…', 'nai'], [/なくてもいい$/, '不必…', 'nai'], [/[てで]もいい$/, '可以…', 'te'], [/[てで]は(いけない|いけません)$/, '不可以…', 'te'],
+    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'te'], [/[てで]くれました$/, '別人為我做了…', 'te'], [/[てで]あげました$/, '我為別人做了…', 'te'], [/[てで]みました$/, '試著…了', 'te'],
+    [/[てで]いない$/, '沒有…(狀態)', 'te'], [/うとしました$/, '正要…', 'vol'], [/うとする$/, '想要去…', 'vol'], [/[てで]いなかった$/, '(那時)沒有…', 'te'], [/[てで]いたら$/, '正…的時候', 'te'], [/[てで]いました$/, '(那時)正…著', 'te'], [/[てで]います$/, '正在…、…著', 'te'],
+    [/ながら$/, '一邊…一邊', ''], [/[てで]も$/, '就算…也', 'te'], [/ませんでした$/, '過去否定(禮貌)', 'masu'], [/ません$/, '否定(禮貌)', 'masu'], [/^お.+します$/, '謙讓說法(我為您…)', ''], [/ましょうか?$/, '要不要…、…吧', 'vol'],
+    [/ました$/, '過去(禮貌)', 'masu'], [/ます$/, 'ます形(禮貌)', 'masu'], [/なかった$/, '過去否定', 'nai'], [/ない$/, 'ない形(否定)', 'nai'], [/れば$|えば$|けば$|せば$/, '如果…', 'ba'],
+    [/なさい$/, '快…(大人對小孩)', 'imp'], [/[^ら]れる$/, '可能形(口語,少了「ら」)', 'pot']
+  ];
+  function formOf(s, b, p, k) {
+    if (s === b) return ['', ''];
+    var adj = /形容詞/.test(p || ''), i, C = root.CONJ, hit;
+    if (/^でし?た$/.test(s)) return ['過去(禮貌)', ''];
+    if (adj) return [/かった$/.test(s) ? (/なかった$/.test(s) ? '過去否定' : '過去') : /くない$/.test(s) ? '否定' : /くて$/.test(s) ? 'て形(而且、因為)' : /[にく]$/.test(s) ? '修飾動詞(…地)' : /ければ$/.test(s) ? '如果…' : '', ''];
+    if (C && k && typeof C.type(k) === 'number') {
+      hit = Object.keys(C.FORMS).filter(function (f) { var o = f !== 'ru' && C.make(k, f); return o && o.s === s; });
+      if (hit.length) return [hit.length > 1 ? hit.map(function (f) { return C.FORMS[f].t; }).join('、') : C.FORMS[hit[0]].t + '(' + C.FORMS[hit[0]].z.replace(/\(.*\)/, '') + ')', hit[0]];
+      hit = C.make(k, 'masu'); if (hit && hit.s === s + 'ます') return ['ます形去掉「ます」', 'masu'];
+    }
+    for (i = 0; i < FORMS.length; i++) if (FORMS[i][0].test(s)) return [FORMS[i][1], FORMS[i][2]];
+    if (!/動詞/.test(p || '')) return ['', ''];
+    if (/[てで]$/.test(s)) return ['て形', 'te'];
+    if (/[ただ]$/.test(s)) return ['た形(過去)', 'ta'];
+    return ['', ''];
+  }
+  API.formOf = formOf;
+
   root.JP = API;
   if (typeof document === 'undefined') return;   // 開發工具(Node)只用上面這些
 
@@ -315,26 +345,17 @@
     if (POP) { POP.parentNode && POP.parentNode.removeChild(POP); POP = null; }
     Array.prototype.forEach.call(document.querySelectorAll('.jw.on'), function (x) { x.classList.remove('on'); });
   }
-  /* 這個詞現在是什麼變化(點讀小卡用);認不出來就不寫。前面的規則比較長,先比對 */
-  var FORMS = [
-    [/なければなり?ま?せん$|なければならない$/, '必須…'], [/なくてもいい$/, '不必…'], [/[てで]もいい$/, '可以…'], [/[てで]は(いけない|いけません)$/, '不可以…'],
-    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜'], [/[てで]くれました$/, '別人為我做了…'], [/[てで]あげました$/, '我為別人做了…'], [/[てで]みました$/, '試著…了'],
-    [/[てで]いない$/, '沒有…(狀態)'], [/うとしました$/, '正要…'], [/うとする$/, '想要去…'], [/[てで]いなかった$/, '(那時)沒有…'], [/[てで]いたら$/, '正…的時候'], [/[てで]いました$/, '(那時)正…著'], [/[てで]います$/, '正在…、…著'],
-    [/ながら$/, '一邊…一邊'], [/[てで]も$/, '就算…也'], [/ませんでした$/, '過去否定(禮貌)'], [/ません$/, '否定(禮貌)'], [/^お.+します$/, '謙讓說法(我為您…)'], [/ましょうか?$/, '要不要…、…吧'],
-    [/ました$/, '過去(禮貌)'], [/ます$/, 'ます形(禮貌)'], [/なかった$/, '過去否定'], [/ない$/, 'ない形(否定)'], [/れば$|えば$|けば$|せば$/, '如果…']
-  ];
-  function formOf(s, b, p) {
-    if (s === b) return '';
-    var adj = /形容詞/.test(p || ''), i;
-    if (/^でし?た$/.test(s)) return '過去(禮貌)';
-    if (adj) { if (/かった$/.test(s)) return '過去'; if (/くて$/.test(s)) return 'て形(而且、因為)'; if (/に$/.test(s)) return '修飾動詞(…地)'; if (/く$/.test(s)) return '修飾動詞(…地)'; }
-    for (i = 0; i < FORMS.length; i++) if (FORMS[i][0].test(s)) return FORMS[i][1];
-    if (!/動詞/.test(p || '')) return '';
-    if (/[てで]$/.test(s)) return 'て形';
-    if (/[ただ]$/.test(s)) return 'た形(過去)';
-    return '';
+  /* 助詞、指示詞、動詞和形容詞的變化:連到文法說明(JPGLINK 在 jp_dict.js)。已經在那一頁就不放 */
+  function gramLink(k, s, b, p, id) {
+    if (typeof JPGLINK === 'undefined') return '';
+    var C = root.CONJ, a = [], t = /^動詞/.test(p || '') ? 'v' : /^い形容詞/.test(p || '') ? 'i' : /^な形容詞/.test(p || '') ? 'na' : '';
+    function put(g, n) { if (g && !a.some(function (x) { return x[0] === g; }) && !new RegExp('[?&]p=' + g + '(&|$)').test(root.location.search)) a.push([g, n]); }
+    put(JPGLINK[k], b);
+    if (t === 'i' || t === 'na') put(JPGLINK['@' + t], t === 'i' ? 'い形容詞' : 'な形容詞');
+    else if (t === 'v') { if (s === b) put(JPGLINK['@ru'], '動詞三類'); else if (id) put(JPGLINK['@' + id], C && C.FORMS[id] ? C.FORMS[id].t : '動詞變化'); }
+    return a.length ? '<div class="jpk">文法說明 ' + a.map(function (x) { return '<a class="jpg" href="日文文法.html?p=' + x[0] + '">' + zh(x[1]) + '</a>'; }).join('') + '</div>' : '';
   }
-  API.formOf = formOf;
+  API.gramLink = gramLink;
   function icon(n) { return root.ICONS ? root.ICONS.svg(n) : ''; }
   function starBtn(btn, on) { btn.innerHTML = icon('star') + (on ? '已在單字本' : '加入單字本'); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   /* 這個詞裡有做漢字小卡的字:放連結(頁面有載入 jp_kanji.js 才有) */
@@ -349,7 +370,7 @@
     if (!r && s === b) r = e.r || s;
     r = numSp(s, r);
     var ro = (e.ro && s === b) ? e.ro : romaji(auxSp(r, s === b && !/する$/.test(b) ? null : e, b));
-    var f = formOf(s, b, e.p), A = root.ACC, cj = A && s !== b ? A.conj(s, r, e.p) : null;
+    var fo = formOf(s, b, e.p, k), f = fo[0], A = root.ACC, cj = A && s !== b ? A.conj(s, r, e.p) : null;
     /* 重音線:原形查詞庫;〜ます、〜ました 照規則;其他變化形只在「原形」那一行標 */
     var ac = !A || !r || r.indexOf(' ') >= 0 ? '' : s === b ? A.tag(k) : cj ? A.line(r, cj) + A.num(r, [cj]) : '';
     var p = document.createElement('div');
@@ -357,11 +378,11 @@
     p.innerHTML = '<button class="jpx" type="button" aria-label="關閉">' + icon('close') + '</button>' +
       '<div class="jpw" lang="ja">' + esc(s) + '</div>' +
       '<div class="jpr">' + (ac ? ac : '<span lang="ja">' + esc(r) + '</span>') + '<span class="jpro">' + esc(ro) + '</span></div>' +
-      (s !== b ? '<div class="jpb">' + (/[0-9０-９]/.test(s) ? '單位' : '原形') + ' <b lang="ja">' + esc(b) + '</b>' + (root.ACC && root.ACC.of(k).length ? ' ' + root.ACC.tag(k) : e.r && e.r !== b ? '<span lang="ja">(' + esc(e.r) + ')</span>' : '') + (f ? ' · ' + esc(f) : '') + '</div>' : '') +
+      (s !== b && r !== b ? '<div class="jpb">' + (/[0-9０-９]/.test(s) ? '單位' : '原形') + ' <b lang="ja">' + esc(b) + '</b>' + (root.ACC && root.ACC.of(k).length ? ' ' + root.ACC.tag(k) : e.r && e.r !== b ? '<span lang="ja">(' + esc(e.r) + ')</span>' : '') + (f ? ' · ' + zh(f) : '') + '</div>' : '') +
       '<div class="jpm">' + zh(e.m || '') + '</div>' +
       ((e.p || e.lv) ? '<div class="jpp">' + esc([e.p, e.lv ? '約 ' + e.lv : ''].filter(Boolean).join(' · ')) + '</div>' : '') +
       (e.n ? '<div class="jpnote">' + rich(e.n) + '</div>' : '') +
-      kanjiLinks(b) +
+      gramLink(k, s, b, e.p, fo[1]) + kanjiLinks(b) +
       '<div class="jpbt"><button class="jps" type="button" data-p="say">' + icon('speaker') + '再聽一次</button>' +
       (root.ST && dict()[k] ? '<button class="jps" type="button" data-p="star"></button>' : '') + '</div>';
     var st0 = p.querySelector('[data-p="star"]'); if (st0) starBtn(st0, root.ST.starred(k));

@@ -1,6 +1,6 @@
 /* pg_review.js — 日文複習.html:今天的練習 / 錯題本 / 單字本 · v1(2026-12-24)
    ------------------------------------------------------------------
-   今天的練習一輪 = 到期的複習 → 新單字(先看卡片、再考)→ 數字聽力 → 今日一句。題數依每天的目標(5 / 15 / 30 分鐘)。
+   今天的練習一輪 = 到期的複習 → 新單字(先看卡片、再考)→ 一個文法(先看說明、再考)→ 數字聽力 → 今日一句。題數依每天的目標(5 / 15 / 30 分鐘)。
    今天該做的都做完後,可以「再練一輪」(拿還沒到期的來練)或「再學幾個新單字」。
    錯題本:答錯過、還沒連續答對四次的題目;單字本:在點讀小卡按「加入單字本」的詞。
    排程、紀錄在 jp_store.js(ST),題目由 jp_bank.js(BANK)做,作答畫面是 jp_quiz.js(QZ)。網址 #today / #wrong / #words */
@@ -8,8 +8,8 @@
   'use strict';
   var Z = JP.zh, H = JP.html, R = JP.rich, IC = UI.IC;
   var main = document.getElementById('main'), tabs = document.getElementById('tabs'), cur = '', RUN = null;
-  /* 每天目標 → [一輪最多複習幾題, 新單字幾個, 數字聽力幾題] */
-  var CAP = { 20: [10, 5, 3], 45: [25, 8, 6], 90: [50, 12, 10] };
+  /* 每天目標 → [一輪最多複習幾題, 新單字幾個, 數字聽力幾題, 文法幾個] */
+  var CAP = { 20: [10, 5, 3, 1], 45: [25, 8, 6, 1], 90: [50, 12, 10, 2] };
   function cap() { return CAP[ST.goal()] || CAP[20]; }
   function alive(id) { return !!BANK.info(id); }
   function counts() { return { wrong: ST.wrong().filter(alive).length, words: ST.stars().filter(function (k) { return JP.dict()[k]; }).length }; }
@@ -32,16 +32,21 @@
   /* ================= 今天 ================= */
   function plan(more) {
     var c = cap(), due = ST.due().filter(alive), d = ST.day(), left = Math.max(0, c[1] - (d.n || 0));
-    var p = { due: due.slice(0, c[0]), rest: Math.max(0, due.length - c[0]), fresh: BANK.fresh(more === 'new' ? 5 : more ? 0 : left), num: more === 'new' ? 0 : c[2], early: [] };
+    var p = { due: due.slice(0, c[0]), rest: Math.max(0, due.length - c[0]), fresh: BANK.fresh(more === 'new' ? 5 : more ? 0 : left), gram: more ? [] : GRAM.fresh(Math.max(0, c[3] - GRAM.today())), num: more === 'new' ? 0 : c[2], early: [] };
     if (more === 'again' && p.due.length < 8) {   /* 還沒到期的先拿來練(答對不會提早跳級) */
       var S = ST.srs();
       p.early = BANK.shuffle(Object.keys(S).filter(function (id) { return p.due.indexOf(id) < 0 && alive(id); })).sort(function (a, b) { return (S[a].m ? 1 : 0) - (S[b].m ? 1 : 0); }).slice(0, 10 - p.due.length);
     }
-    p.none = !p.due.length && !p.fresh.length && !p.early.length;
+    p.none = !p.due.length && !p.fresh.length && !p.early.length && !p.gram.length;
     return p;
   }
-  /* 頁首:今天 = 車頭拉著今天接好的車廂;錯題本、單字本 = 行李車 */
-  function car() { if (cur === 'today') CAR.swap('loco', 'blue', CAR.run(ST.day().q / ST.goal())); else CAR.swap('luggage', 'brown'); }
+  /* 頁首:今天 = 車頭拉著今天上車的貓;錯題本、單字本 = 紙箱車 */
+  function car() {
+    var h = document.querySelector('header h1'), t = cur === 'today';
+    h.innerHTML = t ? '今天的練習 <span class="h1jp" lang="ja">きょうの れんしゅう</span>' : '錯題・單字本 <span class="h1jp" lang="ja">ノート</span>';
+    h.nextElementSibling.textContent = t ? '複習到期的、學新單字和一個文法、練數字聽力;答錯的會自動排進錯題本。' : '答錯的題目、想記的單字,都收在箱子裡。';
+    if (t) CAR.swap('loco', 'red', CAR.run(ST.day().q / ST.goal())); else CAR.swap('luggage', 'brown');
+  }
   function li(ic, t, d, off) { return '<li' + (off ? ' class="off"' : '') + '><span class="pi">' + IC(ic) + '</span><div><b>' + t + '</b><span>' + d + '</span></div></li>'; }
   function names(ws) { return '<span lang="ja">' + ws.map(function (w) { return JP.esc(JP.base(w.k)); }).join('、') + '</span>'; }
   function paneToday() {
@@ -51,9 +56,10 @@
     var list = '<ul class="plan">' +
       (p.due.length ? li('refresh', '複習到期的 ' + p.due.length + ' 題', p.rest ? '還有 ' + p.rest + ' 題留到下一輪' : '以前學過、答錯過的,今天該再考一次') : first ? '' : li('check', '到期的複習都做完了', '下一批明天以後再出現', 1)) +
       (p.fresh.length ? li('cards', '新單字 ' + p.fresh.length + ' 個', names(p.fresh)) : li('check', BANK.fresh(1).length ? '今天的新單字學完了' : '目前的單字都學過了', BANK.fresh(1).length ? '明天再學新的,比較記得住' : '之後加新的課,會有新單字', 1)) +
+      (p.gram.length ? li('book', '文法 ' + p.gram.length + ' 個', p.gram.map(function (g) { return H(g.t, { noTap: true, noRo: true }) + ' ' + Z(g.zh); }).join('、')) : GRAM.next() ? li('check', '今天的文法學完了', '明天接著學下一個', 1) : '') +
       li('num', '數字聽力 ' + p.num + ' 題', '價錢、時間、日期,聽了選答案') + li('mic', '今日一句', '聽一次、跟著念一次') + '</ul>';
     main.innerHTML = '<section class="card pday"><div class="pdh">' + head + '</div><div class="pds">' + sub + '</div>' +
-      '<div class="pdq"><b>' + d.q + '</b><span>/ ' + ST.goal() + ' 題,接了 ' + Math.min(10, Math.floor(d.q / ST.goal() * 10 + 1e-6)) + ' 節車廂</span></div>' +
+      '<div class="pdq"><b>' + d.q + '</b><span>/ ' + ST.goal() + ' 題,' + (Math.floor(d.q / ST.goal() * 10 + 1e-6) > 0 ? Math.min(10, Math.floor(d.q / ST.goal() * 10 + 1e-6)) + ' 隻貓上車了' : '貓都在等你') + '</span></div>' +
       '<div class="pdg"><span class="lb">每天</span><div class="segc" id="goal" role="tablist" aria-label="每天練多久"></div></div></section>' +
       (did ? '<section class="card pdone"><span class="av">' + UI.FACE('fuku') + '</span><div><h3>今天該做的都做完了!</h3><p>想多練一點也可以,答對不會打亂複習的時間。</p><div class="tb"><button class="btn pri" type="button" data-a="again">' + IC('refresh') + '<span>再練一輪</span></button>' +
         (BANK.fresh(1).length ? '<button class="btn" type="button" data-a="new">' + IC('cards') + '<span>再學 5 個新單字</span></button>' : '') + '</div></div></section>'
@@ -67,6 +73,7 @@
     var steps = [], tot = { ok: 0, n: 0, wrong: 0, fresh: 0, t0: Date.now(), was: ST.day().q >= ST.goal() }, at = -1, stopped = false;
     if (p.due.length || p.early.length) steps.push(['複習', function (box) { quiz(box, BANK.shuffle(p.due).concat(p.early).map(function (id) { return BANK.get(id); }).filter(Boolean)); }]);
     if (p.fresh.length) { steps.push(['新單字', learn]); steps.push(['考考看', function (box) { quiz(box, BANK.shuffle(p.fresh).map(function (w) { return BANK.get('w:' + w.k, 'j2z'); }).concat(BANK.shuffle(p.fresh).map(function (w) { return BANK.get('w:' + w.k, 'listen'); }))); }]); }
+    p.gram.forEach(function (g) { steps.push(['文法', function (box) { gram(box, g); }]); });
     if (p.num) steps.push(['數字聽力', function (box) { quiz(box, NUM.list('mix', BANK.numLevel(), p.num)); }]);
     if (BANK.daily()) steps.push(['今日一句', daily]);
     main.className = 'wrap running';
@@ -103,6 +110,17 @@
       };
       draw(true);
     }
+    /* 文法:先看一句話、公式、第一張圖、例句,再考這個文法點的題目;考過就算分(和文法頁同一份進度) */
+    function gram(box, g) {
+      GRAM.seen(g.id);
+      box.innerHTML = '<h2 class="gdh2"><span class="jv">' + H(g.t, { noRo: true }) + '</span> <small>' + Z(g.zh) + '</small></h2>' + GRAM.intro(g) + (g.x[0] ? UI.extra(g.x[0]) : '') +
+        '<section class="card geg">' + g.eg.map(function (e) { return UI.eg(e); }).join('') + g.ng.slice(0, 1).map(function (e) { return UI.eg(e, true); }).join('') + UI.tip('ふく先生的技巧', g.tip) + '<a class="gmo" href="' + GRAM.href(g.id) + '">完整說明、生活情境' + IC('chevron') + '</a></section>' +
+        '<div class="next"><button class="btn pri" type="button" data-w="gq">考考看' + IC('arrow') + '</button></div>';
+      box.onclick = function (ev) {
+        if (!ev.target.closest('[data-w="gq"]')) return; box.onclick = null; UI.stop(); JP.closePop(); UI.top();
+        QR = QZ.run(box, { list: GRAM.qs(g), requeue: true, onEnd: function (r) { QR = null; GRAM.save(g.id, r.score, r.total); (tot.gram = tot.gram || []).push([g, r.score >= GRAM.need(r.total)]); tot.ok += r.score; tot.n += r.total; tot.wrong += r.wrong.length; next(); } });
+      };
+    }
     function daily(box) {
       var t = BANK.daily();
       box.innerHTML = '<section class="card today"><h3>' + IC('sparkle') + '今日一句</h3><div class="trow"><div class="tj jv">' + H(t.j) + '</div>' + UI.sayBtn(t.j) + '</div><div class="zh">' + Z(t.z) + '</div>' +
@@ -120,7 +138,7 @@
       '<div class="msg" style="font-size:1.15rem">' + (hit ? '今天達標了!' : '這一輪完成!') + '</div>' +
       '<div class="rst"><div><b>' + t.ok + ' / ' + t.n + '</b><span>答對</span></div>' + (t.fresh ? '<div><b>' + t.fresh + '</b><span>新單字</span></div>' : '') + '<div><b>' + s.n + ' 天</b><span>連續練習</span></div></div>' +
       (hit && !t.was && window.ART ? '<div class="stamp-box">' + ART.stamp('達標', JP.today()).replace('class="stamp"', 'class="stamp new"') + '</div>' : '') +
-      '<p class="muted" style="margin:4px 0 0;font-size:.88rem">' + (hit ? '' : '今天做了 ' + d.q + ' 題,再 ' + (g - d.q) + ' 題就達標。') + (t.wrong ? '答錯的 ' + t.wrong + ' 題排進錯題本,明天再考你一次。' : '全部答對!') + '</p>' +
+      '<p class="muted" style="margin:4px 0 0;font-size:.88rem">' + (hit ? '' : '今天做了 ' + d.q + ' 題,再 ' + (g - d.q) + ' 題就達標。') + (t.gram || []).map(function (x) { return '文法「' + Z(JP.plain(x[0].t)) + '」' + (x[1] ? '過關!' : '還沒過關,明天再來。'); }).join('') + (t.wrong ? '答錯的 ' + t.wrong + ' 題排進錯題本,明天再考你一次。' : '全部答對!') + '</p>' +
       '<div class="acts"><button class="btn' + (hit ? '' : ' pri') + '" type="button" data-a="home">' + (hit ? '看今天的進度' : '繼續') + '</button><a class="btn' + (hit ? ' pri' : '') + '" href="日文.html">回日文首頁</a></div></section>';
     UI.top();
   }
@@ -133,7 +151,7 @@
     if (WF !== 'all' && kinds.indexOf(WF) < 0) WF = 'all';
     var list = ids.filter(function (id) { return WF === 'all' || id.charAt(0) === WF; });
     if (!ids.length) {
-      main.innerHTML = '<section class="card empty"><span class="av">' + UI.FACE('fuku') + '</span><h3>錯題本是空的</h3><p>測驗、數字聽力、日記的題目答錯時,會自動排進來,隔 1、3、7、14 天再考你。</p><div class="tb"><a class="btn pri" href="日文課.html?id=konbini#quiz">' + IC('clipboard') + '<span>去做一課的測驗</span></a></div></section>';
+      main.innerHTML = '<section class="card empty"><span class="av">' + UI.FACE('fuku') + '</span><h3>錯題本是空的</h3><p>測驗、文法、數字聽力、日記的題目答錯時,會自動排進來,隔 1、3、7、14 天再考你。</p><div class="tb"><a class="btn pri" href="日文課.html?id=konbini#quiz">' + IC('clipboard') + '<span>去做一課的測驗</span></a></div></section>';
       return;
     }
     main.innerHTML = '<p class="lead">答錯的題目自動排進來,隔 1、3、7、14 天再考;連續答對四次就畢業。點題目可以看答案。</p>' +
@@ -143,7 +161,7 @@
         var x = BANK.info(id), y = S[id];
         return '<div class="wri" data-id="' + JP.esc(id) + '"><button class="wrh" type="button" data-a="open" aria-expanded="false"><span class="wrk">' + UI.chip(x.k, true) + '<span>' + Z('錯 ' + y.w + ' 次 · ' + ST.when(y.d)) + '</span></span><span class="wrq">' + R(x.t, { noTap: true }) + '</span></button><div class="wrb" hidden></div></div>';
       }).join('') + '</div>';
-    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'w', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
+    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'w', 'g', 'c', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
   }
   function answer(id) {
     var q = BANK.get(id, 'j2z'), a;
