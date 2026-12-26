@@ -170,8 +170,10 @@
     $('hTitle').classList.toggle('hasrt', /\{/.test(P.t));   /* 標題有讀音:上面多留一點位置 */
     $('hTitle').innerHTML = jt(P.t) + ' <span class="h1jp h1zh">' + Z(P.zh) + '</span>';
     $('hSub').innerHTML = '<span class="chip">第 ' + P.ch.no + ' 章</span> ' + lv(P) + ' ' + Z(P.ch.t);
-    var fl = (typeof JPLESSONS !== 'undefined' ? JPLESSONS : []).filter(function (l) { return l.id === QS.get('from'); })[0];   /* 從課程點過來的:回那一課 */
-    if (fl) { UI.up('日文文法.html', '文法表'); UI.up('日文課.html?id=' + encodeURIComponent(fl.id) + '#pats', '第 ' + fl.no + ' 課'); } else UI.up('日文文法.html', '文法表');
+    /* 從課程(from=課程.分頁)、日記(from=d1)點過來的:返回回到那裡,看相關的文法點也不會忘記 */
+    var fm = /^([a-z][a-z0-9]*)(?:\.([a-z]+))?$/.exec(QS.get('from') || ''), fl = fm && (typeof JPLESSONS !== 'undefined' ? JPLESSONS : []).filter(function (l) { return l.id === fm[1]; })[0], fd = fm && /^d([1-9])$/.exec(fm[1]);
+    if (fl || fd) JP.from = fm[0];
+    if (fl) { UI.up('日文文法.html', '文法表'); UI.up('日文課.html?id=' + encodeURIComponent(fl.id) + '#' + (fm[2] || 'gram'), '第 ' + fl.no + ' 課'); } else if (fd) { UI.up('日文文法.html', '文法表'); UI.up('日文日記.html?d=' + fm[1] + '#tips', '日記第 ' + fd[1] + ' 篇'); } else UI.up('日文文法.html', '文法表');
     main.innerHTML = '<div id="s-say"></div>' + GRAM.intro(P, cf || ca ? '<a class="gmo" href="日文文法.html?' + (cf ? 'f=' + cf : 'w=' + encodeURIComponent(ca)) + '#conj">用變化機試試看' + IC('chevron') + '</a>' : '') + P.x.map(UI.extra).join('') +
       '<h2 class="sec" id="s-eg">例句<small>點喇叭聽、點字看意思</small></h2><div id="egp">' + tb([['play', 'play', '全部念一次'], ['voice', 'mic', '跟讀'], ['hz', 'eyeoff', '遮住中文'], ['hj', 'eyeoff', '遮住日文']]) +
       '<section class="card geg">' + P.eg.map(function (e) { return UI.eg(e); }).join('') + P.ng.map(function (e) { return UI.eg(e, true); }).join('') + UI.tip('ふく先生的技巧', P.tip) + '</section></div>' +

@@ -228,3 +228,20 @@ body[data-car] main .gvb .card::before,body[data-car] main .gvb .card::after{dis
 .gcl .gpi{width:100%;max-width:8.600rem;box-sizing:border-box;margin-bottom:3px}
 .gcl .jv{font-weight:800;font-size:1.05rem}
 .gcl small{font-size:.8rem;color:var(--sub)}
+
+/* ---- 每一課的「文法」段落(日文課.html#gram)---- */
+.lgi{padding:6px 14px}
+.lgi ol{list-style:none;margin:0;padding:0}
+.lgi li+li button{border-top:1px dashed var(--line)}
+.lgi button{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:5px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.lgi button b{font-size:.98rem;color:var(--lc);flex:none;max-width:56%}
+.lgi button>span:last-child{flex:1;min-width:0;font-size:.86rem;color:var(--sub);line-height:1.4}
+.lgn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--lcf);color:#fff;font-size:.8rem;font-weight:800}
+.lgw{margin:8px 0 10px;font-size:.95rem;line-height:1.75}
+.lgx{margin:10px 0}
+.lgx>.xcard{margin:0;padding:0}   /* 放在文法卡裡面的圖:不再加一層卡片框 */
+.lgc .jpk .jpg .jv,.lgm .jpk .jpg .jv{color:inherit}
+.jpk a.jpg.rj{height:auto;padding-top:4px}   /* 名稱有漢字:上面留位置給讀音 */
+.tbl.lgm td{vertical-align:top}
+.tbl.lgm td:first-child{width:46%}
+.jpk button.jpg{display:inline-flex;align-items:center;justify-content:center;min-height:28px;border:0;border-radius:8px;background:var(--lcb);color:var(--lc);font:inherit;font-weight:800;padding:0 9px;font-size:.84rem;cursor:pointer}

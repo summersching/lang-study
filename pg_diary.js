@@ -1,6 +1,6 @@
 /* pg_diary.js — 日文日記.html:小夏的旅行日記(分級閱讀)· v1(2026-12-24)
    ------------------------------------------------------------------
-   沒有 ?d → 五篇的清單(由淺到深);?d=代號 → 一篇,分四段:讀 → 單字 → 技巧 → 測驗(網址 #段落 記住)
+   沒有 ?d → 五篇的清單(由淺到深);?d=代號 → 一篇,分四段:讀 → 單字 → 文法 → 測驗(網址 #段落 記住;文法的代號是 tips)
      讀:整篇念(念到哪一句標到哪一句)、跟讀、遮住中文 / 日文
      測驗:答錯的排進錯題本(代號 d:日記:題目)
    內容在 jp_diary.js。成績存 lang_jp_diary { 代號: { b 最高分, n 考過幾次, l 最後一天 } } */
@@ -21,7 +21,7 @@
   }
 
   /* ---- 一篇 ---- */
-  var TABS = [['read', '讀'], ['words', '單字'], ['tips', '技巧'], ['quiz', '測驗']];
+  var TABS = [['read', '讀'], ['words', '單字'], ['tips', '文法'], ['quiz', '測驗']];
   function nextBtn(t) { return '<div class="next"><button class="btn pri" type="button" data-go="' + t[0] + '">下一段:' + t[1] + IC('arrow') + '</button></div>'; }
   function paneRead() {
     var out = '', open = false;
@@ -42,7 +42,8 @@
     main.innerHTML = D.tips.map(function (x) {
       return '<section class="card xcard"><div class="xh">' + (x.k ? UI.tag(x.k) : '<span class="chip">技巧</span>') + '<h3>' + R(x.t) + '</h3></div><p style="margin:0 0 6px;font-size:.94rem">' + R(x.b) + '</p>' +
         (x.rows ? '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + x.head.map(function (h) { return '<th>' + R(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + x.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + R(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '') +
-        (x.eg || []).map(function (e) { return UI.eg(e); }).join('') + (x.ng || []).map(function (e) { return UI.eg(e, true); }).join('') + '</section>'; }).join('') + nextBtn(TABS[3]);
+        (x.eg || []).map(function (e) { return UI.eg(e); }).join('') + (x.ng || []).map(function (e) { return UI.eg(e, true); }).join('') +
+        (x.g ? '<div class="jpk plk">完整說明、更多例句 ' + x.g.map(function (g) { return '<a class="jpg" href="' + JP.gramHref(g[0]) + '">' + Z(g[1]) + '</a>'; }).join('') + '</div>' : '') + '</section>'; }).join('') + nextBtn(TABS[3]);
   }
   function paneQuiz() {
     main.innerHTML = '<div id="stepBox" style="margin-top:8px"></div>';
@@ -60,7 +61,7 @@
   document.title = D.t + ' · 旅行日記'; document.body.setAttribute('data-lc', D.c);
   document.getElementById('hTitle').innerHTML = Z(D.t) + ' <span class="h1jp jv">' + H(D.jp, { noTap: true, noRt: true, noRo: true }) + '</span>';
   document.getElementById('hSub').innerHTML = '<span class="chip">第 ' + D.no + ' 篇</span> <span class="chip gray">' + Z(D.lv) + '</span> ' + Z(D.sum);
-  UI.up('日文日記.html', '旅行日記');
+  UI.up('日文日記.html', '旅行日記'); JP.from = D.id;   /* 點去文法點,那一頁的「返回」會回到這一篇 */
   paint = UI.seg(document.getElementById('tabs'), TABS, 'read', function (v) { show(v, true); });
   main.addEventListener('click', function (ev) {
     var g = ev.target.closest('[data-go]'); if (g && !g.closest('#stepBox')) { show(g.getAttribute('data-go'), true); return; }
@@ -72,4 +73,5 @@
   });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h !== cur) show(h); });
   show(location.hash.slice(1));
+  UI.keep();
 })();

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var esc = JP.esc, H = JP.html, Z = JP.zh, IC = UI.IC;   /* Z:中文字串(假名用日文字型);esc 只用在屬性值 */
-  var LESSONS = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], SECS = 7;
+  var LESSONS = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], SECS = 8;   /* 一課八段 */
   function $(id) { return document.getElementById(id); }
 
   /* ---- 今天的練習:完成一成,車頭後面就多接一隻貓 ---- */

@@ -122,7 +122,7 @@
     if (t === 'g') return root.GRAM ? root.GRAM.q(id) : null;
     if (t === 'c') return root.CONJ ? root.CONJ.q(id) : null;
     if (t === 'q' || t === 'd') {
-      s = find(t === 'q' ? lessons() : diary(), a[1]); q = s && find(s.quiz || [], a[2]);
+      s = find(t === 'q' ? lessons() : diary(), a[1]); q = s && (find(s.quiz || [], a[2]) || (s.gram && find(s.gram.quiz, a[2])));
       return q ? copy(q, { id: id, kind: t, label: q.q }) : null;
     }
     return null;
@@ -136,6 +136,7 @@
       function put(j, z, at, from) { if (j.indexOf('→') < 0 && root.JP.parse(j).filter(function (t) { return t.t === 'w'; }).length >= 3) pool.push({ j: j, z: z, href: u + '#' + at, from: '第 ' + L.no + ' 課 ' + L.t + ' · ' + from }); }
       (L.pats || []).forEach(function (p) { (p.eg || []).forEach(function (e) { put(e[0], e[1], 'pats', '句型 ' + p.t); }); });
       (L.words || []).forEach(function (w) { put(w.eg, w.z, 'words', '單字'); });
+      (L.gram ? L.gram.pts : []).forEach(function (p) { p.eg.forEach(function (e) { put(e[0], e[1], 'gram', '文法 ' + p.t); }); });
       (L.use || []).forEach(function (x) { put(x.a, x.z, 'use', '生活情境'); });
     });
     if (!pool.length) return null;

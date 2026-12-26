@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=7"></script>
+<script src="lock.js?v=8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#8ccff0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1230" media="(prefers-color-scheme: dark)">
@@ -32,17 +32,17 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=7"></script>
-<script src="icons.js?v=7"></script>
-<script src="cars.js?v=7"></script>
-<script src="jp_dict.js?v=7"></script>
-<script src="jp_core.js?v=7"></script>
-<script src="jp_store.js?v=7"></script>
-<script src="jp_lessons.js?v=7"></script>
-<script src="pwa.js?v=7" defer></script>
-<link rel="stylesheet" href="neko.css?v=7">
-<link rel="stylesheet" href="lang.css?v=7">
-<link rel="stylesheet" href="pages.css?v=7">
+<script src="prefs.js?v=8"></script>
+<script src="icons.js?v=8"></script>
+<script src="cars.js?v=8"></script>
+<script src="jp_dict.js?v=8"></script>
+<script src="jp_core.js?v=8"></script>
+<script src="jp_store.js?v=8"></script>
+<script src="jp_lessons.js?v=8"></script>
+<script src="pwa.js?v=8" defer></script>
+<link rel="stylesheet" href="neko.css?v=8">
+<link rel="stylesheet" href="lang.css?v=8">
+<link rel="stylesheet" href="pages.css?v=8">
 </head>
 <body data-car="station" data-lc="red">
 <header class="hv">
@@ -73,7 +73,7 @@
   function jpStatus() {
     var L = typeof JPLESSONS !== 'undefined' ? JPLESSONS : [], next = L.filter(function (x) { return !JP.prog(x.id).stamp; })[0];
     var s = ST.streak(), due = ST.due().length;
-    return [s.total ? '今天 ' + ST.day().q + ' / ' + ST.goal() + ' 題' + (s.n > 1 ? ' · 連續 ' + s.n + ' 天' : '') : '情境會話、五十音、數字聽力、漢字',
+    return [s.total ? '今天 ' + ST.day().q + ' / ' + ST.goal() + ' 題' + (s.n > 1 ? ' · 連續 ' + s.n + ' 天' : '') : '文法、情境會話、五十音、數字聽力',
       due ? '該複習 ' + due + ' 題' : next ? '下一課:第 ' + next.no + ' 課 ' + next.t : s.total ? '點進來看今天練什麼' : ''].filter(Boolean);
   }
   var LANGS = [

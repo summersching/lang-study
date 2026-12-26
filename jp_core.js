@@ -365,7 +365,7 @@
     return a.length ? '<div class="jpk">文法說明 ' + a.map(function (x) { return '<a class="jpg" href="' + gramHref(x[0]) + '">' + zh(x[1]) + '</a>'; }).join('') + '</div>' : '';
   }
   API.gramLink = gramLink;
-  /* 文法點的網址;從某一課點過去的,帶上 from=課程代號,那一頁的「返回」就會回到這一課(課程頁設定 JP.from) */
+  /* 文法點的網址;從某一課點過去的,帶上 from=課程代號.分頁(日記是 from=d1),那一頁的「返回」就會回到這裡(課程頁、日記頁設定 JP.from) */
   function gramHref(id) { return '日文文法.html?p=' + encodeURIComponent(id) + (API.from ? '&from=' + encodeURIComponent(API.from) : ''); }
   API.gramHref = gramHref;
   function icon(n) { return root.ICONS ? root.ICONS.svg(n) : ''; }

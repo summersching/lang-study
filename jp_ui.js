@@ -200,6 +200,14 @@
     VOICE.open(items, at, mode);
   }
 
+  /* ---- 點去文法點、角色扮演,再按返回:回到剛才捲到的地方 ---- 課程頁、日記頁畫完之後呼叫一次;只記這個分頁、只用一次 */
+  function keep() {
+    function here() { return location.pathname + location.search + location.hash; }
+    var K = 'lang_back';
+    try { var s = JSON.parse(sessionStorage.getItem(K) || 'null'); sessionStorage.removeItem(K); if (s && s.u === here() && s.y > 0) window.scrollTo(0, s.y); } catch (e) {}
+    document.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('a[href]'); if (a && !a.closest('header,#tabbar,.upn')) try { sessionStorage.setItem(K, JSON.stringify({ u: here(), y: Math.round(window.scrollY) })); } catch (e) {} });
+  }
+
   /* ---- 上一層換成別的地方(文法點 → 文法表,或從哪一課來就回哪一課)---- 頁首、分頁列的「‹」、最下面三個地方一起換 */
   function up(href, name) {
     var h = document.querySelector('.hubl'), b = document.querySelector('.bar .bk'), n = document.querySelector('.upn'), u = n && n.querySelector('.u1');
@@ -208,6 +216,6 @@
     if (u) { var a = document.createElement('a'); a.className = 'u1'; a.href = href; a.innerHTML = JP.zh(name); u.className = ''; n.insertBefore(a, u); }
   }
 
-  window.UI = { up: up, IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
+  window.UI = { up: up, keep: keep, IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
     play: playSeq, stop: stopPlay, playing: function (b) { return !!PLAY && (!b || PLAY.btn === b); }, seg: seg, top: toTop, step: centerStep, mask: mask, voice: voice, all: $$ };
 })();

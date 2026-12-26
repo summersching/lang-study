@@ -88,13 +88,15 @@
   /* ================= 圖解 ================= */
   var ROLE = { t: ['blue', '主題'], s: ['purple', '主語'], o: ['orange', '受詞'], w: ['yellow', '時間'], l: ['green', '地點'], c: ['pink', '對象'], h: ['sky', '工具'], m: ['brown', '修飾'], v: ['red', '動詞'] };
   /* 句子火車:一節車廂是一個詞,車鉤是助詞,最後一節是動詞(或「是…」「很…」) */
+  /* 讀音比漢字寬很多(朝食 = ちょうしょく):車廂兩邊加寬,讀音才不會碰到框和車鉤 */
+  function wide(j) { var w = 0; (j.match(/\{[^}]*\}/g) || []).forEach(function (m) { var a = m.slice(1, -1).split('|'); w = Math.max(w, ((a[1] || '').length * .56 - a[0].length) / 2 - .3); }); return w > .05 ? ' style="padding:0 ' + w.toFixed(2) + 'em"' : ''; }
   function train(x) {
     return x.rows.map(function (r) {
       var say = r.zh ? '' : r.cars.map(function (c) { return c[1] + (c[2] ? ' ' + c[2] : ''); }).join(' ');
       return '<div class="gtr' + (r.zh ? ' zht' : '') + '">' + (r.l ? '<span class="gtl">' + Z(r.l) + '</span>' : '') + '<div class="gtc">' + r.cars.map(function (c) {
         var ro = ROLE[c[0]], last = r.zh ? null : root.JP.parse(c[1]).filter(function (t) { return t.t === 'w'; }).pop();
         var lab = c[3] || (c[0] === 'v' && last && /^(です|だ|じゃない)$/.test(last.k) ? '說明' : ro[1]);
-        return '<span class="gseg" style="--k:var(--c-' + ro[0] + ');--kb:var(--c-' + ro[0] + '-bg)"><span class="gcar"><small>' + Z(lab) + '</small><span class="gw' + (r.zh ? '' : ' jv') + '">' + (r.zh ? Z(c[1]) : H(c[1])) + '</span></span>' +
+        return '<span class="gseg" style="--k:var(--c-' + ro[0] + ');--kb:var(--c-' + ro[0] + '-bg)"><span class="gcar"><small>' + Z(lab) + '</small><span class="gw' + (r.zh ? '"' : ' jv"' + wide(c[1])) + '>' + (r.zh ? Z(c[1]) : H(c[1])) + '</span></span>' +
           (c[2] ? '<span class="gcp jv' + (c[2].indexOf('{') >= 0 ? ' gcr' : '') + '">' + H(c[2]) + '</span>' : '') + '</span>';
       }).join('') + '</div>' + (say || r.z ? '<div class="gtz">' + (r.z ? '<span class="zh">' + R(r.z) + '</span>' : '<span></span>') + (say ? root.UI.sayBtn(say, true) : '') + '</div>' : '') + '</div>';
     }).join('');

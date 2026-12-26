@@ -1,11 +1,12 @@
 /* jp_lesson.js — 日文情境課頁面(日文課.html?id=課程代號)· v2(2026-12-24)
    ------------------------------------------------------------------
-   七段(頁首下方的分段按鈕切換,網址 #段落 記住):
-     目標 → 單字 → 句型 → 對話 → 運用(換你說說看)→ 冷知識 → 測驗
+   八段(頁首下方的分段按鈕切換,網址 #段落 記住):
+     目標 → 單字 → 句型 → 文法 → 對話 → 運用(換你說說看)→ 冷知識 → 測驗
    圖解 / 表格 / 比較(lesson.extras)依 at 放在相關段落的最後(目標放在「怎麼用」前面)。
    按鈕列(區塊自己的,不做浮動按鈕):全部念一次、連續播放、遮住中文、遮住日文、看答案
+   文法段落(L.gram):句子火車、公式、借來的圖用 jp_gram.js(GRAM),完整說明連到 日文文法.html?p=…&from=這一課
    測驗畫面用共用的 jp_quiz.js(答錯自動排進錯題本),題目由 jp_bank.js 依代號做出來
-   進度:JP.progSet(課, p) → p.s[段] 第一次看的時間、p.best 測驗最高分、p.tot 題數、p.stamp 蓋章日期
+   進度:JP.progSet(課, p) → p.s[段] 第一次看的時間、p.best 測驗最高分、p.tot 題數、p.gb / p.gt 文法題最高分、題數、p.stamp 蓋章日期
    跟讀錄音、語音打分用 jp_voice.js;圖解 / 表格 / 比較、連續播放、遮住中文用共用的 jp_ui.js
    相依:jp_dict.js、jp_core.js(JP)、jp_store.js(ST)、jp_lessons.js、jp_bank.js(BANK)、jp_quiz.js(QZ)、jp_ui.js(UI)、jp_voice.js(VOICE)、icons.js、art.js */
 (function () {
@@ -24,17 +25,18 @@
     main.innerHTML = '<section class="card"><p>找不到這一課。</p><p><a href="日文.html">回日文首頁</a></p></section>';
     $('#tabbar').hidden = true; $('#hTitle').textContent = '日文'; return;
   }
-  JP.from = L.id;   /* 從這一課點去文法點,那一頁的「返回」會回到這裡 */
   document.title = '第 ' + L.no + ' 課 ' + L.t + ' · 日文';
   document.body.setAttribute('data-lc', L.c || 'green');
   $('#hTitle').innerHTML = '第 ' + L.no + ' 課 ' + Z(L.t) + ' <span class="h1jp" lang="ja">' + Z(L.jp) + '</span>';
   $('#hSub').innerHTML = '<span class="chip">' + Z(L.lv) + '</span> ' + (L.cat || []).map(function (c) { return '<span class="chip gray">' + Z(c) + '</span>'; }).join(' ') + ' ' + Z(L.goal);
 
-  var TABS = [['goal', '目標'], ['words', '單字'], ['pats', '句型'], ['dlg', '對話'], ['use', '運用'], ['notes', '冷知識'], ['quiz', '測驗']];
+  var TABS = [['goal', '目標'], ['words', '單字'], ['pats', '句型'], ['gram', '文法'], ['dlg', '對話'], ['use', '運用'], ['notes', '冷知識'], ['quiz', '測驗']];
   function tabName(t) { for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === t) return TABS[i][1]; return ''; }
+  if (!L.gram) TABS = TABS.filter(function (t) { return t[0] !== 'gram'; });
   var PITCH = UI.PITCH, VOICE_OF = UI.VOICE_OF, chip = UI.chip, sayBtn = UI.sayBtn, egLine = UI.eg, tipBox = UI.tip, extraHtml = UI.extra, stopPlay = UI.stop, playSeq = UI.play;
 
   /* ---- 小零件 ---- */
+  function after(t) { for (var i = 0; i < TABS.length - 1; i++) if (TABS[i][0] === t) return TABS[i + 1][0]; return 'goal'; }
   function nextBtn(t) { return '<div class="next"><button class="btn pri" type="button" data-go="' + t + '">下一段:' + Z(tabName(t)) + IC('arrow') + '</button></div>'; }
   function extrasAt(at) { return (L.extras || []).filter(function (x) { return x.at === at; }).map(extraHtml).join(''); }
   function countK(k) { return (L.extras || []).filter(function (x) { return x.k === k; }).length; }
@@ -45,7 +47,7 @@
       var o = WHO[w] || {};
       return '<div class="cm"><span class="av">' + FACE(w) + '</span><div><div class="cn">' + Z(o.n || '') + '</div><div class="cd">' + Z(o.d || '') + '</div></div></div>';
     }).join('');
-    var st = [L.words.length + ' 個單字', L.pats.length + ' 個句型', '1 段對話', (L.use || []).length + ' 個生活情境'];
+    var st = [L.words.length + ' 個單字', L.pats.length + ' 個句型'].concat(L.gram ? [L.gram.pts.length + ' 個文法'] : [], ['1 段對話', (L.use || []).length + ' 個生活情境']);
     if (countK('圖解')) st.push(countK('圖解') + ' 張圖解');
     if (countK('表格')) st.push(countK('表格') + ' 個表格');
     if (countK('比較')) st.push(countK('比較') + ' 組比較');
@@ -94,11 +96,46 @@
         (p.eg || []).map(function (e) { return egLine(e); }).join('') +
         (p.ng || []).map(function (e) { return egLine(e, true); }).join('') +
         (p.tip ? tipBox('ふく先生的技巧', p.tip) : '') +
-        (p.g ? '<div class="jpk plk">為什麼這樣說?看文法 ' + p.g.map(function (g) { return '<a class="jpg" href="' + JP.gramHref(g[0]) + '">' + Z(g[1]) + '</a>'; }).join('') + '</div>' : '') + '</section>';
+        (p.g ? '<div class="jpk plk">為什麼這樣說?看文法 ' + p.g.map(function (g) { var n = inGram(g[0]); return n ? '<button class="jpg" type="button" data-lg="' + n + '">' + Z(g[1]) + '</button>' : '<a class="jpg" href="' + JP.gramHref(g[0]) + '">' + Z(g[1]) + '</a>'; }).join('') + '</div>' : '') + '</section>';
     }).join('');
     return '<h2>' + IC('book') + '句型</h2><p class="lead">句型是整句背起來就能用的話。先看公式(虛線框是要換的地方),再看「例」;紅色「反例」是常見的錯誤說法。</p>' +
       '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="pats">' + IC('mic') + '<span>跟讀例句</span></button></div>' +
-      list + extrasAt('pats') + nextBtn('dlg');
+      list + extrasAt('pats') + nextBtn(after('pats'));
+  }
+
+  /* ---- 文法:這一課的句子為什麼這樣說 ---- */
+  function inGram(id) { var n = 0; if (L.gram) L.gram.pts.forEach(function (p, i) { if (!n && p.g[0] === id) n = i + 1; }); if (!n && L.gram) L.gram.pts.forEach(function (p, i) { if (!n && p.g.indexOf(id) >= 0) n = i + 1; }); return n; }   /* 這個文法點在這一課的第幾張卡片(沒有 = 0) */
+  function gLink(id, name) { var p = GRAM.find(id), n = name || p.t; return '<a class="jpg' + (n.indexOf('{') >= 0 ? ' rj' : '') + '" href="' + JP.gramHref(id) + '"><span class="jv">' + H(n, { noTap: true, noRo: true }) + '</span></a>'; }
+  function gCard(p, i) {
+    var x = p.px ? GRAM.find(p.px[0]).x[p.px[1]] : p.x;
+    return '<section class="card pcard lgc" id="lg-' + (i + 1) + '"><div class="phead"><span class="lgn">' + (i + 1) + '</span><span class="pt" lang="ja">' + Z(p.t) + '</span><span class="pz">' + Z(p.zh) + '</span>' + chip(p.lv) + '</div>' +
+      '<div class="lgr">' + GRAM.train({ rows: [p.row] }) + '</div><p class="lgw">' + R(p.why) + '</p>' +
+      '<div class="pform"><div class="pfl">公式</div>' + p.f.map(GRAM.formula).join('') + '</div>' + (x ? '<div class="lgx">' + extraHtml(x).replace('class="card xcard"', 'class="xcard"') + '</div>' : '') +
+      p.eg.map(function (e) { return egLine(e); }).join('') + p.ng.map(function (e) { return egLine(e, true); }).join('') + tipBox('ふく先生的技巧', p.tip) +
+      '<div class="jpk plk">完整說明、更多例句 ' + p.g.map(function (g) { return gLink(g); }).join('') + '</div></section>';
+  }
+  var GLIST = L.gram ? L.gram.quiz.map(function (q) { return BANK.get('q:' + L.id + ':' + q.id); }).filter(Boolean) : [];
+  function gIntro() {
+    var p = JP.prog(L.id);
+    return '<section class="card qres gqs"><div class="msg">' + GLIST.length + ' 題,都是這一課的場景</div>' + (p.gb != null ? '<p class="muted" style="margin:0;font-size:.86rem">上次最高 ' + p.gb + ' / ' + (p.gt || GLIST.length) + '</p>' : '') +
+      '<div class="acts"><button class="btn pri" type="button" data-act="gqstart">' + IC('play') + '<span>開始</span></button></div></section>';
+  }
+  function gStart() {
+    QZ.run($('#gqBox'), { list: GLIST, requeue: true, onEnd: function (r) {
+      JP.progSet(L.id, function (p) { p.gb = Math.max(p.gb || 0, r.score); p.gt = r.total; });
+      $('#gqBox').innerHTML = '<section class="card qres"><div class="big">' + r.score + ' / ' + r.total + '</div><div class="msg">' + (r.score === r.total ? '全對!這一課的文法都懂了。' : r.score >= r.total - 1 ? '很好!剩一點點。' : '先回到上面看看圖,再考一次。') + '</div>' +
+        (r.wrong.length ? '<p class="muted" style="margin:0;font-size:.86rem">答錯的已經排進錯題本,明天再考。</p>' : '') + '<div class="acts"><button class="btn' + (r.score >= r.total - 1 ? '' : ' pri') + '" type="button" data-act="gqstart">' + IC('refresh') + '<span>再考一次</span></button><button class="btn' + (r.score >= r.total - 1 ? ' pri' : '') + '" type="button" data-go="' + after('gram') + '"><span>下一段:' + Z(tabName(after('gram'))) + '</span>' + IC('arrow') + '</button></div></section>';
+    } });
+  }
+  function paneGram() {
+    var g = L.gram; if (!g) return '';
+    return '<h2>' + IC('train') + '文法</h2><p class="lead">' + R(g.lead) + '</p>' +
+      '<section class="card lgi"><ol>' + g.pts.map(function (p, i) { return '<li><button type="button" data-lg="' + (i + 1) + '"><span class="lgn">' + (i + 1) + '</span><b lang="ja">' + Z(p.t) + '</b><span>' + Z(p.zh) + '</span></button></li>'; }).join('') + '</ol></section>' +
+      '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="gram">' + IC('mic') + '<span>跟讀例句</span></button><button class="btn" type="button" data-act="hz" aria-pressed="false">' + IC('eyeoff') + '<span>遮住中文</span></button></div>' +
+      g.pts.map(gCard).join('') + extraHtml(g.vs) +
+      '<section class="card xcard"><div class="xh">' + UI.tag('表格') + '<h3>這一課還用到</h3></div><div class="tbl-wrap"><table class="tbl lgm"><thead><tr><th>這一句</th><th>為什麼這樣說</th></tr></thead><tbody>' +
+        g.more.map(function (m) { return '<tr><td><span class="jv">' + H(m[0]) + '</span></td><td>' + R(m[1]) + '<div class="jpk">' + gLink(m[2], m[3]) + '</div></td></tr>'; }).join('') + '</tbody></table></div></section>' +
+      '<h2 class="sec" id="lg-q">考考看</h2><div id="gqBox">' + gIntro() + '</div>' + nextBtn(after('gram'));
   }
   function roleBtn(pri) { return L.role ? '<a class="btn' + (pri ? ' pri' : '') + '" href="日文角色扮演.html?id=' + encodeURIComponent(L.id) + '&amp;from=1">' + IC('bubble') + '<span>換你上場:角色扮演</span></a>' : ''; }
   function paneDlg() {
@@ -178,21 +215,25 @@
     var out = [];
     if (set === 'words') $$('.wcard', pane).forEach(function (c) { var w = L.words[+c.getAttribute('data-i')], t = JP.parse(w.w)[0]; out.push({ j: w.w, z: BANK.gloss(t.k), el: c }); out.push({ j: w.eg, z: w.z }); });
     if (set === 'pats') $$('.pcard', pane).forEach(function (c, i) { (L.pats[i].eg || []).forEach(function (e, n) { if (e[0].indexOf('→') < 0) out.push({ j: e[0], z: e[1], el: n ? null : c }); else out.push({ j: e[0].split('→')[1], z: e[1].split('→').pop().replace(/^\s*你:/, ''), el: n ? null : c }); }); });
+    if (set === 'gram') $$('.lgc', pane).forEach(function (c, i) { L.gram.pts[i].eg.forEach(function (e, n) { var a = e[0].indexOf('→') < 0; out.push({ j: a ? e[0] : e[0].split('→')[1], z: a ? e[1] : e[1].split('→').pop().replace(/^\s*你:/, ''), el: n ? null : c }); }); });
     if (set === 'dlg') $$('.dl', pane).forEach(function (c) { var d = L.dlg[+c.getAttribute('data-i')]; out.push({ j: d.j, z: d.z, el: c, pitch: PITCH[d.w] || 1, voice: VOICE_OF[d.w] || 0 }); });
     if (set === 'use') $$('.ucard', pane).forEach(function (c, i) { var u = L.use[i]; out.push({ j: u.a, z: u.z, cue: u.s, alt: (u.alt || []).map(function (a) { return a[0]; }), el: c }); });
     return out;
   }
 
+  function pane0(b) { return !!b.closest('#p-gram'); }   /* 已經在文法段落裡:慢慢捲過去;從句型跳過來:直接到 */
+
   /* ---- 組畫面 ---- */
-  var RENDER = { goal: paneGoal, words: paneWords, pats: panePats, dlg: paneDlg, use: paneUse, notes: paneNotes, quiz: paneQuiz };
+  var RENDER = { goal: paneGoal, words: paneWords, pats: panePats, gram: paneGram, dlg: paneDlg, use: paneUse, notes: paneNotes, quiz: paneQuiz };
   var tabs = $('#tabs');
   tabs.innerHTML = TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-controls="p-' + t[0] + '">' + t[1] + '</button>'; }).join('');
-  main.innerHTML = TABS.map(function (t) { return '<section class="pane" id="p-' + t[0] + '" role="tabpanel" hidden>' + RENDER[t[0]]() + '</section>'; }).join('');
+  /* JP.from = 課程.分頁:從這裡點去文法點,那一頁的「返回」會回到同一個分頁 */
+  main.innerHTML = TABS.map(function (t) { JP.from = L.id + '.' + t[0]; return '<section class="pane" id="p-' + t[0] + '" role="tabpanel" hidden>' + RENDER[t[0]]() + '</section>'; }).join('');
   var cur = '';
   function show(tab, scroll) {
     if (!RENDER[tab]) tab = 'goal';
     if (tab === cur) return;
-    cur = tab;
+    cur = tab; JP.from = L.id + '.' + tab;
     stopPlay(); JP.closePop();
     $$('button', tabs).forEach(function (b) { var on = b.getAttribute('data-tab') === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     $$('.pane', main).forEach(function (p) { p.hidden = p.id !== 'p-' + tab; });
@@ -205,6 +246,8 @@
     var t = ev.target;
     var go = t.closest('[data-go]');
     if (go) { show(go.getAttribute('data-go'), true); return; }
+    var lg = t.closest('[data-lg]');   /* 跳到「文法」段落的第幾張卡片 */
+    if (lg) { show('gram', false); var card = $('#lg-' + lg.getAttribute('data-lg')); window.scrollTo({ top: Math.max(0, card.getBoundingClientRect().top + window.scrollY - $('#tabbar').offsetHeight - 6), behavior: pane0(lg) ? 'smooth' : 'auto' }); return; }
     var a = t.closest('[data-act]');
     if (!a) return;
     var act = a.getAttribute('data-act'), pane = a.closest('.pane');
@@ -228,10 +271,12 @@
       if (open) { var sb = box.querySelector('.say'); if (sb) JP.say(sb.getAttribute('data-say')); }
       return;
     }
+    if (act === 'gqstart') { gStart(); return; }
     if (act === 'qstart') { quizStart(false); return; }
     if (act === 'qwrong') { quizStart(true); return; }
   });
   /* 同一頁只換 #段落(例如按瀏覽器的上一頁、或從別處貼網址)也要跟著切換 */
   window.addEventListener('hashchange', function () { show((location.hash || '').slice(1), false); });
   show((location.hash || '').slice(1), false);
+  UI.keep();
 })();
