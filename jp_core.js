@@ -150,22 +150,35 @@
   function plain(m) {
     return parse(m).map(function (t) { return t.t === 'w' ? t.s : t.t === 'punct' ? (t.s === '→' ? '。' : t.s) : ''; }).join('');
   }
-  var TAIL = /^(は|が|を|に|で|と|の|も|へ|か|や|ね|よ|な|だ|です|から|まで|より|だけ|でも|には|では|ので|のに|さん|ちゃん)$/;
+  var TAIL = /^(は|が|を|に|で|と|の|も|へ|か|や|ね|よ|な|だ|です|から|まで|より|だけ|でも|には|では|ので|のに|けど|しか|なら|ほど|にも|へも|かな|かも|んだ|んです|でした|だった|までに|さん|ちゃん)$/;
   /* 這些也跟著前面的詞(看字典鍵,不看字):動詞 + やすい、すぎる…;し、まま、らしい… */
-  var STICK = {}; 'すぎる やすい にくい たがる 始める:補助 終わる:補助 続ける:補助 出す:補助 方:方法 し:而且 まま らしい みたい って って:引用 ごろ ぐらい ずつ とか など ばかり ところ:時間點 うち:趁'.split(' ').forEach(function (k) { STICK[k] = 1; });
+  var STICK = {}; 'すぎる やすい にくい たがる 始める:補助 終わる:補助 続ける:補助 出す:補助 方:方法 し:而且 まま らしい みたい って って:引用 ごろ ぐらい ずつ とか など ばかり ところ:時間點 うち:趁 ながら そうです:聽說 よう:好像 ように ように:變化 ために かどうか かもしれない という について けれど けれども なので なのに だろう でしょう じゃない 抜き 後:多久之後'.split(' ').forEach(function (k) { STICK[k] = 1; });
   /* 畫面用的 HTML:o.noRt 不標讀音、o.noTap 不能點、o.noRo 不要羅馬拼音行、o.inline 羅馬拼音放在後面括號裡 */
+  /* 7 個字以上的長詞,很小的手機一行放不下時,只從自然的地方斷(忘れて|しまいました、ポイント|カード)。由上往下,用第一條合的 */
+  var CUT = [/^(.*じゃ)(ありません(?:でした)?)$/, /^(.+[てで])((?:しま|いま|いな|くれ|あげ|帰).+)$/, /^(.+ては)(いけ.+)$/, /^(.+なければ)(な.+)$/, /^(.+も)(いい)$/, /^(.+[うよ]と)([しす].+)$/, /^(.+ません)(でした)$/, /^(.+させ)(られ.+)$/,
+    /^(.+)((?:ござい|くださ|なりま|さまで).+)$/, /^(.+)((?:アウト|ロッカー|カード|コーヒー|オーダー|ホテル|ペーパー).*)$/, /^(.+?)(ま(?:す|した|せん?))$/, /^(.+?)(な(?:い|かった|かったら|くても))$/];
+  function cutAt(s) { for (var i = 0; i < CUT.length; i++) { var m = CUT[i].exec(s); if (m) return m[1].length; } return 0; }
+  /* 詞尾 n 個假名標主色(變化表:變掉的那一截);長詞切成兩段時,兩段各標自己的部分 */
+  function mark(h, n) { return n > 0 && !/[<>]/.test(h.slice(-n)) ? h.slice(0, -n) + '<b class="ed">' + h.slice(-n) + '</b>' : h; }
+  function jwp(h, e) { return '<span class="jwp">' + mark(h, e) + '</span>'; }
+  function cutLong(s, h, e, deep) {   /* 切下來的後半段還是很長,再切一次(じゃ|ありません|でした) */
+    var n = cutAt(s), k = 0, m, re = /<span class="rb">([^<]*)<span class="rt"[^>]*>[^<]*<\/span><\/span>|[^<]/g;
+    while (n && (m = re.exec(h))) { k += m[1] ? m[1].length : 1; if (k > n) break; if (k === n) { var b = h.slice(re.lastIndex), r = s.slice(n); return jwp(h.slice(0, re.lastIndex), e - r.length) + '<wbr>' + (r.length > 6 ? cutLong(r, b, e, 1) : jwp(b, Math.min(e, r.length))); } }
+    return deep ? jwp(h, Math.min(e, s.length)) : mark(h, e);
+  }
   function html(m, o) {
     o = o || {};
     var toks = parse(m), D = dict();
     /* 一個詞連同前面的開括號、後面的標點包成一組(.ju 不換行),括號、句號才不會落單在行首或行尾;
        助詞、です 這種短的跟前面的詞同一組(日文照「文節」換行),行首才不會是「を」「に」 */
-    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '', len = 0, top = 8, pz = 0;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少 */
+    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '', len = 0, top = 8, pz = 0, edAt = -1;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少 */
+    if (o.ed) toks.forEach(function (t, ti) { if (t.t === 'w' && t.s.slice(-o.ed.length) === o.ed) edAt = ti; });   /* o.ed:要標主色的詞尾(最後一個用它結尾的詞) */
     toks.forEach(function (t, ti) {
       var piece = '', oz = 0;
       if (t.t === 'w') {
-        var inner = o.noRt ? esc(t.s) : t.h;
-        if (D[t.k] && !o.noTap) piece = '<span class="jw' + (t.hid && !o.noRt ? ' hid' : '') + '" role="button" tabindex="0" data-k="' + esc(t.k) + '" data-s="' + esc(t.s) + '" data-r="' + esc(t.r) + '">' + inner + '</span>';
-        else piece = '<span class="jx">' + inner + '</span>';
+        var inner = o.noRt ? esc(t.s) : t.h; var e = ti === edAt ? o.ed.length : 0; inner = t.s.length > 6 ? cutLong(t.s, inner, e) : mark(inner, e);
+        if (D[t.k] && !o.noTap) piece = '<span class="jw' + (t.hid && !o.noRt ? ' hid' : '') + (t.s.length > 6 ? ' lg' : '') + '" role="button" tabindex="0" data-k="' + esc(t.k) + '" data-s="' + esc(t.s) + '" data-r="' + esc(t.r) + '">' + inner + '</span>';
+        else piece = '<span class="jx' + (t.s.length > 6 ? ' lg' : '') + '">' + inner + '</span>';
         var gap = pz + t.oa; if (pz && gap > .04 && !o.noRt && /^<span class="rb">/.test(t.h)) piece = '<span class="rgap" style="--g:' + gap.toFixed(2) + 'em">' + piece + '</span>';   /* 兩個長讀音緊鄰:中間讓一點空間 */
         pz = t.oz;
         var fit = false;
@@ -228,7 +241,7 @@
     }).join('').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');   /* 接好才換粗體:**〔…〕** 也可以 */
   }
   /* o.nb:照標點切開,幾個字以內的整段不換行(表格窄的欄位才不會被擠成一個字一行) */
-  var NBS = /[^、,;:。?!(]*[、,;:。?!(]+|[^、,;:。?!(]+/g;
+  var NBS = /\(?[^、,;:。?!(]*[、,;:。?!]+|\(?[^、,;:。?!(]+|\(/g;   /* 「(」跟著後面那一段:「疑問詞當主語|(回答也用が)」才分得開 */
   /* 字典鍵 → 標記,漢字部分配上讀音(例:温める + あたためる → {温|あたた}める;いる:需要 → いる=いる:需要) */
   var KJ = /[㐀-鿿々0-9０-９A-Za-z]/;
   function mk(k) {
@@ -248,7 +261,7 @@
   var FORMS = [
     [/ないで$|ずに$/, '不要…、沒…就…', 'naide'], [/(させ|[わかがさたなばまら]さ)られ(る|て|た|ない|ます|ました|ません|ませんでした)$|[わかがさたなばまら]され(る|て|た|ない|ます|ました|ません|ませんでした)$/, '被逼著…、不得不…', 'saserareru'],
     [/たくなかった$/, '(那時候)不想…', 'tai'], [/たかった$/, '(那時候)想…', 'tai'], [/たくない$/, '不想…', 'tai'], [/たくて$/, '因為想…', 'tai'], [/たければ$/, '如果想…', 'tai'], [/たい$/, '想…', 'tai'],
-    [/[てで]る$/, '正在…、…著(口語)', 'teiru'], [/なきゃ$/, '必須…(口語)', 'nakereba'], [/ちゃ$|じゃ$/, '不可以…(口語)', 'temoii'], [/[とど]く$/, '先…好(口語)', 'teoku'], [/[ただ]ら$/, '…的話、…之後', 'tara'],
+    [/[てで]る$/, '正在…、…著(口語)', 'teiru'], [/なきゃ$|なくちゃ$/, '必須…(口語)', 'nakereba'], [/ちゃ$|じゃ$/, '不可以…(口語)', 'temoii'], [/[とど]く$/, '先…好(口語)', 'teoku'], [/[ただ]ら$/, '…的話、…之後', 'tara'],
     [/そう[なに]?$/, '看起來快要…、看起來會…', 'sou'], [/[ただ]り$/, '…啦、…啦(舉例)', 'tari'],
     [/なければなり?ま?せん$|なければならない$/, '必須…', 'nakereba'], [/なくてもいい$/, '不必…', 'nakereba'], [/[てで]もいい$/, '可以…', 'temoii'], [/[てで]は(いけない|いけません)$/, '不可以…', 'temoii'],
     [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'teshimau'], [/[てで]くれました$/, '別人為我做了…', 'teageru'], [/[てで]あげました$/, '我為別人做了…', 'teageru'], [/[てで]みました$/, '試著…了', 'temiru'],

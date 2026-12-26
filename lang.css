@@ -72,11 +72,18 @@ button{font-family:inherit}
 .rb{position:relative;display:inline-block;line-height:1;white-space:nowrap;text-indent:0}
 .ju{white-space:nowrap}
 .ju wbr{display:none}
+/* 一個詞自己不換行(有讀音的漢字後面,瀏覽器會以為可以斷開:食|べる);7 個字以上的長詞(.lg)放不下時,從自然的地方斷(.jwp 之間的 wbr),見 jp_core.js 的 CUT */
+.jw,.jx,.jwp{white-space:nowrap}
 /* 窄的格子(表格、圖解旁邊)和很小的手機:一組比一行還寬時,只在詞和詞中間(wbr)換行,詞本身不切開 */
 .tbl .ju,.gpt .ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
-.tbl .ju wbr,.gpt .ju wbr{display:inline}
+.tbl .ju>wbr,.gpt .ju>wbr{display:inline}   /* 只有詞和詞中間 */
+/* 小手機、或「Aa」選了大字(html 的 style 會有 18px / 20px):表格放不下,長詞也在自然的地方斷開,不用左右滑 */
+html[style*="18px"] .tbl .ju wbr,html[style*="20px"] .tbl .ju wbr{display:inline}
+html[style*="18px"] .tbl .lg,html[style*="20px"] .tbl .lg{white-space:normal}
+@media(max-width:380px){.tbl .ju wbr{display:inline}.tbl .lg{white-space:normal}}
 @media(max-width:340px){.ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
 .ju wbr{display:inline}
+.jw.lg,.jx.lg{white-space:normal}
 .egline.ng .eg-row .ju{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}   /* 變成 inline-block 以後,外層的刪除線畫不到它,要自己畫 */}
 .rgap{margin-left:var(--g)}
 html[data-yomi=none] .rgap{margin-left:0}
@@ -186,7 +193,7 @@ table.tbl tr:last-child td,table.tbl tbody tr:last-child th{border-bottom:0}
 .nb{white-space:nowrap}
 table.tbl .tz{display:block;font-size:.92em;color:var(--sub);line-height:1.45}
 @media(max-width:420px){table.tbl td,table.tbl th{padding-left:6px;padding-right:6px}}
-@media(max-width:340px){table.tbl{font-size:.84rem}table.tbl td,table.tbl th{padding-left:4px;padding-right:4px}}
+@media(max-width:340px){table.tbl{font-size:.84rem}table.tbl td,table.tbl th{padding-left:3px;padding-right:3px}table.tbl td:first-child,table.tbl th:first-child{padding-left:5px}}   /* 第一欄多留一點:長讀音(営業中)才不會被切到 */
 table.tbl td.k{cursor:pointer}
 table.tbl td.k:active{background:var(--hl)}
 table.tbl td.hl{background:var(--hl);font-weight:800}

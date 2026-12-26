@@ -4,6 +4,8 @@
     被同網域的其他網站刪掉或缺檔時補回來)
    變更履歷:
      v2 (2026-09-29) 加入新版偵測 + 更新提示 toast
+     v3 (2026-12-27,語言學習) 改成直接問 sw.js「你是第幾版」,比這一頁新才提示。
+        原本是等「正在安裝」的通知:瀏覽器在頁面載好之前就開始抓新版時會漏掉,有時又太早跳,按了還是舊版
 */
 (function(){
   if(!('serviceWorker' in navigator))return;
@@ -12,35 +14,43 @@
     if(document.getElementById('swUpdateToast'))return;
     var wrap=document.createElement('div');
     wrap.id='swUpdateToast';
-    wrap.style.cssText='position:fixed;left:50%;transform:translateX(-50%);'
+    wrap.setAttribute('role','status');
+    /* 顏色固定:深色模式的主色是淺藍,配白字會看不清楚。左右各留 16px 再置中(用 left:50% 的話寬度只剩一半,字會擠成兩行) */
+    wrap.style.cssText='position:fixed;left:16px;right:16px;margin:0 auto;width:-webkit-max-content;width:max-content;box-sizing:border-box;'
       +'bottom:calc(16px + env(safe-area-inset-bottom));z-index:10000;'
-      +'background:var(--accent,#2563eb);color:#fff;border-radius:24px;'
-      +'box-shadow:0 4px 18px rgba(0,0,0,.28);padding:10px 8px 10px 16px;'
-      +'display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;'
+      +'background:#1d4ed8;color:#fff;border-radius:24px;word-break:keep-all;'
+      +'box-shadow:0 4px 18px rgba(0,0,0,.28);padding:8px 8px 8px 16px;'
+      +'display:flex;align-items:center;gap:8px;font-size:.88rem;line-height:1.4;font-weight:700;'
       +'font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;'
       +'max-width:calc(100vw - 32px)';
     var txt=document.createElement('span'); txt.textContent='🎉 有新版內容';
     var go=document.createElement('button'); go.textContent='立即更新';
-    go.style.cssText='background:#fff;color:var(--accent,#2563eb);border:none;border-radius:18px;'
-      +'padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px';
+    go.style.cssText='background:#fff;color:#1d4ed8;border:none;border-radius:18px;white-space:nowrap;'
+      +'padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.84rem;line-height:1.3';
     go.onclick=function(){ location.reload(); };
     var x=document.createElement('button'); x.textContent='✕'; x.setAttribute('aria-label','稍後再說');
-    x.style.cssText='background:transparent;color:#fff;border:none;cursor:pointer;font-size:15px;padding:2px 6px';
+    x.style.cssText='background:transparent;color:#fff;border:none;cursor:pointer;font-size:.95rem;line-height:1;padding:12px 10px';
     x.onclick=function(){ wrap.remove(); };
     wrap.appendChild(txt); wrap.appendChild(go); wrap.appendChild(x);
     (document.body||document.documentElement).appendChild(wrap);
   }
 
+  /* 這一頁是第幾版(pwa.js?v=12 → 12)。管離線的 sw.js 比較新 = 新版已經準備好、換過去了,重新整理一定是新版 */
+  var ME=+(/[?&]v=(\d+)/.exec((document.currentScript||{}).src||'')||[])[1]||0;
+  function ask(){
+    var c=navigator.serviceWorker.controller, ch;
+    if(!c||!ME||!window.MessageChannel)return;
+    ch=new MessageChannel();
+    ch.port1.onmessage=function(e){ if(+e.data>ME) showUpdateToast(); };
+    c.postMessage({type:'ver'},[ch.port2]);
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',ask);          // 新版剛換過去
+  window.addEventListener('pageshow',function(e){ if(e.persisted) ask(); });   // 用手機的返回手勢回到之前的頁面
+
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').then(function(reg){
+    ask();
+    navigator.serviceWorker.register('sw.js').then(function(){
       navigator.serviceWorker.ready.then(function(r){ if(r.active) r.active.postMessage({type:'heal'}); }).catch(function(){});
-      // 已有控制者(非首次安裝)時,若偵測到新版 worker 安裝完成 → 提示
-      reg.addEventListener('updatefound',function(){
-        var nw=reg.installing; if(!nw)return;
-        nw.addEventListener('statechange',function(){
-          if(nw.state==='installed' && navigator.serviceWorker.controller){ showUpdateToast(); }
-        });
-      });
     }).catch(function(){});
   });
 })();

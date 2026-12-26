@@ -1,4 +1,4 @@
-/* 語言學習 — Service Worker(離線快取)· v2(2026-12-25)
+/* 語言學習 — Service Worker(離線快取)· v3(2026-12-27)
    ------------------------------------------------------------------
    版本號和 ASSETS 由 開發工具/release.py 自動產生,不要手改。
    重要:這個網站和「我的基地 / 考照中心」在同一個網域(summersching.github.io),快取空間是共用的,
@@ -8,22 +8,34 @@
      · 頁面引用的 JS、CSS 後面有 ?v=版本號,頁面和程式一定是同一版;
      · lock_config.js:先用存好的,同時上網拿最新的存起來,下一頁就生效。
    更新:瀏覽器每次換頁都會檢查 sw.js 有沒有變。新版的檔案全部存好才換過去(中途斷線就先用舊版,下次再接著下載缺的),
-     頁面會跳「有新版內容」(pwa.js);再點任何一頁就是新版。上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
-const CACHE = 'langstudy-v9';
+     換過去以後頁面會跳「有新版內容」(pwa.js 送 'ver' 來問這裡是第幾版,比頁面新就跳);再點任何一頁就是新版。
+     上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
+const CACHE = 'langstudy-v10';
 const PREFIX = 'langstudy-';
+const num = k => +k.slice(PREFIX.length + 1) || 0;   /* langstudy-v12 → 12 */
 const ASSETS = [
   './', 'index.html', '日文.html', '出處與授權.html', '日文假名.html', '日文出示卡.html', '日文數字.html', '日文文法.html', '日文日記.html', '日文漢字.html',
   '日文紀錄.html', '日文複習.html', '日文角色扮演.html', '日文課.html', 'manifest.json', 'lock_config.js', 'apple-touch-icon.png', 'icon-192.png',
-  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=9', 'prefs.js?v=9', 'icons.js?v=9', 'cars.js?v=9', 'jp_dict.js?v=9',
-  'jp_core.js?v=9', 'jp_store.js?v=9', 'jp_lessons.js?v=9', 'pwa.js?v=9', 'neko.css?v=9', 'lang.css?v=9', 'pages.css?v=9',
-  'art.js?v=9', 'jp_accent.js?v=9', 'jp_conj.js?v=9', 'jp_num.js?v=9', 'jp_diary.js?v=9', 'jp_grammar.js?v=9', 'jp_kanji.js?v=9',
-  'jp_kana.js?v=9', 'jp_sound.js?v=9', 'jp_bank.js?v=9', 'jp_quiz.js?v=9', 'jp_ui.js?v=9', 'jp_voice.js?v=9', 'jp_gram.js?v=9',
-  'pg_home.js?v=9', 'pg_sound.js?v=9', 'pg_kana.js?v=9', 'jp_cards.js?v=9', 'pg_cards.js?v=9', 'pg_num.js?v=9', 'gram.css?v=9',
-  'pg_grammar.js?v=9', 'pg_diary.js?v=9', 'pg_kanji.js?v=9', 'pg_log.js?v=9', 'pg_review.js?v=9', 'pg_role.js?v=9',
-  'jp_lesson.js?v=9'
+  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=10', 'prefs.js?v=10', 'icons.js?v=10', 'cars.js?v=10', 'jp_dict.js?v=10',
+  'jp_core.js?v=10', 'jp_store.js?v=10', 'jp_lessons.js?v=10', 'pwa.js?v=10', 'neko.css?v=10', 'lang.css?v=10', 'pages.css?v=10',
+  'art.js?v=10', 'jp_accent.js?v=10', 'jp_conj.js?v=10', 'jp_num.js?v=10', 'jp_diary.js?v=10', 'jp_grammar.js?v=10',
+  'jp_kanji.js?v=10', 'jp_kana.js?v=10', 'jp_sound.js?v=10', 'jp_bank.js?v=10', 'jp_quiz.js?v=10', 'jp_ui.js?v=10',
+  'jp_voice.js?v=10', 'jp_gram.js?v=10', 'pg_home.js?v=10', 'pg_sound.js?v=10', 'pg_kana.js?v=10', 'jp_cards.js?v=10',
+  'pg_cards.js?v=10', 'pg_num.js?v=10', 'gram.css?v=10', 'pg_grammar.js?v=10', 'pg_diary.js?v=10', 'pg_kanji.js?v=10',
+  'pg_log.js?v=10', 'pg_review.js?v=10', 'pg_role.js?v=10', 'jp_lesson.js?v=10'
 ];
+/* 頁面要是這一版的才收(裡面的檔案網址有這一版的 ?v=):剛上線的幾分鐘,有的地方還會拿到舊頁面,收了就變成「新程式配舊頁面」 */
+function get(c, u) {
+  const q = new Request(u, { cache: 'no-cache' });
+  if (u !== './' && !/\.html$/.test(u)) return c.add(q);
+  return fetch(q).then(r => {
+    if (!r.ok) throw new Error('抓不到 ' + u);
+    const keep = r.clone();
+    return r.text().then(t => { if (t.indexOf('?v=' + num(CACHE)) < 0) throw new Error('還是舊的頁面 ' + u); return c.put(u, keep); });
+  });
+}
 function fill(c) {
-  return Promise.allSettled(ASSETS.map(u => c.match(u).then(hit => hit || c.add(new Request(u, { cache: 'no-cache' })))));
+  return Promise.allSettled(ASSETS.map(u => c.match(u).then(hit => hit || get(c, u))));
 }
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -31,7 +43,6 @@ self.addEventListener('install', e => {
     if (r.some(x => x.status === 'rejected')) throw new Error('還有檔案沒存好,下次打開再接著下載');
   }));
 });
-const num = k => +k.slice(PREFIX.length + 1) || 0;   /* langstudy-v12 → 12 */
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys => {
@@ -40,9 +51,11 @@ self.addEventListener('activate', e => {
     }).then(() => self.clients.claim())
   );
 });
-/* 頁面打開時送來 'heal':快取被別人刪掉或缺檔時補回來(有網路才補得到) */
+/* 頁面送來 'heal':快取被別人刪掉或缺檔時補回來(有網路才補得到);'ver':回答這裡是第幾版 */
 self.addEventListener('message', e => {
-  if (e.data && e.data.type === 'heal') e.waitUntil(caches.open(CACHE).then(fill));
+  const t = e.data && e.data.type;
+  if (t === 'heal') e.waitUntil(caches.open(CACHE).then(fill));
+  if (t === 'ver' && e.ports[0]) e.ports[0].postMessage(num(CACHE));
 });
 const mine = (req, o) => caches.open(CACHE).then(c => c.match(req, o));
 self.addEventListener('fetch', e => {

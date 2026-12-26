@@ -80,9 +80,7 @@
   }
   function form(k, f) {
     var o = root.CONJ.make(k, f); if (!o) return '<span class="muted">—</span>';
-    var h = H(o.m), ed = tail(o), i = ed ? h.lastIndexOf(ed + '</span>') : -1;   /* 從後面找:食べた 的「た」不要標到讀音「た」 */
-    if (i > 0) h = h.slice(0, i) + '<b class="ed">' + ed + '</b>' + h.slice(i + ed.length);
-    return '<span class="jv">' + h + '</span>';
+    return '<span class="jv">' + H(o.m, { ed: tail(o) }) + '</span>';
   }
 
   /* ================= 圖解 ================= */
@@ -308,7 +306,11 @@
     /* 補充:門後面有人?沒有人?誰都可以? */
     dare1: function () { return _.r(10, 4, 42, 58, '#8a5a34', 2) + _.r(16, 10, 30, 27, '#dfeefa', 2, 'stroke="' + S + '" stroke-width="1.400"') + _.p('M20 37q-1-13 4-16l-1.500-8 7 4.500q1.500-.5 3 0l7-4.500-1.500 8q5 3 4 16z', '#39404f', 'opacity=".72"') + _.c(46, 45, 2.200, '#ffd25a') + _.l('M4 62h54', LN, 2.400) + bubble(68, 20, 26, 25, '?'); },
     dare2: function () { return _.r(4, 5, 76, 55, 'var(--c-yellow-bg)', 4) + _.r(9, 10, 20, 17, 'var(--c-sky-bg)', 1, 'stroke="' + S + '" stroke-width="1.500"') + _.l('M19 10v17M9 18.500h20', S, 1.200) + _.el(48, 53, 21, 5, RD) + _.p('M33 50q-3-17 5-21l-1.500-10 9 5.500q2.500-.8 5 0l9-5.500-1.500 10q8 4 5 21z', 'none', 'stroke="' + S + '" stroke-width="1.700" stroke-dasharray="3.500 3.500" stroke-linejoin="round"'); },
-    dare3: function () { return _.r(5, 9, 32, 53, '#8a5a34', 1) + _.r(9, 12, 24, 50, 'var(--card)', 0) + _.p('M4 8h34v13q-4.200 3-8.500 0-4.200 3-8.500 0-4.200 3-8.500 0-4.200 3-8.500 0z', BL) + _.l('M2 62.500h80', LN, 2.400) + cat('tora', 21, 47, .44, { eye: 'happy' }) + cat('mikan', 44, 49, .4) + cat('kuro', 60, 49, .4) + cat('mike', 75, 49, .36) + arrow('M70 26H54', 48, 26, 180, OR); }
+    dare3: function () { return _.r(5, 9, 32, 53, '#8a5a34', 1) + _.r(9, 12, 24, 50, 'var(--card)', 0) + _.p('M4 8h34v13q-4.200 3-8.500 0-4.200 3-8.500 0-4.200 3-8.500 0-4.200 3-8.500 0z', BL) + _.l('M2 62.500h80', LN, 2.400) + cat('tora', 21, 47, .44, { eye: 'happy' }) + cat('mikan', 44, 49, .4) + cat('kuro', 60, 49, .4) + cat('mike', 75, 49, .36) + arrow('M70 26H54', 48, 26, 180, OR); },
+    /* 前後一對的詞:想像下雨、等不到公車、歡迎來玩 */
+    pair1: function () { return cat('tora', 23, 45, .64, { look: 1.4 }) + _.c(38, 27, 2, S) + _.c(42, 22, 3, S) + bubble2(61, 19, 40, 32) + cloud(61, 13, .8) + rain(61, 23) + shut(58, 50, .8); },
+    pair2: function () { return _.l('M4 61h76', LN, 2.400) + _.l('M62 61V24', S, 2.600) + _.c(62, 15, 10.500, BL) + _.r(56, 10, 12, 8, '#fff', 2) + _.l('M57 14.500h10', BL, 1.200) + _.c(59, 19.500, 1.400, '#fff') + _.c(65, 19.500, 1.400, '#fff') + cat('tora', 28, 43, .6, { eye: 'close' }) + drop(47, 29, 1) + _.c(35, 14, 1.900, S) + _.c(42, 14, 1.900, S) + _.c(28, 14, 1.900, S); },
+    pair3: function () { return home(17, 60, .95) + _.l('M4 61h76', LN, 2.400) + cat('tora', 50, 42, .6, { eye: 'happy', meow: 1 }) + _.p('M72 24q-9-6-6-11 4-4 6 1 2-5 6-1 3 5-6 11z', RD) + _.l('M31 26l-4-4M33 19l-1-6', '#f5a623', 2.200); }
   };
   function drop(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.p('M0-6q5.500 7 0 10.500-5.500-3.500 0-10.500z', '#5aa9ee')); }
   function sticks(x, y, a) { return _.g('translate(' + x + ' ' + y + ') rotate(' + a + ')', _.l('M-2.500-15L-1 17M3.500-15L2 17', 'var(--c-brown)', 2.200)); }
