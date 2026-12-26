@@ -71,7 +71,13 @@ button{font-family:inherit}
    .ju 是「一個詞 + 前後的括號、標點」,整組不換行(詞不會從中間斷開,「 也不會落單在行尾) */
 .rb{position:relative;display:inline-block;line-height:1;white-space:nowrap;text-indent:0}
 .ju{white-space:nowrap}
-@media(max-width:340px){.ju{display:inline-block;max-width:100%;white-space:normal}}   /* 很小的手機 + 特大字:一組比一行還長時才在裡面換行 */
+.ju wbr{display:none}
+/* 窄的格子(表格、圖解旁邊)和很小的手機:一組比一行還寬時,只在詞和詞中間(wbr)換行,詞本身不切開 */
+.tbl .ju,.gpt .ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.tbl .ju wbr,.gpt .ju wbr{display:inline}
+@media(max-width:340px){.ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.ju wbr{display:inline}
+.egline.ng .eg-row .ju{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}   /* 變成 inline-block 以後,外層的刪除線畫不到它,要自己畫 */}
 .rgap{margin-left:var(--g)}
 html[data-yomi=none] .rgap{margin-left:0}
 .jw.hid{border-bottom:1px dotted var(--sub)}
@@ -180,6 +186,7 @@ table.tbl tr:last-child td,table.tbl tbody tr:last-child th{border-bottom:0}
 .nb{white-space:nowrap}
 table.tbl .tz{display:block;font-size:.92em;color:var(--sub);line-height:1.45}
 @media(max-width:420px){table.tbl td,table.tbl th{padding-left:6px;padding-right:6px}}
+@media(max-width:340px){table.tbl{font-size:.84rem}table.tbl td,table.tbl th{padding-left:4px;padding-right:4px}}
 table.tbl td.k{cursor:pointer}
 table.tbl td.k:active{background:var(--hl)}
 table.tbl td.hl{background:var(--hl);font-weight:800}
@@ -232,6 +239,7 @@ table.tbl td .say{margin-left:auto}
 .pform .fix{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px 0;font-weight:700}
 .pform .fix .jl{line-height:2.05}
 .pform .plus{color:var(--sub);font-weight:800}
+.pform .pgp{display:inline-flex;align-items:center;gap:5px;max-width:100%}   /* 「+」和後面那一塊一起換行 */
 .pform .cond{font-size:.82rem;font-weight:800;color:var(--sub);min-width:3.2em}
 .egline{display:block;padding-top:6px}
 .egline .eg-row .egb{flex:none;margin:7px 0 0}

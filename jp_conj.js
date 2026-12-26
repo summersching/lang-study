@@ -92,7 +92,7 @@
       if (i < 0) return null;
       if (k === 'ある' && (f === 'nai' || f === 'nakatta')) { m = fm.x; how = { kind: 'irr', stem: '', from: 'ある', to: m, w: 'aru' }; }
       else if (fm.d === 'te' || fm.d === 'ta') {
-        var go = /行く$/.test(b), t = go ? 'って' : TE[last]; if (fm.d === 'ta') t = t.replace(/て$/, 'た').replace(/で$/, 'だ');
+        var go = /行く$|^いく$/.test(b), t = go ? 'って' : TE[last]; if (fm.d === 'ta') t = t.replace(/て$/, 'た').replace(/で$/, 'だ');
         m = c1[0] + t; how = { kind: 'te', stem: c1[0], from: last, to: t, grp: go ? '行く' : TEG[TE[last]], go: go };
       } else {
         var ch = DAN[fm.d].charAt(i); if (RI.test(b) && (fm.d === 'i' || f === 'imp')) ch = 'い';

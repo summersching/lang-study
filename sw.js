@@ -9,18 +9,18 @@
      · lock_config.js:先用存好的,同時上網拿最新的存起來,下一頁就生效。
    更新:瀏覽器每次換頁都會檢查 sw.js 有沒有變。新版的檔案全部存好才換過去(中途斷線就先用舊版,下次再接著下載缺的),
      頁面會跳「有新版內容」(pwa.js);再點任何一頁就是新版。上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
-const CACHE = 'langstudy-v8';
+const CACHE = 'langstudy-v9';
 const PREFIX = 'langstudy-';
 const ASSETS = [
   './', 'index.html', '日文.html', '出處與授權.html', '日文假名.html', '日文出示卡.html', '日文數字.html', '日文文法.html', '日文日記.html', '日文漢字.html',
   '日文紀錄.html', '日文複習.html', '日文角色扮演.html', '日文課.html', 'manifest.json', 'lock_config.js', 'apple-touch-icon.png', 'icon-192.png',
-  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=8', 'prefs.js?v=8', 'icons.js?v=8', 'cars.js?v=8', 'jp_dict.js?v=8',
-  'jp_core.js?v=8', 'jp_store.js?v=8', 'jp_lessons.js?v=8', 'pwa.js?v=8', 'neko.css?v=8', 'lang.css?v=8', 'pages.css?v=8',
-  'art.js?v=8', 'jp_accent.js?v=8', 'jp_conj.js?v=8', 'jp_num.js?v=8', 'jp_diary.js?v=8', 'jp_grammar.js?v=8', 'jp_kanji.js?v=8',
-  'jp_kana.js?v=8', 'jp_sound.js?v=8', 'jp_bank.js?v=8', 'jp_quiz.js?v=8', 'jp_ui.js?v=8', 'jp_voice.js?v=8', 'jp_gram.js?v=8',
-  'pg_home.js?v=8', 'pg_sound.js?v=8', 'pg_kana.js?v=8', 'jp_cards.js?v=8', 'pg_cards.js?v=8', 'pg_num.js?v=8', 'gram.css?v=8',
-  'pg_grammar.js?v=8', 'pg_diary.js?v=8', 'pg_kanji.js?v=8', 'pg_log.js?v=8', 'pg_review.js?v=8', 'pg_role.js?v=8',
-  'jp_lesson.js?v=8'
+  'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=9', 'prefs.js?v=9', 'icons.js?v=9', 'cars.js?v=9', 'jp_dict.js?v=9',
+  'jp_core.js?v=9', 'jp_store.js?v=9', 'jp_lessons.js?v=9', 'pwa.js?v=9', 'neko.css?v=9', 'lang.css?v=9', 'pages.css?v=9',
+  'art.js?v=9', 'jp_accent.js?v=9', 'jp_conj.js?v=9', 'jp_num.js?v=9', 'jp_diary.js?v=9', 'jp_grammar.js?v=9', 'jp_kanji.js?v=9',
+  'jp_kana.js?v=9', 'jp_sound.js?v=9', 'jp_bank.js?v=9', 'jp_quiz.js?v=9', 'jp_ui.js?v=9', 'jp_voice.js?v=9', 'jp_gram.js?v=9',
+  'pg_home.js?v=9', 'pg_sound.js?v=9', 'pg_kana.js?v=9', 'jp_cards.js?v=9', 'pg_cards.js?v=9', 'pg_num.js?v=9', 'gram.css?v=9',
+  'pg_grammar.js?v=9', 'pg_diary.js?v=9', 'pg_kanji.js?v=9', 'pg_log.js?v=9', 'pg_review.js?v=9', 'pg_role.js?v=9',
+  'jp_lesson.js?v=9'
 ];
 function fill(c) {
   return Promise.allSettled(ASSETS.map(u => c.match(u).then(hit => hit || c.add(new Request(u, { cache: 'no-cache' })))));

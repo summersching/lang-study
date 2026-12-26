@@ -146,6 +146,7 @@ table.gfm.fl th{font-size:.7rem}
 .gpv{display:block;width:100%;height:auto}
 .gpt>b{font-size:.84rem;color:var(--lc)}
 .gpj{display:flex;align-items:center;gap:6px;font-weight:700}
+@media(max-width:340px){.gpr{grid-template-columns:64px minmax(0,1fr);gap:8px}.gpr .gpj{gap:4px;font-size:.9em}}   /* 很小的手機:圖小一點,讓「食べさせられます」放得進一行 */
 .gpj .jv{flex:1;min-width:0}
 .gln{margin:4px 0 14px}
 .glb{position:relative;height:40px;margin:4px 4px 0;background:linear-gradient(var(--line),var(--line)) 0 12px/100% 3px no-repeat}

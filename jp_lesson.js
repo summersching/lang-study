@@ -86,7 +86,7 @@
     }
     return '<div class="pfr">' + f.split(' + ').map(function (part, i) {
       var s = /^\[(.*)\]$/.exec(part);
-      return (i ? '<span class="plus">+</span>' : '') + (s ? '<span class="slot">' + Z(s[1]) + '</span>' : '<span class="fix jv">' + H(part, { noRo: true }) + '</span>');
+      return (i ? '<span class="pgp"><span class="plus">+</span>' : '') + (s ? '<span class="slot">' + Z(s[1]) + '</span>' : '<span class="fix jv">' + H(part, { noRo: true }) + '</span>') + (i ? '</span>' : '');
     }).join('') + '</div>';
   }
   function panePats() {

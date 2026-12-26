@@ -151,14 +151,16 @@
     return parse(m).map(function (t) { return t.t === 'w' ? t.s : t.t === 'punct' ? (t.s === '→' ? '。' : t.s) : ''; }).join('');
   }
   var TAIL = /^(は|が|を|に|で|と|の|も|へ|か|や|ね|よ|な|だ|です|から|まで|より|だけ|でも|には|では|ので|のに|さん|ちゃん)$/;
+  /* 這些也跟著前面的詞(看字典鍵,不看字):動詞 + やすい、すぎる…;し、まま、らしい… */
+  var STICK = {}; 'すぎる やすい にくい たがる 始める:補助 終わる:補助 続ける:補助 出す:補助 方:方法 し:而且 まま らしい みたい って って:引用 ごろ ぐらい ずつ とか など ばかり ところ:時間點 うち:趁'.split(' ').forEach(function (k) { STICK[k] = 1; });
   /* 畫面用的 HTML:o.noRt 不標讀音、o.noTap 不能點、o.noRo 不要羅馬拼音行、o.inline 羅馬拼音放在後面括號裡 */
   function html(m, o) {
     o = o || {};
     var toks = parse(m), D = dict();
     /* 一個詞連同前面的開括號、後面的標點包成一組(.ju 不換行),括號、句號才不會落單在行首或行尾;
        助詞、です 這種短的跟前面的詞同一組(日文照「文節」換行),行首才不會是「を」「に」 */
-    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '', len = 0, pz = 0;   /* len:上一組現在幾個字(0=不能再接);pz:上一個詞的讀音往右凸出多少 */
-    toks.forEach(function (t) {
+    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '', len = 0, top = 8, pz = 0;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少 */
+    toks.forEach(function (t, ti) {
       var piece = '', oz = 0;
       if (t.t === 'w') {
         var inner = o.noRt ? esc(t.s) : t.h;
@@ -166,8 +168,13 @@
         else piece = '<span class="jx">' + inner + '</span>';
         var gap = pz + t.oa; if (pz && gap > .04 && !o.noRt && /^<span class="rb">/.test(t.h)) piece = '<span class="rgap" style="--g:' + gap.toFixed(2) + 'em">' + piece + '</span>';   /* 兩個長讀音緊鄰:中間讓一點空間 */
         pz = t.oz;
-        if (len && !open && TAIL.test(t.s) && len + t.s.length <= (t.s === 'か' ? 11 : 8)) { units[units.length - 1] += piece; len += t.s.length; return; }
-        units.push(open + piece); open = ''; len = t.s.length; return;
+        var fit = false;
+        if (len && !open) {
+          if (STICK[t.k]) { for (var n = len + t.s.length, j = ti + 1; toks[j] && toks[j].t === 'w' && TAIL.test(toks[j].s); j++) n += toks[j].s.length; if (n <= 10) { fit = true; top = 10; } }   /* 連同後面的「です、に」都放得下才接,不然「です」會落單 */
+          else fit = TAIL.test(t.s) && len + t.s.length <= (t.s === 'か' ? 11 : top);
+        }
+        if (fit) { units[units.length - 1] += '<wbr>' + piece; len += t.s.length; return; }   /* <wbr>:平常不作用,只有一組比那一格還寬時才從這裡換行(lang.css) */
+        units.push(open + piece); open = ''; len = t.s.length; top = 8; return;
       }
       if (!(t.t === 'punct' && /^[」』))]+$/.test(t.s))) len = 0; pz = 0;   /* 」後面的助詞也跟著(「大丈夫です」の) */
       if (t.t === 'punct') {
@@ -237,20 +244,21 @@
   var API = { mk: mk, parse: parse, romaji: romaji, roLine: roLine, plain: plain, html: html, rich: rich, zh: zh, esc: esc, base: base, k2h: k2h, today: today, dict: dict };
   /* 這個詞現在是什麼變化(點讀小卡用)→ [說明, 形的代號];先用變化機(jp_conj.js)比對,比不到的(〜ています、〜てもいい…)用下面的規則。
      認不出來就不寫。規則比較長的先比對。第三欄是文法點(JPGLINK['@…'],名稱在 GL)*/
-  var GL = { tai: '〜たい', sou: '〜そう', teiru: '〜ている', temoii: '〜てもいい', nakereba: '〜なければ', temiru: '〜てみる', teshimau: '〜てしまう', teoku: '〜ておく', tari: '〜たり', tara: '〜たら', nagara: '〜ながら', teageru: '〜て くれる', oninaru: 'お〜ください' };
+  var GL = { tai: '〜たい', sou: '〜そう', teiru: '〜ている', temoii: '〜てもいい', nakereba: '〜なければ', temiru: '〜てみる', teshimau: '〜てしまう', teoku: '〜ておく', tari: '〜たり', tara: '〜たら', nagara: '〜ながら', teageru: '〜て くれる', oninaru: 'お〜ください', naide: '〜ないで', temo: '〜ても', saserareru: '〜させられる' };
   var FORMS = [
+    [/ないで$|ずに$/, '不要…、沒…就…', 'naide'], [/(させ|[わかがさたなばまら]さ)られ(る|て|た|ない|ます|ました|ません|ませんでした)$|[わかがさたなばまら]され(る|て|た|ない|ます|ました|ません|ませんでした)$/, '被逼著…、不得不…', 'saserareru'],
     [/たくなかった$/, '(那時候)不想…', 'tai'], [/たかった$/, '(那時候)想…', 'tai'], [/たくない$/, '不想…', 'tai'], [/たくて$/, '因為想…', 'tai'], [/たければ$/, '如果想…', 'tai'], [/たい$/, '想…', 'tai'],
     [/[てで]る$/, '正在…、…著(口語)', 'teiru'], [/なきゃ$/, '必須…(口語)', 'nakereba'], [/ちゃ$|じゃ$/, '不可以…(口語)', 'temoii'], [/[とど]く$/, '先…好(口語)', 'teoku'], [/[ただ]ら$/, '…的話、…之後', 'tara'],
     [/そう[なに]?$/, '看起來快要…、看起來會…', 'sou'], [/[ただ]り$/, '…啦、…啦(舉例)', 'tari'],
     [/なければなり?ま?せん$|なければならない$/, '必須…', 'nakereba'], [/なくてもいい$/, '不必…', 'nakereba'], [/[てで]もいい$/, '可以…', 'temoii'], [/[てで]は(いけない|いけません)$/, '不可以…', 'temoii'],
     [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'teshimau'], [/[てで]くれました$/, '別人為我做了…', 'teageru'], [/[てで]あげました$/, '我為別人做了…', 'teageru'], [/[てで]みました$/, '試著…了', 'temiru'],
     [/[てで]いない$/, '沒有…(狀態)', 'teiru'], [/うとしました$/, '正要…', 'vol'], [/うとする$/, '想要去…', 'vol'], [/[てで]いなかった$/, '(那時)沒有…', 'teiru'], [/[てで]いたら$/, '正…的時候', 'teiru'], [/[てで]い(?:ました|た)$/, '(那時)正…著', 'teiru'], [/[てで]い(?:ます|る)$/, '正在…、…著', 'teiru'], [/[てで]いません$/, '沒有…(狀態,禮貌)', 'teiru'],
-    [/ながら$/, '一邊…一邊…', 'nagara'], [/[てで]も$/, '就算…也', 'te'], [/ませんでした$/, '過去否定(禮貌)', 'masu'], [/ません$/, '否定(禮貌)', 'masu'], [/^お.+します$/, '謙讓說法(我為您…)', 'oninaru'], [/ましょうか?$/, '要不要…、…吧', 'vol'],
+    [/ながら$/, '一邊…一邊…', 'nagara'], [/[てで]も$/, '就算…也', 'temo'], [/ませんでした$/, '過去否定(禮貌)', 'masu'], [/ません$/, '否定(禮貌)', 'masu'], [/^お.+します$/, '謙讓說法(我為您…)', 'oninaru'], [/ましょうか?$/, '要不要…、…吧', 'vol'],
     [/ました$/, '過去(禮貌)', 'masu'], [/ます$/, 'ます形(禮貌)', 'masu'], [/なかった$/, '過去否定', 'nai'], [/ない$/, 'ない形(否定)', 'nai'], [/れば$|えば$|けば$|せば$/, '如果…', 'ba'],
     [/なさい$/, '快…(大人對小孩)', 'imp'], [/[^ら]れる$/, '可能形(口語,少了「ら」)', 'pot']
   ];
   /* 可能形、被動形、使役形自己也是「る」結尾的動詞,後面還會再變:できます、行かれます、食べさせて */
-  var TWICE = { 'ます': '禮貌', 'ません': '禮貌、否定', 'ました': '禮貌、過去', 'ませんでした': '禮貌、過去否定', 'て': '再接下一句', 'た': '過去', 'ない': '否定', 'なかった': '過去否定', 'たい': '想…' };
+  var TWICE = { 'ます': '禮貌', 'ません': '禮貌、否定', 'ました': '禮貌、過去', 'ませんでした': '禮貌、過去否定', 'て': '再接下一句', 'た': '過去', 'ない': '否定', 'なかった': '過去否定', 'たい': '想…', 'なく': '否定,接「なる」= 變得不…' };
   function formOf(s, b, p, k) {
     if (s === b) return ['', ''];
     var adj = /形容詞/.test(p || ''), i, C = root.CONJ, hit;
