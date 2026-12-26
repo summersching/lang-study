@@ -1,7 +1,7 @@
 /* pg_grammar.js — 日文文法.html:文法區 · v1(2026-12-25)
    ------------------------------------------------------------------
    沒有 ?p → 五個分頁(網址 #list / #conj / #joshi / #vs / #quiz):
-     文法表(四章,接著學哪一個、過關的蓋肉球)· 變化機(選一個詞、選一種形,看它怎麼變)· 助詞(總覽)· 比較(所有「哪裡不一樣」)· 測驗
+     文法表(照章節,接著學哪一個、過關的蓋肉球)· 變化機(選一個詞、選一種形,看它怎麼變)· 助詞(總覽)· 比較(所有「哪裡不一樣」)· 測驗
      變化機可以直接指定:?w=書く&f=te#conj
    ?p=代號 → 一個文法點,整頁往下看:一句話 → 公式 → 圖解、表格、比較 → 例句、反例 → 技巧 → 生活情境 → 考考看
      上面的分段是「跳到哪一段」;考考看答錯的排進錯題本(代號 g:文法點:題目),變化題是 c:詞:形
@@ -12,6 +12,8 @@
   var QS = new URLSearchParams(location.search), P = GRAM.find(QS.get('p')), RUN = null, cur = '', paint;
   function $(id) { return document.getElementById(id); }
   function halt() { if (RUN) { RUN.stop(); RUN = null; } UI.stop(); JP.closePop(); }
+  /* 上一個、下一個:標題長的時候在「・」後面換行,詞不從中間斷 */
+  function jnav(t) { return t.replace(/・ ?/g, '・\n').split('\n').map(function (x) { return '<span class="np">' + jt(x) + '</span>'; }).join(''); }
   function jt(t) { return '<span class="jv">' + H(t, { noTap: true, noRo: true }) + '</span>'; }
   function lv(p) { return '<span class="chip gray">' + (p.lv === '入門' ? '入門' : '約 ' + p.lv) + '</span>'; }
   var SAY = ['還沒看', '看過了', '過關了'];
@@ -60,9 +62,10 @@
   function forms() { return T === 'v' ? CONJ.ORDER.concat(['masen', 'mashita', 'masend', 'nakatta']) : CONJ.AORDER; }
   function fm(f) { return (T === 'v' ? CONJ.FORMS : CONJ.AFORMS)[f]; }
   function kind(k) { var t = CONJ.type(k); return typeof t === 'number' ? '第 ' + t + ' 類動詞' : t === 'i' ? 'い形容詞' : t === 'na' ? 'な形容詞' : '名詞'; }
-  /* 每一種形後面可以接什麼(只寫接法,不亂配動詞) */
-  var CAN = { te: [['〜てください', '請…'], ['〜ています', '正在…'], ['〜てもいいですか', '可以…嗎?']], ta: [['〜たことがあります', '…過'], ['〜たほうがいいです', '…比較好']], nai: [['〜ないでください', '請不要…'], ['〜なくてもいいです', '不…也可以']], tai: [['〜たいです', '想…'], ['〜たくないです', '不想…']], masu: [['〜ましょう', '…吧'], ['〜ませんか', '要不要…?']],
-    ru: [['〜ことができます', '能…'], ['〜つもりです', '打算…']], vol: [['〜と思います', '打算…'], ['〜か', '要不要…?']], ba: [['〜ばいいですか', '…就可以了嗎?']], pot: [['〜ようになりました', '變得會…了']], adv: [['〜なる', '變…'], ['〜する', '弄…']] };
+  /* 每一種形後面可以接什麼(只寫接法,不亂配動詞);第三欄是說明在哪一個文法點 */
+  var CAN = { te: [['〜てください', '請…', 'kudasai'], ['〜ています', '正在…', 'teiru'], ['〜てもいいですか', '可以…嗎?', 'temoii'], ['〜てから', '…之後', 'tekara'], ['〜てみます', '…看看', 'temiru'], ['〜ておきます', '先…好', 'teoku'], ['〜てしまいました', '不小心…了', 'teshimau']], ta: [['〜たことがあります', '…過', 'takoto'], ['〜たほうがいいです', '…比較好', 'hougaii'], ['〜たり〜たりします', '…啦、…啦', 'tari']], nai: [['〜ないでください', '請不要…', 'kudasai'], ['〜なければなりません', '必須…', 'nakereba'], ['〜なくてもいいです', '不…也可以', 'nakereba']], tai: [['〜たいです', '想…', 'tai'], ['〜たくないです', '不想…', 'tai'], ['〜たいんですが…', '我想…(請人幫忙)', 'ndesu']], masu: [['〜ましょう', '…吧'], ['〜ませんか', '要不要…?']],
+    ru: [['〜つもりです', '打算…', 'tsumori'], ['〜でしょう', '大概…', 'deshou'], ['〜はずです', '照理說…', 'hazu'], ['〜そうです', '聽說…', 'sou'], ['〜ことができます', '能…']], vol: [['〜と思っています', '在想要…', 'tsumori'], ['〜か', '要不要…?', 'vol']], ba: [['〜ばいいですか', '…就可以了嗎?']], pot: [['〜ようになりました', '變得會…了']] };
+  var ACAN = { adv: [['〜なる', '變…', 'naru'], ['〜する', '弄…']], ba: [['〜ばいいです', '…就好了']], sou: [['〜そうな', '後面接名詞'], ['〜そうに', '後面接動作']] };   /* 形容詞、名詞 */
   /* 一個詞拆成「不動的部分」+「會變的尾巴」 */
   function split(o) {
     var h = o.how, t = h.kind === 'dan' ? h.to + (h.tail || '') : h.kind === 'cut' ? h.tail : h.kind === 'irr' ? h.to : String(h.to || '').replace(' ', '');
@@ -82,12 +85,12 @@
       '<div class="cmb"><span class="cmg">' + blk(o.how.stem, String(from || ''), 'old') + '</span><span class="arw" aria-hidden="true">→</span><span class="cmg">' + blk(s[0], s[1], 'new') + '</span></div>' +
       '<p class="cmy">' + R(CONJ.why(o)) + '</p>' +
       '<div class="cmo"><div><div class="jv">' + H(o.m) + '</div><div class="zh">' + Z(fm(F).z) + '</div></div>' + UI.sayBtn(o.m) + '</div>' +
-      (CAN[F] ? '<div class="cmc"><span class="lb">後面可以接</span>' + CAN[F].map(function (c) { return '<span><b>' + Z(c[0]) + '</b> ' + Z(c[1]) + '</span>'; }).join('') + '</div>' : '') +
+      ((T === 'v' ? CAN : ACAN)[F] ? '<div class="cmc"><span class="lb">後面可以接</span>' + (T === 'v' ? CAN : ACAN)[F].map(function (c) { var n = '<b>' + Z(c[0]) + '</b> ' + Z(c[1]); return c[2] && GRAM.find(c[2]) ? '<a href="' + GRAM.href(c[2]) + '">' + n + '</a>' : '<span>' + n + '</span>'; }).join('') + '</div>' : '') +
       (o.how.kind === 'dan' && o.how.from !== o.how.to ? '<div class="cmd"><span class="lb">換到哪一個月台</span>' + GRAM.dan({ v: W, on: o.how.dan, f: F }) + '</div>' : '') +
       (o.how.kind === 'te' && !o.how.go ? '<div class="cmd"><span class="lb">看最後一個音,是哪一組</span>' + teRow(o) + '</div>' : '') +
       (GRAM.find(fm(F).p) ? '<a class="gmo" href="' + GRAM.href(fm(F).p) + '"><span>看「' + Z(fm(F).t) + '」的說明、例句</span>' + IC('chevron') + '</a>' : T === 'a' ? '<a class="gmo" href="' + GRAM.href(CONJ.type(W) === 'i' ? 'iadj' : CONJ.type(W) === 'na' ? 'naadj' : 'desu') + '"><span>看' + Z(kind(W)) + '的說明、例句</span>' + IC('chevron') + '</a>' : '') + '</section>' +
       '<section class="card"><h3>' + IC('table') + '<span class="jv">' + H(JP.mk(W), { noTap: true, noRo: true }) + '</span>全部的變化</h3><p class="lead">點左邊的名稱,上面就會示範怎麼變;點日文可以聽。</p><div class="cml">' +
-        (T === 'v' ? ['ru', 'masu', 'masen', 'mashita', 'masend', 'te', 'ta', 'nai', 'nakatta', 'tai', 'pot', 'vol', 'ba', 'pas', 'cau', 'imp', 'pro'] : list).filter(function (f) { return list.indexOf(f) >= 0; }).map(function (f) { return '<div' + (f === F ? ' class="on"' : '') + '><button type="button" data-f="' + f + '"' + (f === F ? ' aria-pressed="true"' : '') + '>' + Z(fm(f).t) + '</button>' + GRAM.form(W, f) + '<span class="zh">' + Z(fm(f).z) + '</span></div>'; }).join('') + '</div></section>' +
+        (T === 'v' ? ['ru', 'masu', 'masen', 'mashita', 'masend', 'te', 'ta', 'nai', 'nakatta', 'tai', 'pot', 'vol', 'ba', 'pas', 'cau', 'imp', 'pro'] : list).filter(function (f) { return list.indexOf(f) >= 0; }).map(function (f) { return '<div' + (f === F ? ' class="on"' : '') + '><button type="button" data-f="' + f + '"' + (f === F ? ' aria-pressed="true"' : '') + '>' + Z(fm(f).t).replace('(', '<wbr><span class="nb">(').replace(/\)$/, ')</span>') + '</button>' + GRAM.form(W, f) + '<span class="zh">' + Z(fm(f).z) + '</span></div>'; }).join('') + '</div></section>' +
       '<section class="card"><h3>' + IC('target') + '考考看:變化題</h3><p class="lead">10 題,詞和形都隨機。答錯的會進錯題本。</p><div class="tb">' + (CONJ.q(CONJ.code(W, F)) ? '<button class="btn pri" type="button" data-act="cq1">' + IC('play') + '<span>只考「' + Z(fm(F).t) + '」</span></button>' : '') + '<button class="btn" type="button" data-act="cq2">' + IC('play') + '<span>每一種都考</span></button></div></section>' +
       '<section class="card">' + UI.tip('ふく先生的技巧:先分類,再變', '**看到動詞先問「第幾類」。**第 2 類最省事:拆掉「る」換上新的尾巴就好。第 1 類才要走月台。分不出來時,看「る」前面的音:い段、え段多半是第 2 類。') + '</section>';
     UI.seg($('cf'), forms().filter(function (f) { return CONJ.make(W, f); }).map(function (f) { return [f, fm(f).t]; }), F, function (v) { F = v; UI.stop(); JP.closePop(); draw(); JP.say(CONJ.make(W, F).s); });
@@ -173,7 +176,7 @@
       '<h2 class="sec" id="s-use">生活情境<small>先自己說,再看答案</small></h2>' + P.use.map(useCard).join('') +
       '<h2 class="sec" id="s-quiz">考考看</h2><div id="stepBox">' + qStart() + '</div>' +
       (P.see.length ? '<div class="gsee"><span class="lb">相關的文法</span>' + P.see.map(function (id) { var p = GRAM.find(id); return p ? '<a href="' + GRAM.href(id) + '">' + jt(p.t) + '<small>' + Z(p.zh) + '</small></a>' : ''; }).join('') + '</div>' : '') +
-      '<nav class="gnav" aria-label="前後文法點">' + (pv ? '<a href="' + GRAM.href(pv.id) + '"><small>上一個</small>' + jt(pv.t) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="' + GRAM.href(nx.id) + '"><small>下一個</small>' + jt(nx.t) + '</a>' : '') + '</nav>';
+      '<nav class="gnav" aria-label="前後文法點">' + (pv ? '<a href="' + GRAM.href(pv.id) + '"><small>上一個</small>' + jnav(pv.t) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="' + GRAM.href(nx.id) + '"><small>下一個</small>' + jnav(nx.t) + '</a>' : '') + '</nav>';
     GRAM.seen(P.id);
     paint = UI.seg(tabs, SEC, cur = 'say', function (v) { jump(v, true); });
     function byHash() { var h = location.hash.slice(1); if (SEC.some(function (s) { return s[0] === h; })) jump(h); }

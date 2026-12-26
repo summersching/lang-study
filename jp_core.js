@@ -236,24 +236,32 @@
 
   var API = { mk: mk, parse: parse, romaji: romaji, roLine: roLine, plain: plain, html: html, rich: rich, zh: zh, esc: esc, base: base, k2h: k2h, today: today, dict: dict };
   /* 這個詞現在是什麼變化(點讀小卡用)→ [說明, 形的代號];先用變化機(jp_conj.js)比對,比不到的(〜ています、〜てもいい…)用下面的規則。
-     認不出來就不寫。規則比較長的先比對 */
+     認不出來就不寫。規則比較長的先比對。第三欄是文法點(JPGLINK['@…'],名稱在 GL)*/
+  var GL = { tai: '〜たい', sou: '〜そう', teiru: '〜ている', temoii: '〜てもいい', nakereba: '〜なければ', temiru: '〜てみる', teshimau: '〜てしまう', teoku: '〜ておく', tari: '〜たり' };
   var FORMS = [
-    [/なければなり?ま?せん$|なければならない$/, '必須…', 'nai'], [/なくてもいい$/, '不必…', 'nai'], [/[てで]もいい$/, '可以…', 'te'], [/[てで]は(いけない|いけません)$/, '不可以…', 'te'],
-    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'te'], [/[てで]くれました$/, '別人為我做了…', 'te'], [/[てで]あげました$/, '我為別人做了…', 'te'], [/[てで]みました$/, '試著…了', 'te'],
-    [/[てで]いない$/, '沒有…(狀態)', 'te'], [/うとしました$/, '正要…', 'vol'], [/うとする$/, '想要去…', 'vol'], [/[てで]いなかった$/, '(那時)沒有…', 'te'], [/[てで]いたら$/, '正…的時候', 'te'], [/[てで]いました$/, '(那時)正…著', 'te'], [/[てで]います$/, '正在…、…著', 'te'],
+    [/たくなかった$/, '(那時候)不想…', 'tai'], [/たかった$/, '(那時候)想…', 'tai'], [/たくない$/, '不想…', 'tai'], [/たくて$/, '因為想…', 'tai'], [/たければ$/, '如果想…', 'tai'], [/たい$/, '想…', 'tai'],
+    [/[てで]る$/, '正在…、…著(口語)', 'teiru'], [/なきゃ$/, '必須…(口語)', 'nakereba'], [/ちゃ$|じゃ$/, '不可以…(口語)', 'temoii'], [/[とど]く$/, '先…好(口語)', 'teoku'], [/[ただ]ら$/, '…的話、…之後', ''],
+    [/そう[なに]?$/, '看起來快要…、看起來會…', 'sou'], [/[ただ]り$/, '…啦、…啦(舉例)', 'tari'],
+    [/なければなり?ま?せん$|なければならない$/, '必須…', 'nakereba'], [/なくてもいい$/, '不必…', 'nakereba'], [/[てで]もいい$/, '可以…', 'temoii'], [/[てで]は(いけない|いけません)$/, '不可以…', 'temoii'],
+    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'teshimau'], [/[てで]くれました$/, '別人為我做了…', 'te'], [/[てで]あげました$/, '我為別人做了…', 'te'], [/[てで]みました$/, '試著…了', 'temiru'],
+    [/[てで]いない$/, '沒有…(狀態)', 'teiru'], [/うとしました$/, '正要…', 'vol'], [/うとする$/, '想要去…', 'vol'], [/[てで]いなかった$/, '(那時)沒有…', 'teiru'], [/[てで]いたら$/, '正…的時候', 'teiru'], [/[てで]い(?:ました|た)$/, '(那時)正…著', 'teiru'], [/[てで]い(?:ます|る)$/, '正在…、…著', 'teiru'], [/[てで]いません$/, '沒有…(狀態,禮貌)', 'teiru'],
     [/ながら$/, '一邊…一邊', ''], [/[てで]も$/, '就算…也', 'te'], [/ませんでした$/, '過去否定(禮貌)', 'masu'], [/ません$/, '否定(禮貌)', 'masu'], [/^お.+します$/, '謙讓說法(我為您…)', ''], [/ましょうか?$/, '要不要…、…吧', 'vol'],
     [/ました$/, '過去(禮貌)', 'masu'], [/ます$/, 'ます形(禮貌)', 'masu'], [/なかった$/, '過去否定', 'nai'], [/ない$/, 'ない形(否定)', 'nai'], [/れば$|えば$|けば$|せば$/, '如果…', 'ba'],
     [/なさい$/, '快…(大人對小孩)', 'imp'], [/[^ら]れる$/, '可能形(口語,少了「ら」)', 'pot']
   ];
+  /* 可能形、被動形、使役形自己也是「る」結尾的動詞,後面還會再變:できます、行かれます、食べさせて */
+  var TWICE = { 'ます': '禮貌', 'ません': '禮貌、否定', 'ました': '禮貌、過去', 'ませんでした': '禮貌、過去否定', 'て': '再接下一句', 'た': '過去', 'ない': '否定', 'なかった': '過去否定', 'たい': '想…' };
   function formOf(s, b, p, k) {
     if (s === b) return ['', ''];
     var adj = /形容詞/.test(p || ''), i, C = root.CONJ, hit;
     if (/^でし?た$/.test(s)) return ['過去(禮貌)', ''];
-    if (adj) return [/かった$/.test(s) ? (/なかった$/.test(s) ? '過去否定' : '過去') : /くない$/.test(s) ? '否定' : /くて$/.test(s) ? 'て形(而且、因為)' : /[にく]$/.test(s) ? '修飾動詞(…地)' : /ければ$/.test(s) ? '如果…' : '', ''];
+    if (adj) return [/かった$/.test(s) ? (/なかった$/.test(s) ? '過去否定' : '過去') : /くない$/.test(s) ? '否定' : /くて$/.test(s) ? 'て形(而且、因為)' : /そう$/.test(s) ? '看起來…' : /[にく]$/.test(s) ? '修飾動詞(…地)' : /ければ$/.test(s) ? '如果…' : '', /そう$/.test(s) ? 'sou' : ''];
     if (C && k && typeof C.type(k) === 'number') {
       hit = Object.keys(C.FORMS).filter(function (f) { var o = f !== 'ru' && C.make(k, f); return o && o.s === s; });
       if (hit.length) return [hit.length > 1 ? hit.map(function (f) { return C.FORMS[f].t; }).join('、') : C.FORMS[hit[0]].t + '(' + C.FORMS[hit[0]].z.replace(/\(.*\)/, '') + ')', hit[0]];
       hit = C.make(k, 'masu'); if (hit && hit.s === s + 'ます') return ['ます形去掉「ます」', 'masu'];
+      hit = ['pot', 'pas', 'cau'].filter(function (f) { var o = C.make(k, f), m = o && /る$/.test(o.s) && s.indexOf(o.s.slice(0, -1)) === 0 ? TWICE[s.slice(o.s.length - 1)] : ''; return !!m; });
+      if (hit.length) return [hit.map(function (f) { return C.FORMS[f].t; }).join('、') + '(' + (hit.length > 1 ? '' : hit[0] === 'pas' ? '被…;也是很客氣的說法,' : C.FORMS[hit[0]].z.split('、')[0] + ',') + TWICE[s.slice(C.make(k, hit[0]).s.length - 1)] + ')', hit[0]];
     }
     for (i = 0; i < FORMS.length; i++) if (FORMS[i][0].test(s)) return [FORMS[i][1], FORMS[i][2]];
     if (!/動詞/.test(p || '')) return ['', ''];
@@ -261,7 +269,7 @@
     if (/[ただ]$/.test(s)) return ['た形(過去)', 'ta'];
     return ['', ''];
   }
-  API.formOf = formOf;
+  API.formOf = formOf; API.GL = GL;
 
   root.JP = API;
   if (typeof document === 'undefined') return;   // 開發工具(Node)只用上面這些
@@ -351,8 +359,8 @@
     var C = root.CONJ, a = [], t = /^動詞/.test(p || '') ? 'v' : /^い形容詞/.test(p || '') ? 'i' : /^な形容詞/.test(p || '') ? 'na' : '';
     function put(g, n) { if (g && !a.some(function (x) { return x[0] === g; }) && !new RegExp('[?&]p=' + g + '(&|$)').test(root.location.search)) a.push([g, n]); }
     put(JPGLINK[k], b);
-    if (t === 'i' || t === 'na') put(JPGLINK['@' + t], t === 'i' ? 'い形容詞' : 'な形容詞');
-    else if (t === 'v') { if (s === b) put(JPGLINK['@ru'], '動詞三類'); else if (id) put(JPGLINK['@' + id], C && C.FORMS[id] ? C.FORMS[id].t : '動詞變化'); }
+    if (t === 'i' || t === 'na') { if (GL[id]) put(JPGLINK['@' + id], GL[id]); put(JPGLINK['@' + t], t === 'i' ? 'い形容詞' : 'な形容詞'); }
+    else if (t === 'v') { if (s === b) put(JPGLINK['@ru'], '動詞三類'); else if (id) put(JPGLINK['@' + id], GL[id] || (C && C.FORMS[id] ? C.FORMS[id].t : '動詞變化')); }
     return a.length ? '<div class="jpk">文法說明 ' + a.map(function (x) { return '<a class="jpg" href="日文文法.html?p=' + x[0] + '">' + zh(x[1]) + '</a>'; }).join('') + '</div>' : '';
   }
   API.gramLink = gramLink;

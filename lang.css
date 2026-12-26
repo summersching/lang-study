@@ -370,7 +370,8 @@ table.tbl td .say{margin-left:auto}
 /* ---- v2 測驗:放大的詞、兩欄選項、再試一次、數字拆解 ---- */
 .qshow{text-align:center;font-size:1.9rem;font-weight:800;color:var(--lc);margin:6px 0 14px}
 .qshow .ro{font-size:.9rem;font-weight:600}
-.qopts.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopts.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qopts.grid .zs{white-space:normal;overflow-wrap:anywhere}   /* 小手機 + 特大字:選項太長就換行 */
 .qopts.grid .qopt{margin:0;padding:12px 10px;font-size:1.12rem;font-weight:800;justify-content:flex-start}
 .qagain{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:800;color:var(--no);margin-bottom:2px}
 .qagain svg{width:15px;height:15px}
@@ -478,3 +479,26 @@ html.sh-open{overflow:hidden}
 .qfb .trn{margin:10px 0 4px} .qpic{display:flex;justify-content:center;padding:10px 0 6px}
 .qopt .trn{font-size:.82rem;flex-wrap:nowrap}
 @media(prefers-reduced-motion:reduce){.mo b{transition:none}.mo.now b{transform:none}}
+
+/* ---- 圖解:路線圖、停車站(車站課)---- */
+.rte{list-style:none;margin:4px 0 0;padding:0}
+.rte li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:11px;padding-bottom:14px}
+.rte li::before{content:"";position:absolute;left:12px;top:14px;bottom:-14px;width:4px;background:var(--lcf)}
+.rte li:last-child{padding-bottom:0}
+.rte li:last-child::before{display:none}
+.rtn{position:relative;z-index:1;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:4px solid var(--lcf);background:var(--card);color:var(--ink);font-style:normal;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rth{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.rts{padding:.22em 11px 0;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-weight:800}
+.rtb p{margin:3px 0 0;font-size:.9rem;line-height:1.6;color:var(--sub)}
+.rtj{display:flex;align-items:center;gap:8px;margin-top:3px;font-weight:700}
+.rtj .jv{flex:1;min-width:0}
+.stp th,.stp td{text-align:center;padding-left:0;padding-right:0}
+.stp thead th{vertical-align:bottom}
+.stp .stn{display:inline-block;writing-mode:vertical-rl;text-align:left;line-height:1.35}
+.stp .stn b{display:block;font-size:.88rem;color:var(--ink);letter-spacing:.04em}
+.stp small{display:block;font-size:.7rem;font-weight:600;color:var(--sub)}
+.stp th[scope=row]{text-align:left;white-space:nowrap;padding-right:6px;width:1%}
+.stp td{background:linear-gradient(var(--rail2),var(--rail2)) 50% 50%/100% 3px no-repeat}
+.stp i{display:inline-block;vertical-align:middle;width:20px;height:21px}
+.stp i.on{background:var(--lcf);-webkit-mask:var(--m-cat) center/contain no-repeat;mask:var(--m-cat) center/contain no-repeat}
+.stp .me{background-color:var(--lcb)}

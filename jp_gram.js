@@ -6,7 +6,7 @@
    GRAM.done() { n 過關幾個, t 全部幾個 } · GRAM.next() 接著學哪一個 · GRAM.fresh(n) 還沒過關的前 n 個 · GRAM.today() 今天考過幾個 · GRAM.state(代號) 0 沒看過 / 1 看過 / 2 過關
    GRAM.seen(代號) · GRAM.save(代號, 答對, 題數) · GRAM.need(題數) 幾題算過關(可以錯一題)
    GRAM.intro(文法點) 一句話 + 說明 + 公式的卡片 · GRAM.formula(公式) 公式一行 · GRAM.form(字典鍵, 形) 變化後的樣子(變掉的那一截標主色)· GRAM.pic(名稱) 助詞小圖
-   圖解登記在 UI.FIG(jp_ui.js 的 UI.extra 會用):train 句子火車 · four 四種時態 · dan 五段月台 · te て形分組 · fork 岔路 · forms 變化對照 · pic 小圖 · line 時間線
+   圖解登記在 UI.FIG(jp_ui.js 的 UI.extra 會用):train 句子火車 · four 四種時態 · dan 五段月台 · te て形分組 · fork 岔路 · forms 變化對照 · pic 小圖 · line 時間線 · sure 有幾分把握
    進度存 lang_jp_gram { 文法點: { b 最高分, t 那次幾題, n 考過幾次, l 最後一天, s 看過 } }
    小圖都是自己畫的;貓用 cars.js 的臉。 */
 (function (root) {
@@ -95,7 +95,7 @@
         var ro = ROLE[c[0]], last = r.zh ? null : root.JP.parse(c[1]).filter(function (t) { return t.t === 'w'; }).pop();
         var lab = c[3] || (c[0] === 'v' && last && /^(です|だ|じゃない)$/.test(last.k) ? '說明' : ro[1]);
         return '<span class="gseg" style="--k:var(--c-' + ro[0] + ');--kb:var(--c-' + ro[0] + '-bg)"><span class="gcar"><small>' + Z(lab) + '</small><span class="gw' + (r.zh ? '' : ' jv') + '">' + (r.zh ? Z(c[1]) : H(c[1])) + '</span></span>' +
-          (c[2] ? '<span class="gcp jv">' + H(c[2]) + '</span>' : '') + '</span>';
+          (c[2] ? '<span class="gcp jv' + (c[2].indexOf('{') >= 0 ? ' gcr' : '') + '">' + H(c[2]) + '</span>' : '') + '</span>';
       }).join('') + '</div>' + (say || r.z ? '<div class="gtz">' + (r.z ? '<span class="zh">' + R(r.z) + '</span>' : '<span></span>') + (say ? root.UI.sayBtn(say, true) : '') + '</div>' : '') + '</div>';
     }).join('');
   }
@@ -168,6 +168,14 @@
     }).join('');
   }
 
+  /* 有幾分把握:長條越長越確定(長短是幫忙記的感覺,不是數字,所以不標百分比)*/
+  function sure(x) {
+    var n = x.rows.length;
+    return '<div class="gsu">' + x.rows.map(function (r, i) {
+      return '<div class="gsr"><div class="gpj"><span class="jv">' + H(r.j) + '</span>' + root.UI.sayBtn(r.j, true) + '</div><div class="gsb" role="img" aria-label="把握程度:由高到低第 ' + (i + 1) + ' 個,共 ' + n + ' 個"><i style="width:' + r.n + '%"></i></div><span class="zh">' + R(r.z) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
   /* ================= 助詞小圖(84×66)================= */
   var S = 'var(--sub)', LN = 'var(--line)', RD = 'var(--c-red)', BL = 'var(--c-blue)', GR = 'var(--c-green)', OR = 'var(--c-orange)', PIN = '#e0433c';
   var _ = root.CAR ? root.CAR._ : null;
@@ -208,12 +216,19 @@
     dake: function () { return _.el(42, 42, 34, 14, 'var(--card)', 'stroke="' + S + '" stroke-width="2"') + _.el(42, 41, 24, 8.500, 'none', 'stroke="' + LN + '" stroke-width="1.500"') + _.fish(42, 40, .8, OR) + cat('tora', 42, 14, .44); },
     yori: function () { return _.l('M42 14v42M26 58h32M14 26L70 14', S, 3) + _.p('M3 38h24q-2 10-12 10T3 38z', BL) + _.l('M14 26L4 38M14 26l12 12M70 14L60 26M70 14l11 12', S, 1.5) + _.p('M58 26h25q-2 10-12.500 10T58 26z', OR) + _.c(42, 13, 3.5, S); },
     ka: function () { return cat('tora', 22, 44, .62) + bubble(58, 22, 38, 27, '?'); },
-    ne: function () { return cat('tora', 18, 46, .56) + bubble(50, 19, 30, 24, 'ね') + cat('mike', 68, 48, .5); }
+    ne: function () { return cat('tora', 18, 46, .56) + bubble(50, 19, 30, 24, 'ね') + cat('mike', 68, 48, .5); },
+    /* 看起來 / 聽說 / 快要…了 / 看線索推測 / 打比方 */
+    look: function () { return cat('tora', 20, 40, .62, { look: 1.6 }) + _.l('M36 37h9M36 43h9', BL, 2.4, 'stroke-dasharray="3 4"') + cake(63, 50, 1) + _.l('M49 20l3 5M63 14v6M77 20l-3 5', OR, 2.4); },
+    hear: function () { return cat('kuro', 17, 47, .52, { meow: 1 }) + bubble(33, 17, 46, 24, '') + cake(33, 23, .5) + cat('mikan', 66, 45, .56, { eye: 'happy' }) + _.l('M46 38q-4 6 0 12M40.500 34q-7 10 0 20', BL, 2.2); },
+    fall: function () { return _.r(2, 40, 47, 6, 'var(--c-brown)', 2) + _.l('M10 46v17M40 46v17', S, 3) + cat('mike', 17, 24, .56) + _.paw(36, 36, '#fffaf1', .9) + _.g('translate(56 34) rotate(34)', _.p('M-7-9H7L5 9H-5z', BL) + _.el(0, -9, 7, 2.200, 'var(--c-blue-bg)')) + _.l('M66 22q6 4 6 11M71 16q9 6 9 17', OR, 2.2) + _.l('M58 54v5M66 50v5M50 55v4', S, 2, 'opacity=".6"'); },
+    wet: function () { return _.p('M50 18q0-9 9-9 4-7 11-3 9 0 9 7 0 6-7 6H56q-6 0-6-1z', LN) + _.sun(20, 16, 13) + _.l('M2 47h80', LN, 2.5) + _.el(24, 55, 19, 5, 'var(--c-blue-bg)', 'stroke="' + BL + '" stroke-width="1.500"') + _.el(64, 58, 14, 4, 'var(--c-blue-bg)', 'stroke="' + BL + '" stroke-width="1.500"') + cat('tora', 46, 37, .5, { look: -1.6 }) + _.l('M70 28v13q0 3-3 3t-3-3', S, 2) + _.p('M61 30l9-8 9 8z', RD); },
+    like: function () { return _.p('M30 34q-9 0-9-7 0-6 6-7l-1-11q0-3 3-1l7 6q5-1.500 10 0l7-6q3-2 3 1l-1 11q7-1 10 4 3 8-6 10z', 'var(--card)', 'stroke="' + S + '" stroke-width="1.800" stroke-linejoin="round"') + _.l('M34 23v2M48 23v2M39 28q2 1.500 4 0', S, 2) + cat('kuro', 64, 51, .5, { eye: 'happy' }) + _.l('M56 40l-5-4', S, 1.8, 'stroke-dasharray="2 3"') + cat('mike', 20, 52, .46, { look: 1 }); }
   };
+  function cake(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.el(0, 9, 17, 3.500, LN) + _.p('M-13-4 6-12q8 0 8 6V8h-27z', '#fff3d6') + _.p('M-13-4 6-12q8 0 8 6v1.500h-27z', '#ff9fb4') + _.r(-13, 1, 27, 2.600, '#ff9fb4') + _.c(5, -14.500, 3.400, PIN) + _.l('M5.500-18q1-3 4-3', GR, 1.500)); }
   function near2() { return cat('tora', 24, 45, .5) + cat('mike', 61, 45, .5) + txt(24, 65, '我', 9.5) + txt(61, 65, '你', 9.5); }
   function near(x, y) { return _.c(x, y - 5, 12, 'var(--c-yellow-bg)') + _.fish(x, y - 5, .9, OR) + near2(); }
   function pic(n) { return PIC[n] && _ ? '<span class="gpi">' + _.svg('0 0 84 66', PIC[n](), 'gpv') + '</span>' : ''; }
 
-  if (root.UI) { root.UI.FIG.train = train; root.UI.FIG.four = four; root.UI.FIG.dan = dan; root.UI.FIG.te = te; root.UI.FIG.fork = fork; root.UI.FIG.forms = forms; root.UI.FIG.pic = pics; root.UI.FIG.line = line; }
+  if (root.UI) { root.UI.FIG.train = train; root.UI.FIG.four = four; root.UI.FIG.dan = dan; root.UI.FIG.te = te; root.UI.FIG.fork = fork; root.UI.FIG.forms = forms; root.UI.FIG.pic = pics; root.UI.FIG.line = line; root.UI.FIG.sure = sure; }
   root.GRAM = { KEY: KEY, chapters: chapters, pts: pts, find: find, href: href, q: q, qs: qs, need: need, state: state, done: done, next: next, fresh: fresh, today: today, intro: intro, seen: seen, save: save, formula: formula, isJp: isJp, pieces: pieces, LAB: LAB, form: form, train: train, dan: dan, pic: pic, PICS: Object.keys(PIC) };
 })(typeof window !== 'undefined' ? window : globalThis);

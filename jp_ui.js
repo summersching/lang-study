@@ -16,7 +16,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
   function FACE(w) { return window.ART ? ART.face(w) : ''; }
-  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1 };
+  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0 };
 
   /* ---- 小零件 ---- */
   function chip(t, gray) { return '<span class="chip' + (gray ? ' gray' : '') + '">' + Z(t) + '</span>'; }
@@ -78,7 +78,20 @@
         '<div class="zh">' + Z(it.z) + '</div><div class="vd">' + Z(it.d) + '</div></div>';
     }).join('') + '</div>';
   }
-  var FIG = {};   /* 其他種類的圖解由各頁登記:UI.FIG.種類 = 函式(x) → HTML(文法區在 jp_gram.js)*/
+  /* 路線圖:一站一站往下走(看板上的字、中文、可以說的話) */
+  function routeHtml(x) {
+    return '<ol class="rte">' + x.stops.map(function (s, i) {
+      return '<li><i class="rtn">' + (i + 1) + '</i><div class="rtb"><div class="rth"><span class="rts jv">' + H(s.s, { noRo: true }) + '</span><b>' + Z(s.z) + '</b></div><p>' + Z(s.d) + '</p>' +
+        (s.j ? '<div class="rtj"><span class="jv">' + H(s.j) + '</span>' + sayBtn(s.j, true) + '</div><span class="zh">' + Z(s.jz) + '</span>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+  }
+  /* 停車站:一列是一種車,貓頭是有停的站;站名直寫,像車站裡的路線圖 */
+  function stopsHtml(x) {
+    function me(i) { return i === x.me ? ' class="me"' : ''; }
+    return '<div class="tbl-wrap"><table class="tbl stp"><thead><tr><th><span class="sr">車種</span></th>' + x.names.map(function (n, i) { return '<th' + me(i) + '><span class="stn"><b lang="ja">' + Z(n[0]) + '</b><small>' + Z(n[1]) + '</small></span></th>'; }).join('') + '</tr></thead><tbody>' +
+      x.rows.map(function (r) { return '<tr><th scope="row"><span class="jv">' + H(r.n, { noRo: true }) + '</span><small>' + Z(r.z) + '</small></th>' + r.on.map(function (o, i) { return '<td' + me(i) + '><i class="' + (o ? 'on' : 'off') + '" role="img" aria-label="' + (o ? '有停' : '不停') + '"></i></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  var FIG = { route: routeHtml, stops: stopsHtml };   /* 其他種類的圖解由各頁登記:UI.FIG.種類 = 函式(x) → HTML(文法區在 jp_gram.js)*/
   function extraHtml(x) {
     var body = x.ty === 'flow' ? flowHtml(x) : x.ty === 'table' ? tableHtml(x) : x.ty === 'ladder' ? ladderHtml(x) : x.ty === 'vs' ? vsHtml(x) : FIG[x.ty] ? FIG[x.ty](x) : '';
     return '<section class="card xcard"><div class="xh">' + tagHtml(x.k) + '<h3>' + Z(x.t) + '</h3></div>' + body + (x.note ? '<p class="xnote">' + R(x.note) + '</p>' : '') + '</section>';

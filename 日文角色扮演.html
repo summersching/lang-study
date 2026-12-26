@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=4"></script>
+<script src="lock.js?v=5"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1f6b4a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#175339" media="(prefers-color-scheme: dark)">
@@ -13,27 +13,27 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=4"></script>
-<script src="icons.js?v=4"></script>
-<script src="cars.js?v=4"></script>
-<script src="art.js?v=4"></script>
-<script src="jp_dict.js?v=4"></script>
-<script src="jp_core.js?v=4"></script>
-<script src="jp_accent.js?v=4"></script>
-<script src="jp_conj.js?v=4"></script>
-<script src="jp_store.js?v=4"></script>
-<script src="jp_num.js?v=4"></script>
-<script src="jp_lessons.js?v=4"></script>
-<script src="jp_diary.js?v=4"></script>
-<script src="jp_kanji.js?v=4"></script>
-<script src="jp_bank.js?v=4"></script>
-<script src="jp_quiz.js?v=4"></script>
-<script src="jp_ui.js?v=4"></script>
-<script src="jp_voice.js?v=4"></script>
-<script src="pwa.js?v=4" defer></script>
-<link rel="stylesheet" href="neko.css?v=4">
-<link rel="stylesheet" href="lang.css?v=4">
-<link rel="stylesheet" href="pages.css?v=4">
+<script src="prefs.js?v=5"></script>
+<script src="icons.js?v=5"></script>
+<script src="cars.js?v=5"></script>
+<script src="art.js?v=5"></script>
+<script src="jp_dict.js?v=5"></script>
+<script src="jp_core.js?v=5"></script>
+<script src="jp_accent.js?v=5"></script>
+<script src="jp_conj.js?v=5"></script>
+<script src="jp_store.js?v=5"></script>
+<script src="jp_num.js?v=5"></script>
+<script src="jp_lessons.js?v=5"></script>
+<script src="jp_diary.js?v=5"></script>
+<script src="jp_kanji.js?v=5"></script>
+<script src="jp_bank.js?v=5"></script>
+<script src="jp_quiz.js?v=5"></script>
+<script src="jp_ui.js?v=5"></script>
+<script src="jp_voice.js?v=5"></script>
+<script src="pwa.js?v=5" defer></script>
+<link rel="stylesheet" href="neko.css?v=5">
+<link rel="stylesheet" href="lang.css?v=5">
+<link rel="stylesheet" href="pages.css?v=5">
 </head>
 <body data-car="dining" data-lc="green">
 <header>
@@ -42,11 +42,11 @@
   <div class="hdw"><div class="wrap">
     <p class="carno" id="carno"></p>
     <h1 id="hTitle">角色扮演 <span class="h1jp" lang="ja">ロールプレイ</span></h1>
-    <p id="hSub">手機當店員問你,你來回答:用選的,或直接說出口。</p>
+    <p id="hSub">手機來問,你來回答:用選的,或直接說出口。</p>
   </div></div>
 </header>
-<script>CAR.mount();</script>
+<script>(function () { var q = new URLSearchParams(location.search).get('id'); CAR.visit(JPLESSONS.filter(function (x) { return x.role && x.id === q; })[0], 'dining', 'green'); })();</script>
 <main class="wrap" id="main"></main>
-<script src="pg_role.js?v=4"></script>
+<script src="pg_role.js?v=5"></script>
 </body>
 </html>

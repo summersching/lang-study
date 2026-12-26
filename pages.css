@@ -93,6 +93,7 @@
 .nwt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:1.05rem}
 
 /* ---- 角色扮演 ---- */
+.rpk{margin:0 0 10px}
 .rwho{display:flex;gap:12px;align-items:center}
 .rwho .av svg{width:58px;height:58px}
 .rwho h3{margin:0 0 2px;font-size:1.1rem}
@@ -373,6 +374,8 @@ table.tbl.nt td:first-child{white-space:nowrap}
 .ct{border:1px solid transparent;border-radius:14px;background:none;padding:5px 6px 3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ct .cface{max-width:52px;margin:0 auto}
 .ct.on{border-color:var(--focus);background:var(--lcb)}
+.cth{grid-column:1/-1;margin:8px 0 0;font-size:.8rem;font-weight:700;color:var(--sub)}
+.ct.un .cface{filter:grayscale(1) contrast(0);opacity:.42}   /* 還沒遇到的貓:只有影子(中間的灰,深淺色都看得到) */
 .catd{margin-top:9px;min-height:6em;font-size:.9rem;line-height:1.6} .catd b{font-size:1.1rem} .catd .muted{font-size:.8rem} .catd p{margin:2px 0 3px}
 .tfrom{font-size:.84rem;font-weight:700;text-decoration:none;color:var(--lc)}
 /* 今日一句:起霧的車窗 */

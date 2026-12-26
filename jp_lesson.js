@@ -40,7 +40,7 @@
 
   /* ---- 各段 ---- */
   function paneGoal() {
-    var cast = ['natsu', 'haru', 'fuku'].map(function (w) {
+    var cast = (L.cast || ['natsu', 'haru', 'fuku']).map(function (w) {
       var o = WHO[w] || {};
       return '<div class="cm"><span class="av">' + FACE(w) + '</span><div><div class="cn">' + Z(o.n || '') + '</div><div class="cd">' + Z(o.d || '') + '</div></div></div>';
     }).join('');
@@ -99,7 +99,7 @@
       '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="pats">' + IC('mic') + '<span>跟讀例句</span></button></div>' +
       list + extrasAt('pats') + nextBtn('dlg');
   }
-  function roleBtn(pri) { return L.role ? '<a class="btn' + (pri ? ' pri' : '') + '" href="日文角色扮演.html?id=' + encodeURIComponent(L.id) + '">' + IC('bubble') + '<span>換你當客人:角色扮演</span></a>' : ''; }
+  function roleBtn(pri) { return L.role ? '<a class="btn' + (pri ? ' pri' : '') + '" href="日文角色扮演.html?id=' + encodeURIComponent(L.id) + '">' + IC('bubble') + '<span>換你上場:角色扮演</span></a>' : ''; }
   function paneDlg() {
     var lines = L.dlg.map(function (d, i) {
       if (d.w === 'nar') return '<p class="dn">' + Z(d.z) + '</p>';

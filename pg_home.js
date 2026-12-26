@@ -60,7 +60,7 @@
         ['日文漢字.html', 'books', '漢字小卡', '和台灣差在哪']]],
       ['練', '用耳朵和嘴巴', [
         ['日文數字.html', 'meter', '數字聽力', nb >= 0 ? '最高 ' + nb + ' / 10' : '價錢、時間'],
-        ['日文角色扮演.html', 'dining', '角色扮演', rb ? '最好 ' + Rr[rb].b + ' / ' + Rr[rb].t + ' 項' : '店員問,你來答'],
+        ['日文角色扮演.html', 'dining', '角色扮演', rb ? '最好 ' + Rr[rb].b + ' / ' + Rr[rb].t + ' 項' : '對方問,你來答'],
         ['日文日記.html', 'sleeper', '旅行日記', dn ? '讀完 ' + dn + ' / ' + dt + ' 篇' : '由淺到深的短文']]],
       ['帶著走', '出門和複習', [
         ['日文出示卡.html', 'poster', '出示卡', '大字給店員看'],
@@ -81,7 +81,8 @@
     $('stampbook').innerHTML = '<div class="pbook">' + pg.join('') + '</div><p class="pbn">' + (got.length ? '已經蓋了 ' + got.length + ' 個章,共 ' + LESSONS.length + ' 課。' : '完成一課的測驗,就在這裡蓋一個章(像日本神社、寺廟的「御朱印」)。') + '</p>';
   }
 
-  /* ---- 車上的人(故事的主角)和十隻貓:點一隻,看是誰、在哪一頁 ---- */
+  /* ---- 車上的人(故事的主角)和十隻貓:點一隻,看是誰、在哪一頁。
+     下面一排是「下車才遇得到」的貓(情境課的 car):打開那一課之前只看得到影子 ---- */
   var WHO = (window.ART && ART.who) || {};
   $('cast').innerHTML = ['natsu', 'haru'].map(function (w) {
     var o = WHO[w] || {};
@@ -89,15 +90,25 @@
   }).join('');
   var AT = { loco: ['今天的練習', '日文複習.html'], cargo: ['五十音', '日文假名.html'], tool: ['文法', '日文文法.html'], books: ['漢字小卡', '日文漢字.html'], meter: ['數字聽力', '日文數字.html'], dining: ['角色扮演', '日文角色扮演.html'], sleeper: ['旅行日記', '日文日記.html'], poster: ['出示卡', '日文出示卡.html'], luggage: ['錯題・單字本', '日文複習.html#wrong'], deck: ['學習紀錄', '日文紀錄.html'] };
   var CREW = Object.keys(AT), who = CREW[new Date().getDate() % CREW.length];
+  var STOP = LESSONS.filter(function (L) { return L.car && CAR.NAME[L.car]; });
+  function met(L) { return Object.keys(JP.prog(L.id).s || {}).length > 0; }
   function crew() {
-    $('cats').innerHTML = CREW.map(function (n) { var c = CAR.CATS[CAR.NAME[n][2]]; return '<button type="button" class="ct' + (n === who ? ' on' : '') + '" data-c="' + n + '" aria-pressed="' + (n === who) + '" aria-label="' + esc(c.n + ' ' + c.z) + '">' + CAR.face(CAR.NAME[n][2]) + '</button>'; }).join('');
+    var one = function (n, w, label, un) { return '<button type="button" class="ct' + (n === who ? ' on' : '') + (un ? ' un' : '') + '" data-c="' + n + '" aria-pressed="' + (n === who) + '" aria-label="' + esc(label) + '">' + CAR.face(w) + '</button>'; };
+    $('cats').innerHTML = CREW.map(function (n) { var c = CAR.CATS[CAR.NAME[n][2]]; return one(n, CAR.NAME[n][2], c.n + ' ' + c.z); }).join('') +
+      (STOP.length ? '<p class="cth">下車才遇得到</p>' + STOP.map(function (L) { var w = CAR.NAME[L.car][2], c = CAR.CATS[w]; return one(L.id, w, met(L) ? c.n + ' ' + c.z : '還沒遇到的貓,在第 ' + L.no + ' 課 ' + L.t, !met(L)); }).join('') : '');
+    var S = STOP.filter(function (L) { return L.id === who; })[0];
+    if (S) {
+      var sc = CAR.CATS[CAR.NAME[S.car][2]], at = '第 ' + S.no + ' 課「' + Z(S.t) + '」', go = '<a class="tfrom" href="日文課.html?id=' + encodeURIComponent(S.id) + '">';
+      $('catd').innerHTML = met(S) ? '<b lang="ja">' + sc.n + '</b> <span class="muted">' + sc.z + ' · ' + at + '</span><p>' + sc.s + '</p>' + go + '去找他:' + Z(S.t) + ' ›</a>' :
+        '<b>?</b> <span class="muted">還沒遇到 · ' + at + '</span><p>有一隻貓在那裡。打開這一課,就會認識他。</p>' + go + '下車看看 ›</a>';
+      return;
+    }
     var a = CAR.NAME[who], c = CAR.CATS[a[2]];
     $('catd').innerHTML = '<b lang="ja">' + c.n + '</b> <span class="muted">' + c.z + ' · ' + a[0] + ' 號車「' + a[1] + '」</span><p>' + c.s + '</p><a class="tfrom" href="' + AT[who][1] + '">去找他:' + Z(AT[who][0]) + ' ›</a>';
   }
   $('cats').onclick = function (e) { var b = e.target.closest('.ct'); if (!b) return; who = b.getAttribute('data-c'); crew(); $('cats').querySelector('[data-c="' + who + '"]').focus({ preventScroll: true }); };
-  crew();
 
-  function draw() { today(); sentence(); lessons(); tiles(); stamps(); }
+  function draw() { today(); sentence(); lessons(); tiles(); stamps(); crew(); }
   draw();
   /* 從別頁按「返回」回來時,手機可能直接拿剛才的畫面:重畫一次,進度才是新的 */
   window.addEventListener('pageshow', function (ev) { if (ev.persisted) draw(); });
