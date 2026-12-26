@@ -6,7 +6,7 @@
    GRAM.done() { n 過關幾個, t 全部幾個 } · GRAM.next() 接著學哪一個 · GRAM.fresh(n) 還沒過關的前 n 個 · GRAM.today() 今天考過幾個 · GRAM.state(代號) 0 沒看過 / 1 看過 / 2 過關
    GRAM.seen(代號) · GRAM.save(代號, 答對, 題數) · GRAM.need(題數) 幾題算過關(可以錯一題)
    GRAM.intro(文法點) 一句話 + 說明 + 公式的卡片 · GRAM.formula(公式) 公式一行 · GRAM.form(字典鍵, 形) 變化後的樣子(變掉的那一截標主色)· GRAM.pic(名稱) 助詞小圖
-   圖解登記在 UI.FIG(jp_ui.js 的 UI.extra 會用):train 句子火車 · four 四種時態 · dan 五段月台 · te て形分組 · fork 岔路 · forms 變化對照 · pic 小圖 · line 時間線 · sure 有幾分把握
+   圖解登記在 UI.FIG(jp_ui.js 的 UI.extra 會用):train 句子火車 · four 四種時態 · dan 五段月台 · te て形分組 · fork 岔路 · forms 變化對照 · pic 小圖 · line 時間線 · sure 有幾分把握 · cells 位置小圖(點了會念)
    進度存 lang_jp_gram { 文法點: { b 最高分, t 那次幾題, n 考過幾次, l 最後一天, s 看過 } }
    小圖都是自己畫的;貓用 cars.js 的臉。 */
 (function (root) {
@@ -25,7 +25,7 @@
     return PTS;
   }
   function find(id) { pts(); return IX[id] || null; }
-  function href(id) { return '日文文法.html?p=' + encodeURIComponent(id); }
+  function href(id) { return root.JP.gramHref(id); }
   function qs(p) { return p.quiz.map(function (x) { return q('g:' + p.id + ':' + x.id); }); }
   function q(code) {
     var a = String(code).split(':'), p = find(a[1]), i, k, o;
@@ -159,6 +159,11 @@
     }).join('') + '</div>';
   }
 
+  /* 一格一張小圖 + 一個詞(位置、方向),整格都能點來聽 */
+  function cells(x) {
+    return '<div class="gce">' + x.rows.map(function (r) { return '<button type="button" class="gcl" data-say="' + root.JP.esc(root.JP.plain(r.j)) + '">' + pic(r.p) + '<span class="jv">' + root.JP.html(r.j, { noRo: true, noTap: true }) + '</span><small>' + Z(r.z) + '</small></button>'; }).join('') + '</div>';
+  }
+
   /* 時間線:a~b 是一直持續;a=b 是期限前的某一點 */
   function line(x) {
     return x.rows.map(function (r) {
@@ -233,8 +238,48 @@
     push: function () { return _.r(4, 10, 24, 34, LN, 4) + _.c(16, 27, 8, RD) + _.c(16, 25.5, 6.5, '#f0685c') + _.paw(25, 35, '#c3ccd9', 1) + arrow('M36 30h7', 47, 30, 0) + _.l('M54 14h14q6 0 6 6v5', S, 5) + _.p('M74 29q6 8 0 12-6-4 0-12z', BL) + _.p('M74 43q5 6.500 0 10-5-3.500 0-10z', BL) + _.p('M58 56h26l-3 8H61z', 'var(--c-blue-bg)', 'stroke="' + S + '" stroke-width="1.400"'); },
     haru: function () { return sunny(14, 15, 7) + arrow('M27 32h8', 39, 32, 0) + _.p('M60 62q3-16-1-26h7q-3 12 1 26z', 'var(--c-brown)') + [[50, 26], [62, 17], [75, 25], [56, 35], [70, 36]].map(function (a) { return sakura(a[0], a[1], 1); }).join('') + cat('tora', 14, 49, .46, { eye: 'happy' }) + _.l('M44 50l2 2M82 48l-2 3M49 58l3-1', '#ff9fb4', 2.4); },
     /* 往上走再右轉(箭頭方向要和「右」一致) */
-    turn: function () { return _.p('M12 66V30q0-14 14-14h32v20H34q-2 0-2 2v28z', LN) + arrow('M22 46V34q0-8 8-8h13', 49, 26, 0, BL) + _.r(56, 22, 24, 23, 'var(--c-yellow-bg)', 2, 'stroke="' + S + '" stroke-width="1.400"') + _.p('M53 23L68 10l15 13z', RD) + txt(68, 36, '駅', 12, 'var(--ink)') + _.r(64, 38.500, 8, 6, S, 1) + cat('tora', 22, 56, .42); }
+    turn: function () { return _.p('M12 66V30q0-14 14-14h32v20H34q-2 0-2 2v28z', LN) + arrow('M22 46V34q0-8 8-8h13', 49, 26, 0, BL) + _.r(56, 22, 24, 23, 'var(--c-yellow-bg)', 2, 'stroke="' + S + '" stroke-width="1.400"') + _.p('M53 23L68 10l15 13z', RD) + txt(68, 36, '駅', 12, 'var(--ink)') + _.r(64, 38.500, 8, 6, S, 1) + cat('tora', 22, 56, .42); },
+    /* 第 8 章:東西和活的、位置、給來給去、幫忙、自己開和去開、開著和開好了(虎斑貓 = 我,三花貓 = 朋友)*/
+    aru: function () { return cat('tora', 42, 17, .5, { eye: 'happy' }) + plate(42, 47, 1) + _.fish(42, 45, 1.700, OR) + _.l('M36 41l4 7M42 40l4 8M48 41l3 6', '#a85a14', 2) + _.paw(18, 38, '#c3ccd9', .8) + _.paw(66, 38, '#c3ccd9', .8); },
+    iru: function () { return cat('tora', 63, 15, .46, { look: -1.6 }) + _.el(42, 45, 38, 18, 'var(--c-blue-bg)', 'stroke="' + BL + '" stroke-width="2"') + _.fish(34, 43, 1.450, OR) + _.l('M12 40q-2.500 4 0 8', BL, 2) + _.fish(60, 52, .8, RD) + _.c(53, 37, 2, '#fff', 'stroke="' + BL + '" stroke-width="1.200"') + _.c(58, 32.500, 1.400, '#fff', 'stroke="' + BL + '" stroke-width="1.200"') + _.l('M22 57q5-3 10 0', BL, 1.600); },
+    pue: function () { return sit(40, 25, 1) + desk(37); },
+    pshita: function () { return desk(15) + sit(40, 51, .9); },
+    pnaka: function () { return _.p('M17 33l-9-8 14-2 8 9zM67 33l9-8-14-2-8 9z', '#c98d4e') + cat('tora', 42, 29, .74) + _.p('M16 36h52l-4 27H20z', '#dba262') + _.l('M42 37v25', '#b87a3c', 2.200) + _.paw(29, 37, '#c3ccd9', .95) + _.paw(55, 37, '#c3ccd9', .95); },
+    pmae: function () { return home(42, 47, 1.250) + _.l('M4 60h76', LN, 2.400) + cat('tora', 42, 47, .66); },
+    pushiro: function () { return _.l('M4 60h76', LN, 2.400) + cat('tora', 62, 27, .7, { look: 1.4 }) + home(37, 60, 1.250); },
+    ptonari: function () { return _.l('M4 57h76', LN, 2.400) + cat('mike', 23, 43, .66) + cat('tora', 59, 43, .66) + _.p('M59 20l-6-9h12z', PIN); },
+    paida: function () { return _.l('M4 57h76', LN, 2.400) + home(17, 57, .82) + home(67, 57, .82) + cat('tora', 42, 45, .58) + _.p('M42 25l-6-9h12z', PIN); },
+    psoba: function () { return _.el(42, 38, 38, 25, 'none', 'stroke="' + BL + '" stroke-width="2" stroke-dasharray="4 5"') + home(30, 53, .92) + _.l('M12 53h60', LN, 2.400) + cat('tora', 62, 43, .46); },
+    ageru: function () { return spot(20) + cat('tora', 20, 40, .66, { eye: 'happy' }) + cat('mike', 68, 44, .5) + _.fish(44, 19, 1, OR) + arrow('M35 33h11', 53, 33, 0); },
+    kureru: function () { return spot(64) + cat('tora', 16, 44, .5) + cat('mike', 64, 40, .66) + fishL(40, 19) + arrow('M49 33H38', 31, 33, 180, OR); },
+    morau: function () { return spot(20) + cat('tora', 20, 40, .66, { eye: 'happy' }) + cat('mike', 68, 44, .5) + fishL(44, 19) + arrow('M53 33H42', 35, 33, 180, OR); },
+    tkureru: function () { return cat('tora', 16, 43, .56, { eye: 'happy' }) + cat('mike', 64, 27, .6) + trunk(64, 53, 1) + _.paw(64, 41, '#fffaf1', .85) + love(39, 23, 1) + arrow('M49 37H38', 31, 37, 180, OR); },
+    tmorau: function () { return bubble(20, 13, 34, 20, '') + camera(20, 13.500, .62) + cat('tora', 18, 45, .62, { meow: 1 }) + cat('mike', 66, 30, .56) + camera(60, 47, 1) + _.paw(71, 50, '#fffaf1', .8) + _.l('M43 40l-5-3M42 47h-6M43 54l-5 3', '#f5a623', 2.400); },
+    tageru: function () { return _.l('M26 37q8 1 11-5', '#c9d0dc', 5.500) + cat('tora', 18, 28, .62) + _.paw(38, 30, '#c3ccd9', .8) + cat('tora', 27, 53, .4, { look: 1.6 }) + arrow('M42 57h14q8 0 8-8v-4', 64, 40, -90) + home(64, 33, .82); },
+    door1: function () { return _.r(8, 5, 68, 5, S, 2) + _.c(42, 7.500, 1.800, '#7fe0a0') + _.r(9, 11, 15, 49, 'var(--c-sky-bg)', 1, 'stroke="' + BL + '" stroke-width="1.600"') + _.r(60, 11, 15, 49, 'var(--c-sky-bg)', 1, 'stroke="' + BL + '" stroke-width="1.600"') + _.l('M40 12l-8 13M44 12l8 13', '#7fc89a', 1.600, 'stroke-dasharray="2 4"') + cat('tora', 42, 45, .6, { eye: 'happy' }) + arrow('M31 21h-1', 27, 21, 180, OR) + arrow('M53 21h1', 57, 21, 0, OR) + _.l('M4 61h76', LN, 2.400); },
+    door2: function () { return _.r(37, 6, 38, 54, LN, 1) + _.r(41, 10, 30, 50, 'var(--c-yellow-bg)', 0) + _.p('M71 10L55 4v58l16-2z', 'var(--c-brown)') + _.c(58.500, 35, 2, '#ffd25a') + cat('tora', 20, 40, .62) + _.l('M34 45q9 1 19-8', '#c9d0dc', 6) + _.paw(54, 36, '#c3ccd9', .85) + _.l('M4 61h76', LN, 2.400); },
+    mado1: function () { return win(46) + _.l('M2 18q5-4 8.500 0t8 0M1 31q5-4 9 0t9 0M3 44q5-4 8 0t8 0', BL, 2.400) + _.p('M24 9h16q3 13 17 19-9 4-17 0 3 10 9 13-12 4-21-3-3-14-4-29z', 'var(--c-pink-bg)', 'stroke="' + RD + '" stroke-width="1.300" stroke-linejoin="round"') + _.l('M31 11q2 12 9 17M28 12q1 14 4 26', RD, 1, 'opacity=".5"') + _.l('M19 8.500h54', S, 2.600) + _.p('M68 26q5-5 8 1-5 4-8-1z', GR); },
+    mado2: function () { return win(30) + cat('tora', 69, 24, .44, { eye: 'happy' }) + _.pad(14, 60, .5, S, 84) + _.pad(30, 57, .5, S, 84) + _.pad(46, 61, .5, S, 80) + _.pad(61, 56, .5, S, 55) + _.pad(70, 45, .5, S, 12); },
+    /* 第 9 章:圈圈裡外、電梯、行李誰拿(虎斑貓 = 我、店員,三花貓 = 對方、客人)*/
+    uchi: function () { return _.c(30, 34, 28, 'var(--c-yellow-bg)', 'stroke="' + OR + '" stroke-width="2" stroke-dasharray="4 4"') + _.p('M22 14l-6-8h12z', PIN) + mama('tora', 22, 30, .6) + cat('tora', 41, 46, .42) + cat('mike', 71, 46, .42); },
+    soto: function () { return _.c(17, 42, 15, 'var(--c-yellow-bg)', 'stroke="' + OR + '" stroke-width="2" stroke-dasharray="4 4"') + cat('tora', 17, 42, .46) + _.p('M55 14l-6-8h12z', PIN) + mama('mike', 55, 30, .6) + cat('mike', 73, 50, .4); },
+    up: function () { return lift(8) + cat('mike', 42, 22, .56, { eye: 'happy' }) + arrow('M71 48V28', 71, 20, -90, RD); },
+    down: function () { return lift(32) + cat('tora', 42, 47, .56) + _.p('M42 57.500l-7-3.500v7zM42 57.500l7-3.500v7z', PIN) + arrow('M13 18v20', 13, 46, 90, BL); },
+    mochi1: function () { return cat('tora', 15, 26, .54, { eye: 'happy' }) + _.paw(31, 38, '#c3ccd9', .8) + trunk(43, 49, .9) + arrow('M55 26h-1', 60, 26, 0, OR) + _.l('M42 26h12', OR, 3) + cat('mike', 71, 43, .46); },
+    mochi2: function () { return cat('tora', 14, 45, .5, { look: 1.6 }) + bubble(26, 16, 26, 21, '?') + cat('mike', 60, 25, .58) + trunk(60, 51, .95) + _.paw(60, 39, '#fffaf1', .85); },
+    mochi3: function () { return cat('tora', 25, 25, .58, { eye: 'happy' }) + trunk(25, 51, .95) + _.paw(25, 39, '#c3ccd9', .85) + cat('mike', 66, 43, .54, { eye: 'happy' }) + _.l('M43 16l2 4M49 12v5M55 16l-2 4', '#f5a623', 2.200); }
   };
+  function plate(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.el(0, 2, 33, 14, LN) + _.el(0, 0, 33, 13.500, '#fff', 'stroke="' + S + '" stroke-width="1.600"') + _.el(0, 0, 24, 8.500, 'none', 'stroke="#c9d3e4" stroke-width="1.500"')); }
+  function sit(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.l('M16 6q13 3 11-11', '#9aa3b5', 4.500) + _.el(8, 5, 15, 9, '#c9d0dc') + _.l('M12-3l1 6M17-1l1 5', '#69738c', 2.400) + cat('tora', -5, -3, .62)); }
+  function desk(y) { return _.r(9, y, 66, 6, 'var(--c-brown)', 2) + _.l('M17 ' + (y + 6) + 'V62M67 ' + (y + 6) + 'V62', S, 3.200) + _.l('M4 62.500h76', LN, 2.400); }
+  function home(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.r(-14, -22, 28, 22, 'var(--c-yellow-bg)', 1, 'stroke="' + S + '" stroke-width="1.200"') + _.p('M-18-21L0-37l18 16z', RD) + _.r(-4, -12, 8, 12, 'var(--c-brown)', 1) + _.r(6, -17, 5, 5, '#fff', .5, 'stroke="' + S + '" stroke-width=".800"')); }
+  function spot(x) { return _.p('M' + (x - 5) + ' 2h10l13 56h-36z', 'var(--c-yellow-bg)') + _.el(x, 58, 18, 4, '#ffd25a', 'opacity=".6"'); }
+  function trunk(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.l('M-5-10v-4h10v4', S, 2.200) + _.r(-13, -10, 26, 19, BL, 3) + _.l('M-7-10v19M7-10v19', '#fff', 1.400, 'opacity=".6"') + _.c(-8, 10.500, 2, S) + _.c(8, 10.500, 2, S)); }
+  function love(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.p('M0 8q-11-7-8-13 4-5 8 1 4-6 8-1 3 6-8 13z', PIN)); }
+  function win(x) { return _.r(x - 25, 6, 50, 44, '#8a5a34', 2) + _.r(x - 21, 10, 42, 36, '#bfe3f7', 0) + _.p('M' + (x - 21) + ' 46v-8q9-7 19-2 11-6 23 1v9z', '#8ccf8a') + _.c(x + 13, 18, 4, '#ffd25a') + _.r(x - 28, 49, 56, 4, '#6e4526', 1); }
+  function fishL(x, y) { return _.g('translate(' + x + ' ' + y + ') scale(-1 1)', _.fish(0, 0, 1, OR)); }
+  function mama(w, x, y, k) { return cat(w, x, y, k, { eye: 'happy', ext: _.p('M-13.500-14.500Q0-29 13.500-14.500 0-20-13.500-14.500z', '#e0688a') + _.c(-5, -19, 1.200, '#fff') + _.c(1.500, -21, 1.200, '#fff') + _.c(7, -18.500, 1.200, '#fff') }); }   /* 媽媽:包著三角巾 */
+  function lift(y) { return _.r(23, 2, 38, 62, LN, 2) + _.l('M42 2V' + y, S, 1.600) + _.r(26, y, 32, 27, 'var(--card)', 2, 'stroke="' + S + '" stroke-width="2"') + _.l('M20 33h3M61 33h3', S, 2); }
   function cake(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.el(0, 9, 17, 3.500, LN) + _.p('M-13-4 6-12q8 0 8 6V8h-27z', '#fff3d6') + _.p('M-13-4 6-12q8 0 8 6v1.500h-27z', '#ff9fb4') + _.r(-13, 1, 27, 2.600, '#ff9fb4') + _.c(5, -14.500, 3.400, PIN) + _.l('M5.500-18q1-3 4-3', GR, 1.500)); }
   function sunny(x, y, q) { for (var i = 0, d = ''; i < 8; i++) { var a = i * Math.PI / 4; d += 'M' + (x + Math.cos(a) * q * 1.450).toFixed(1) + ' ' + (y + Math.sin(a) * q * 1.450).toFixed(1) + 'L' + (x + Math.cos(a) * q * 1.850).toFixed(1) + ' ' + (y + Math.sin(a) * q * 1.850).toFixed(1); } return _.l(d, '#f5a623', 2.200) + _.c(x, y, q, '#ffc63a'); }
   function bowl(x, y, k) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.el(0, 13, 16, 3, LN) + _.p('M-19-4h38q-1 15-12 17H-7Q-18 11-19-4z', RD) + _.el(0, -4, 19, 5.500, '#fff3d6') + _.l('M-13-3.500q3-2 6 0t6 0 6 0M-9-6q3-2 6 0t5 0', '#e6a93f', 1.600) + _.c(9, -4.500, 3.200, '#fff') + _.c(9, -4.500, 1.400, '#ff9fb4') + _.l('M-5-12q-2.500-2.500 0-5M4-12q-2.500-2.500 0-5', S, 1.500, 'opacity=".55"')); }
@@ -249,6 +294,6 @@
   function near(x, y) { return _.c(x, y - 5, 12, 'var(--c-yellow-bg)') + _.fish(x, y - 5, .9, OR) + near2(); }
   function pic(n) { return PIC[n] && _ ? '<span class="gpi">' + _.svg('0 0 84 66', PIC[n](), 'gpv') + '</span>' : ''; }
 
-  if (root.UI) { root.UI.FIG.train = train; root.UI.FIG.four = four; root.UI.FIG.dan = dan; root.UI.FIG.te = te; root.UI.FIG.fork = fork; root.UI.FIG.forms = forms; root.UI.FIG.pic = pics; root.UI.FIG.line = line; root.UI.FIG.sure = sure; }
+  if (root.UI) { root.UI.FIG.train = train; root.UI.FIG.four = four; root.UI.FIG.dan = dan; root.UI.FIG.te = te; root.UI.FIG.fork = fork; root.UI.FIG.forms = forms; root.UI.FIG.pic = pics; root.UI.FIG.line = line; root.UI.FIG.sure = sure; root.UI.FIG.cells = cells; }
   root.GRAM = { KEY: KEY, chapters: chapters, pts: pts, find: find, href: href, q: q, qs: qs, need: need, state: state, done: done, next: next, fresh: fresh, today: today, intro: intro, seen: seen, save: save, formula: formula, isJp: isJp, pieces: pieces, LAB: LAB, form: form, train: train, dan: dan, pic: pic, PICS: Object.keys(PIC) };
 })(typeof window !== 'undefined' ? window : globalThis);

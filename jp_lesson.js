@@ -24,6 +24,7 @@
     main.innerHTML = '<section class="card"><p>找不到這一課。</p><p><a href="日文.html">回日文首頁</a></p></section>';
     $('#tabbar').hidden = true; $('#hTitle').textContent = '日文'; return;
   }
+  JP.from = L.id;   /* 從這一課點去文法點,那一頁的「返回」會回到這裡 */
   document.title = '第 ' + L.no + ' 課 ' + L.t + ' · 日文';
   document.body.setAttribute('data-lc', L.c || 'green');
   $('#hTitle').innerHTML = '第 ' + L.no + ' 課 ' + Z(L.t) + ' <span class="h1jp" lang="ja">' + Z(L.jp) + '</span>';
@@ -93,13 +94,13 @@
         (p.eg || []).map(function (e) { return egLine(e); }).join('') +
         (p.ng || []).map(function (e) { return egLine(e, true); }).join('') +
         (p.tip ? tipBox('ふく先生的技巧', p.tip) : '') +
-        (p.g ? '<div class="jpk plk">為什麼這樣說?看文法 ' + p.g.map(function (g) { return '<a class="jpg" href="日文文法.html?p=' + g[0] + '">' + Z(g[1]) + '</a>'; }).join('') + '</div>' : '') + '</section>';
+        (p.g ? '<div class="jpk plk">為什麼這樣說?看文法 ' + p.g.map(function (g) { return '<a class="jpg" href="' + JP.gramHref(g[0]) + '">' + Z(g[1]) + '</a>'; }).join('') + '</div>' : '') + '</section>';
     }).join('');
     return '<h2>' + IC('book') + '句型</h2><p class="lead">句型是整句背起來就能用的話。先看公式(虛線框是要換的地方),再看「例」;紅色「反例」是常見的錯誤說法。</p>' +
       '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="pats">' + IC('mic') + '<span>跟讀例句</span></button></div>' +
       list + extrasAt('pats') + nextBtn('dlg');
   }
-  function roleBtn(pri) { return L.role ? '<a class="btn' + (pri ? ' pri' : '') + '" href="日文角色扮演.html?id=' + encodeURIComponent(L.id) + '">' + IC('bubble') + '<span>換你上場:角色扮演</span></a>' : ''; }
+  function roleBtn(pri) { return L.role ? '<a class="btn' + (pri ? ' pri' : '') + '" href="日文角色扮演.html?id=' + encodeURIComponent(L.id) + '&amp;from=1">' + IC('bubble') + '<span>換你上場:角色扮演</span></a>' : ''; }
   function paneDlg() {
     var lines = L.dlg.map(function (d, i) {
       if (d.w === 'nar') return '<p class="dn">' + Z(d.z) + '</p>';
@@ -109,7 +110,7 @@
         '<div class="dbub"><div class="dname">' + Z(who.n) + '</div><div class="jv">' + H(d.j) + '</div><div class="zh">' + Z(d.z) + '</div></div>' +
         sayBtn(d.j, true, ' data-pitch="' + (PITCH[d.w] || 1) + '" data-voice="' + (VOICE_OF[d.w] || 0) + '"') + '</div>';
     }).join('');
-    return '<h2>' + IC('chat') + '對話</h2><p class="lead">' + (L.dt ? Z(L.dt) + '。' : '') + '按「連續播放」聽整段;「遮住日文」練聽力。</p>' +
+    return '<h2>' + IC('chat') + '對話</h2><p class="lead">' + (L.dt ? Z(L.dt) + (/[!?。…]$/.test(L.dt) ? '' : '。') : '') + '按「連續播放」聽整段;「遮住日文」練聽力。</p>' +
       '<div class="tb"><button class="btn" type="button" data-act="playdlg">' + IC('play') + '<span>連續播放</span></button>' +
       '<button class="btn" type="button" data-act="voice" data-set="dlg">' + IC('mic') + '<span>跟讀</span></button>' +
       '<button class="btn" type="button" data-act="hj" aria-pressed="false">' + IC('eyeoff') + '<span>遮住日文</span></button>' +

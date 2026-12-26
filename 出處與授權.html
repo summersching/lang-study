@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=6"></script>
+<script src="lock.js?v=7"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#566079" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#3b435a" media="(prefers-color-scheme: dark)">
@@ -14,12 +14,12 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=6"></script>
-<script src="icons.js?v=6"></script>
-<script src="cars.js?v=6"></script>
-<script src="pwa.js?v=6" defer></script>
-<link rel="stylesheet" href="neko.css?v=6">
-<link rel="stylesheet" href="lang.css?v=6">
+<script src="prefs.js?v=7"></script>
+<script src="icons.js?v=7"></script>
+<script src="cars.js?v=7"></script>
+<script src="pwa.js?v=7" defer></script>
+<link rel="stylesheet" href="neko.css?v=7">
+<link rel="stylesheet" href="lang.css?v=7">
 <style>
   .lic h3{margin:0 0 6px}
   .lic p,.lic li{font-size:.92rem}
@@ -29,7 +29,7 @@
 </head>
 <body data-car="depot" data-lc="steel">
 <header>
-  <div class="wrap top"><a class="hubl" href="index.html">語言學習</a></div>
+  <div class="wrap top"><a class="hubl" href="index.html">語言學習</a><a class="hubb" href="https://summersching.github.io/tour-exam/">我的基地</a></div>
   <div class="scene" id="scene"></div>
   <div class="hdw"><div class="wrap">
     <p class="carno" id="carno"></p>
@@ -43,7 +43,7 @@
     <h3>內容</h3>
     <ul>
       <li>課程的句子、對話、日記、角色扮演劇本、出示卡、文法說明和例句、拼音和重音的說明、技巧、漢字記法、測驗題,都是為這個網站新寫的,沒有照抄教科書、補習班講義或其他學習書。</li>
-      <li>貓貓列車、十一節車廂、車站、餐廳、風景和文法的圖解,都是本站自己設計、用程式畫的,不是任何真實的列車、鐵路公司或卡通裡的火車。</li>
+      <li>貓貓列車、十一節車廂、車站、餐廳、飯店、風景和文法的圖解,都是本站自己設計、用程式畫的,不是任何真實的列車、鐵路公司或卡通裡的火車。</li>
       <li>每一隻貓和小夏、<span lang="ja">ハル</span>都是原創角色,名字和花色是自己想的,和任何作品、品牌或真的貓都沒有關係;頭像、印章和圖示是本站自己畫的。</li>
       <li>五十音手寫練習的筆畫是本站自己一筆一筆畫的,沒有用別人的字帖、字型檔或筆順資料檔。</li>
       <li>畫面上的字用你手機本身的字型,沒有放字型檔;沒有圖片、錄音、影片素材,網站程式也沒有用外部套件。</li>
@@ -79,6 +79,9 @@
       <li>居酒屋的習慣(先送來的小菜、喝到飽、帶位、濕毛巾):東京觀光官方網站 GO TOKYO <a href="https://www.gotokyo.org/jp/story/guide/pub-grub-decoded-a-guide-to-japanese-izakaya/index.html" target="_blank" rel="noopener">居酒屋入門</a>、<a href="https://www.gourmet.gotokyo.org/jp/article/95.html" target="_blank" rel="noopener">用餐禮儀</a></li>
       <li>日本沒有給小費的習慣:<a href="https://www.japan.travel/en/plan/tipping-in-japan/" target="_blank" rel="noopener">日本觀光局 Tipping in Japan</a></li>
       <li>餐廳室內原則上禁菸(2020 年 4 月 1 日起):<a href="https://www.mhlw.go.jp/stf/houdou_kouhou/kouhou_shuppan/magazine/201904_00015.html" target="_blank" rel="noopener">日本厚生勞動省 健康增進法修正說明</a></li>
+      <li>外國旅客住宿登記(國籍、護照號碼、請旅客出示護照):<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000130600_00001.html" target="_blank" rel="noopener">日本厚生勞動省 住宿登記的說明</a></li>
+      <li>住宿稅:<a href="https://www.city.kyoto.lg.jp/gyozai/page/0000236942.html" target="_blank" rel="noopener">京都市 <span lang="ja">宿泊税について</span></a></li>
+      <li>日式旅館的習慣(浴衣、拖鞋、榻榻米、行李箱):<a href="https://www.japan.travel/en/de/guide/ryokan/" target="_blank" rel="noopener">日本觀光局 旅館指南(德文版)</a></li>
       <li>日本語能力試驗不公布單字、漢字、文法清單:<a href="https://www.jlpt.jp/sp/faq/index.html" target="_blank" rel="noopener">JLPT 官方網站 <span lang="ja">よくある質問</span></a></li>
       <li>護照遺失等協助:<a href="https://www.roc-taiwan.org/jp/" target="_blank" rel="noopener">台北駐日經濟文化代表處</a>(只放連結)</li>
     </ul>
@@ -103,7 +106,8 @@
     <h3>使用提醒</h3>
     <p>出示卡的過敏說明只是幫忙溝通,不能代替醫療建議;電話、免稅和收費規定可能會改,出發前請看官方網站。</p>
   </section>
-  <div class="foot"><span>語言學習 v6 · 2026-12-26</span><a href="日文.html">回日文</a></div>
+  <div class="foot"><span>語言學習 v7 · 2026-12-26</span><a href="日文.html">回日文</a></div>
 </main>
+<nav class="upn" aria-label="回上一層"><a class="u1" href="index.html">語言學習</a><a class="uh" href="https://summersching.github.io/tour-exam/">我的基地</a></nav>
 </body>
 </html>

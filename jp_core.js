@@ -237,15 +237,15 @@
   var API = { mk: mk, parse: parse, romaji: romaji, roLine: roLine, plain: plain, html: html, rich: rich, zh: zh, esc: esc, base: base, k2h: k2h, today: today, dict: dict };
   /* 這個詞現在是什麼變化(點讀小卡用)→ [說明, 形的代號];先用變化機(jp_conj.js)比對,比不到的(〜ています、〜てもいい…)用下面的規則。
      認不出來就不寫。規則比較長的先比對。第三欄是文法點(JPGLINK['@…'],名稱在 GL)*/
-  var GL = { tai: '〜たい', sou: '〜そう', teiru: '〜ている', temoii: '〜てもいい', nakereba: '〜なければ', temiru: '〜てみる', teshimau: '〜てしまう', teoku: '〜ておく', tari: '〜たり', tara: '〜たら', nagara: '〜ながら' };
+  var GL = { tai: '〜たい', sou: '〜そう', teiru: '〜ている', temoii: '〜てもいい', nakereba: '〜なければ', temiru: '〜てみる', teshimau: '〜てしまう', teoku: '〜ておく', tari: '〜たり', tara: '〜たら', nagara: '〜ながら', teageru: '〜て くれる', oninaru: 'お〜ください' };
   var FORMS = [
     [/たくなかった$/, '(那時候)不想…', 'tai'], [/たかった$/, '(那時候)想…', 'tai'], [/たくない$/, '不想…', 'tai'], [/たくて$/, '因為想…', 'tai'], [/たければ$/, '如果想…', 'tai'], [/たい$/, '想…', 'tai'],
     [/[てで]る$/, '正在…、…著(口語)', 'teiru'], [/なきゃ$/, '必須…(口語)', 'nakereba'], [/ちゃ$|じゃ$/, '不可以…(口語)', 'temoii'], [/[とど]く$/, '先…好(口語)', 'teoku'], [/[ただ]ら$/, '…的話、…之後', 'tara'],
     [/そう[なに]?$/, '看起來快要…、看起來會…', 'sou'], [/[ただ]り$/, '…啦、…啦(舉例)', 'tari'],
     [/なければなり?ま?せん$|なければならない$/, '必須…', 'nakereba'], [/なくてもいい$/, '不必…', 'nakereba'], [/[てで]もいい$/, '可以…', 'temoii'], [/[てで]は(いけない|いけません)$/, '不可以…', 'temoii'],
-    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'teshimau'], [/[てで]くれました$/, '別人為我做了…', 'te'], [/[てで]あげました$/, '我為別人做了…', 'te'], [/[てで]みました$/, '試著…了', 'temiru'],
+    [/[てで]しまいました$|ちゃった$|じゃった$/, '不小心…了、可惜', 'teshimau'], [/[てで]くれました$/, '別人為我做了…', 'teageru'], [/[てで]あげました$/, '我為別人做了…', 'teageru'], [/[てで]みました$/, '試著…了', 'temiru'],
     [/[てで]いない$/, '沒有…(狀態)', 'teiru'], [/うとしました$/, '正要…', 'vol'], [/うとする$/, '想要去…', 'vol'], [/[てで]いなかった$/, '(那時)沒有…', 'teiru'], [/[てで]いたら$/, '正…的時候', 'teiru'], [/[てで]い(?:ました|た)$/, '(那時)正…著', 'teiru'], [/[てで]い(?:ます|る)$/, '正在…、…著', 'teiru'], [/[てで]いません$/, '沒有…(狀態,禮貌)', 'teiru'],
-    [/ながら$/, '一邊…一邊…', 'nagara'], [/[てで]も$/, '就算…也', 'te'], [/ませんでした$/, '過去否定(禮貌)', 'masu'], [/ません$/, '否定(禮貌)', 'masu'], [/^お.+します$/, '謙讓說法(我為您…)', ''], [/ましょうか?$/, '要不要…、…吧', 'vol'],
+    [/ながら$/, '一邊…一邊…', 'nagara'], [/[てで]も$/, '就算…也', 'te'], [/ませんでした$/, '過去否定(禮貌)', 'masu'], [/ません$/, '否定(禮貌)', 'masu'], [/^お.+します$/, '謙讓說法(我為您…)', 'oninaru'], [/ましょうか?$/, '要不要…、…吧', 'vol'],
     [/ました$/, '過去(禮貌)', 'masu'], [/ます$/, 'ます形(禮貌)', 'masu'], [/なかった$/, '過去否定', 'nai'], [/ない$/, 'ない形(否定)', 'nai'], [/れば$|えば$|けば$|せば$/, '如果…', 'ba'],
     [/なさい$/, '快…(大人對小孩)', 'imp'], [/[^ら]れる$/, '可能形(口語,少了「ら」)', 'pot']
   ];
@@ -260,6 +260,7 @@
       hit = Object.keys(C.FORMS).filter(function (f) { var o = f !== 'ru' && C.make(k, f); return o && o.s === s; });
       if (hit.length) return [hit.length > 1 ? hit.map(function (f) { return C.FORMS[f].t; }).join('、') : C.FORMS[hit[0]].t + '(' + C.FORMS[hit[0]].z.replace(/\(.*\)/, '') + ')', hit[0]];
       hit = C.make(k, 'masu'); if (hit && hit.s === s + 'ます') return ['ます形去掉「ます」', 'masu'];
+      if (hit && s.charAt(0) === 'お' && b.charAt(0) !== 'お' && hit.s === s.slice(1) + 'ます') return ['お + ます形去掉「ます」(敬語)', 'oninaru'];
       hit = ['pot', 'pas', 'cau'].filter(function (f) { var o = C.make(k, f), m = o && /る$/.test(o.s) && s.indexOf(o.s.slice(0, -1)) === 0 ? TWICE[s.slice(o.s.length - 1)] : ''; return !!m; });
       if (hit.length) return [hit.map(function (f) { return C.FORMS[f].t; }).join('、') + '(' + (hit.length > 1 ? '' : hit[0] === 'pas' ? '被…;也是很客氣的說法,' : C.FORMS[hit[0]].z.split('、')[0] + ',') + TWICE[s.slice(C.make(k, hit[0]).s.length - 1)] + ')', hit[0]];
     }
@@ -361,9 +362,12 @@
     put(JPGLINK[k], b);
     if (t === 'i' || t === 'na') { if (GL[id]) put(JPGLINK['@' + id], GL[id]); put(JPGLINK['@' + t], t === 'i' ? 'い形容詞' : 'な形容詞'); }
     else if (t === 'v') { if (s === b) put(JPGLINK['@ru'], '動詞三類'); else if (id) put(JPGLINK['@' + id], GL[id] || (C && C.FORMS[id] ? C.FORMS[id].t : '動詞變化')); }
-    return a.length ? '<div class="jpk">文法說明 ' + a.map(function (x) { return '<a class="jpg" href="日文文法.html?p=' + x[0] + '">' + zh(x[1]) + '</a>'; }).join('') + '</div>' : '';
+    return a.length ? '<div class="jpk">文法說明 ' + a.map(function (x) { return '<a class="jpg" href="' + gramHref(x[0]) + '">' + zh(x[1]) + '</a>'; }).join('') + '</div>' : '';
   }
   API.gramLink = gramLink;
+  /* 文法點的網址;從某一課點過去的,帶上 from=課程代號,那一頁的「返回」就會回到這一課(課程頁設定 JP.from) */
+  function gramHref(id) { return '日文文法.html?p=' + encodeURIComponent(id) + (API.from ? '&from=' + encodeURIComponent(API.from) : ''); }
+  API.gramHref = gramHref;
   function icon(n) { return root.ICONS ? root.ICONS.svg(n) : ''; }
   function starBtn(btn, on) { btn.innerHTML = icon('star') + (on ? '已在單字本' : '加入單字本'); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   /* 這個詞裡有做漢字小卡的字:放連結(頁面有載入 jp_kanji.js 才有) */

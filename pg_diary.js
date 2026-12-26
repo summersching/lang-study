@@ -60,7 +60,7 @@
   document.title = D.t + ' · 旅行日記'; document.body.setAttribute('data-lc', D.c);
   document.getElementById('hTitle').innerHTML = Z(D.t) + ' <span class="h1jp jv">' + H(D.jp, { noTap: true, noRt: true, noRo: true }) + '</span>';
   document.getElementById('hSub').innerHTML = '<span class="chip">第 ' + D.no + ' 篇</span> <span class="chip gray">' + Z(D.lv) + '</span> ' + Z(D.sum);
-  var up = document.querySelector('.hubl'); up.href = '日文日記.html'; up.textContent = '旅行日記';
+  UI.up('日文日記.html', '旅行日記');
   paint = UI.seg(document.getElementById('tabs'), TABS, 'read', function (v) { show(v, true); });
   main.addEventListener('click', function (ev) {
     var g = ev.target.closest('[data-go]'); if (g && !g.closest('#stepBox')) { show(g.getAttribute('data-go'), true); return; }

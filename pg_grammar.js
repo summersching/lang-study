@@ -167,16 +167,18 @@
   function point() {
     var all = GRAM.pts(), nx = all[P.n], pv = all[P.n - 2], cf = Object.keys(CONJ.FORMS).filter(function (f) { return CONJ.FORMS[f].p === P.id; })[0], ca = { iadj: '高い', naadj: '静か' }[P.id];
     document.title = JP.plain(P.t) + ' · 日文文法'; document.body.setAttribute('data-lc', P.ch.c);
+    $('hTitle').classList.toggle('hasrt', /\{/.test(P.t));   /* 標題有讀音:上面多留一點位置 */
     $('hTitle').innerHTML = jt(P.t) + ' <span class="h1jp h1zh">' + Z(P.zh) + '</span>';
     $('hSub').innerHTML = '<span class="chip">第 ' + P.ch.no + ' 章</span> ' + lv(P) + ' ' + Z(P.ch.t);
-    var up = document.querySelector('.hubl'); up.href = '日文文法.html'; up.textContent = '文法表';
+    var fl = (typeof JPLESSONS !== 'undefined' ? JPLESSONS : []).filter(function (l) { return l.id === QS.get('from'); })[0];   /* 從課程點過來的:回那一課 */
+    if (fl) { UI.up('日文文法.html', '文法表'); UI.up('日文課.html?id=' + encodeURIComponent(fl.id) + '#pats', '第 ' + fl.no + ' 課'); } else UI.up('日文文法.html', '文法表');
     main.innerHTML = '<div id="s-say"></div>' + GRAM.intro(P, cf || ca ? '<a class="gmo" href="日文文法.html?' + (cf ? 'f=' + cf : 'w=' + encodeURIComponent(ca)) + '#conj">用變化機試試看' + IC('chevron') + '</a>' : '') + P.x.map(UI.extra).join('') +
       '<h2 class="sec" id="s-eg">例句<small>點喇叭聽、點字看意思</small></h2><div id="egp">' + tb([['play', 'play', '全部念一次'], ['voice', 'mic', '跟讀'], ['hz', 'eyeoff', '遮住中文'], ['hj', 'eyeoff', '遮住日文']]) +
       '<section class="card geg">' + P.eg.map(function (e) { return UI.eg(e); }).join('') + P.ng.map(function (e) { return UI.eg(e, true); }).join('') + UI.tip('ふく先生的技巧', P.tip) + '</section></div>' +
       '<h2 class="sec" id="s-use">生活情境<small>先自己說,再看答案</small></h2>' + P.use.map(useCard).join('') +
       '<h2 class="sec" id="s-quiz">考考看</h2><div id="stepBox">' + qStart() + '</div>' +
       (P.see.length ? '<div class="gsee"><span class="lb">相關的文法</span>' + P.see.map(function (id) { var p = GRAM.find(id); return p ? '<a href="' + GRAM.href(id) + '">' + jt(p.t) + '<small>' + Z(p.zh) + '</small></a>' : ''; }).join('') + '</div>' : '') +
-      '<nav class="gnav" aria-label="前後文法點">' + (pv ? '<a href="' + GRAM.href(pv.id) + '"><small>上一個</small>' + jnav(pv.t) + '</a>' : '<span></span>') + (nx ? '<a class="nx" href="' + GRAM.href(nx.id) + '"><small>下一個</small>' + jnav(nx.t) + '</a>' : '') + '</nav>';
+      '<nav class="gnav" aria-label="前後文法點">' + (pv ? '<a' + (/\{/.test(pv.t) ? ' class="hasrt"' : '') + ' href="' + GRAM.href(pv.id) + '"><small>上一個</small>' + jnav(pv.t) + '</a>' : '<span></span>') + (nx ? '<a class="nx' + (/\{/.test(nx.t) ? ' hasrt' : '') + '" href="' + GRAM.href(nx.id) + '"><small>下一個</small>' + jnav(nx.t) + '</a>' : '') + '</nav>';
     GRAM.seen(P.id);
     paint = UI.seg(tabs, SEC, cur = 'say', function (v) { jump(v, true); });
     function byHash() { var h = location.hash.slice(1); if (SEC.some(function (s) { return s[0] === h; })) jump(h); }

@@ -18,6 +18,7 @@
   var ME = { pitch: UI.PITCH.natsu, voice: UI.VOICE_OF.natsu };
   function use(l) { L = l; P = L.role; W = P.face || 'clerk'; CLERK = { pitch: UI.PITCH[W], voice: UI.VOICE_OF[W] }; }
   use(LS.filter(function (l) { return l.id === id; })[0] || LS[0]);
+  if (new URLSearchParams(location.search).get('from')) UI.up('日文課.html?id=' + encodeURIComponent(L.id) + '#dlg', '第 ' + L.no + ' 課');   /* 從課程的「換你上場」來的:回那一課 */
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function halt() { if (EAR) { EAR.abort(); EAR = null; } UI.stop(); }
 

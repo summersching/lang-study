@@ -16,7 +16,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
   function FACE(w) { return window.ART ? ART.face(w) : ''; }
-  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04, iza: 0.86 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0, iza: 1 };
+  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04, iza: 0.86, furo: 1.16 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0, iza: 1, furo: 1 };
 
   /* ---- 小零件 ---- */
   function chip(t, gray) { return '<span class="chip' + (gray ? ' gray' : '') + '">' + Z(t) + '</span>'; }
@@ -51,6 +51,7 @@
       return '<tr>' + r.map(function (c, ci) {
         var cls = [], attr = '', inner;
         if (hl[ri + ',' + ci]) cls.push('hl');
+        if (x.nw && x.nw.indexOf(ci) >= 0) cls.push('nw');   /* nw:這一欄不換行 */
         if (jc.indexOf(ci) >= 0) inner = '<span class="jv">' + H(c, { noRo: true }) + '</span>';
         else if (kc.indexOf(ci) >= 0) { cls.push('k'); attr = ' data-say="' + esc(c) + '" lang="ja"'; inner = Z(c); }
         else if (/^〔[^〕]*〕$/.test(c)) inner = '<span class="jv">' + H(c.slice(1, -1).replace(/\s*。\s*$/, ''), { noRo: true }) + '</span>';   /* 整格都是日文:不用再加「」 */
@@ -95,7 +96,13 @@
   function fudaHtml(x) {
     return '<div class="fda" role="list">' + x.rows.map(function (r) { return '<div class="fd' + (r.c ? ' dr' : '') + '" role="listitem"><span class="jv">' + H(r.j) + '</span><small>' + Z(r.z) + '</small><b class="jv">' + H(r.p, { noRo: true }) + '</b></div>'; }).join('') + '</div>';
   }
-  var FIG = { route: routeHtml, stops: stopsHtml, fuda: fudaHtml };   /* 其他種類的圖解由各頁登記:UI.FIG.種類 = 函式(x) → HTML(文法區在 jp_gram.js)*/
+  /* 樓層剖面(飯店課):像從側面切開的大樓,整層都能點來聽 */
+  function floorsHtml(x) {
+    return '<div class="flr"><div class="flt" aria-hidden="true"></div>' + x.rows.map(function (r) {
+      return '<button type="button" class="fll' + (/地下/.test(r.f) ? ' ug' : '') + '" data-say="' + esc(JP.plain(r.f) + '、' + JP.plain(r.j)) + '"><b class="jv">' + JP.html(r.f, { noRo: true, noTap: true }) + '</b><span class="fli">' + IC(r.i) + '</span><span class="flw"><span class="jv">' + JP.html(r.j, { noRo: true, noTap: true }) + '</span><small>' + Z(r.z) + '</small></span></button>';
+    }).join('') + '</div>';
+  }
+  var FIG = { route: routeHtml, stops: stopsHtml, fuda: fudaHtml, floors: floorsHtml };   /* 其他種類的圖解由各頁登記:UI.FIG.種類 = 函式(x) → HTML(文法區在 jp_gram.js)*/
   function extraHtml(x) {
     var body = x.ty === 'flow' ? flowHtml(x) : x.ty === 'table' ? tableHtml(x) : x.ty === 'ladder' ? ladderHtml(x) : x.ty === 'vs' ? vsHtml(x) : FIG[x.ty] ? FIG[x.ty](x) : '';
     return '<section class="card xcard"><div class="xh">' + tagHtml(x.k) + '<h3>' + Z(x.t) + '</h3></div>' + body + (x.note ? '<p class="xnote">' + R(x.note) + '</p>' : '') + '</section>';
@@ -193,6 +200,14 @@
     VOICE.open(items, at, mode);
   }
 
-  window.UI = { IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
+  /* ---- 上一層換成別的地方(文法點 → 文法表,或從哪一課來就回哪一課)---- 頁首、分頁列的「‹」、最下面三個地方一起換 */
+  function up(href, name) {
+    var h = document.querySelector('.hubl'), b = document.querySelector('.bar .bk'), n = document.querySelector('.upn'), u = n && n.querySelector('.u1');
+    if (h) { h.href = href; h.innerHTML = JP.zh(name); }
+    if (b) { b.href = href; b.setAttribute('aria-label', '回' + name); }
+    if (u) { var a = document.createElement('a'); a.className = 'u1'; a.href = href; a.innerHTML = JP.zh(name); u.className = ''; n.insertBefore(a, u); }
+  }
+
+  window.UI = { up: up, IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
     play: playSeq, stop: stopPlay, playing: function (b) { return !!PLAY && (!b || PLAY.btn === b); }, seg: seg, top: toTop, step: centerStep, mask: mask, voice: voice, all: $$ };
 })();
