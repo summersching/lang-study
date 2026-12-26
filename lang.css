@@ -167,7 +167,8 @@ html[data-yomi=none] .jin .jl{line-height:inherit}
 .flow .fan.no-l{border-style:dashed;border-color:var(--line);color:var(--sub);font-size:.84rem}
 
 /* 表格 */
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px -2px 0}
+/* 左右各留 8px:第一欄的長讀音會比字寬,沒有這塊空間會被切掉 */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px -10px 0;padding:0 8px}
 table.tbl{border-collapse:collapse;width:100%;font-size:.9rem;min-width:min(280px,100%)}
 table.tbl th{font-size:.74rem;font-weight:800;color:var(--sub);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -488,6 +489,16 @@ html.sh-open{overflow:hidden}
 .rte li:last-child::before{display:none}
 .rtn{position:relative;z-index:1;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:4px solid var(--lcf);background:var(--card);color:var(--ink);font-style:normal;font-size:.78rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 .rth{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+/* 牆上的木牌菜單 */
+.fda{--fdw:#f1d29a;--fdw2:#e3bb78;--fdi:#38230f;--fdr:#8a5d2e;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.200rem,1fr));gap:15px 10px;margin-top:6px;padding-top:11px;border-top:4px solid var(--fdr);border-radius:2px}
+.fd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;padding:11px 7px 9px;border-radius:3px;background:linear-gradient(var(--fdw2),var(--fdw) 9px);color:var(--fdi);text-align:center;box-shadow:0 2px 3px rgba(60,30,0,.25)}
+.fd::before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:13px;margin-left:-1px;background:var(--fdr)}
+.fd.dr{--fdw:#cfe3d2;--fdw2:#adcbb2;--fdi:#143326}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fda{--fdw:#5d4226;--fdw2:#4a331b;--fdi:#fff0d6;--fdr:#9c7340}:root:not([data-theme="light"]) .fd.dr{--fdw:#2c5241;--fdw2:#214033;--fdi:#eafaf0}}
+:root[data-theme="dark"] .fda{--fdw:#5d4226;--fdw2:#4a331b;--fdi:#fff0d6;--fdr:#9c7340}:root[data-theme="dark"] .fd.dr{--fdw:#2c5241;--fdw2:#214033;--fdi:#eafaf0}
+.fd .jv{font-weight:800;color:inherit}
+.fd small{font-size:.8rem;color:inherit}
+.fd b.jv{font-size:.92rem;font-weight:700}
 .rts{padding:.22em 11px 0;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-weight:800}
 .rtb p{margin:3px 0 0;font-size:.9rem;line-height:1.6;color:var(--sub)}
 .rtj{display:flex;align-items:center;gap:8px;margin-top:3px;font-weight:700}
