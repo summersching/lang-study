@@ -62,7 +62,7 @@
       '<div class="pdq"><b>' + d.q + '</b><span>/ ' + ST.goal() + ' 題,' + (Math.floor(d.q / ST.goal() * 10 + 1e-6) > 0 ? Math.min(10, Math.floor(d.q / ST.goal() * 10 + 1e-6)) + ' 隻貓上車了' : '貓都在等你') + '</span></div>' +
       '<div class="pdg"><span class="lb">每天</span><div class="segc" id="goal" role="tablist" aria-label="每天練多久"></div></div></section>' +
       (did ? '<section class="card pdone"><span class="av">' + UI.FACE('fuku') + '</span><div><h3>今天該做的都做完了!</h3><p>想多練一點也可以,答對不會打亂複習的時間。</p><div class="tb"><button class="btn pri" type="button" data-a="again">' + IC('refresh') + '<span>再練一輪</span></button>' +
-        (BANK.fresh(1).length ? '<button class="btn" type="button" data-a="new">' + IC('cards') + '<span>再學 5 個新單字</span></button>' : '') + '</div></div></section>'
+        (BANK.fresh(1).length ? '<button class="btn" type="button" data-a="new">' + IC('cards') + '<span>再學 5 個新單字</span></button>' : '') + (KOGI.next() ? '<a class="btn" href="' + KOGI.href(KOGI.next().id) + '">' + IC('book') + '<span>讀講義第 ' + KOGI.next().no + ' 章</span></a>' : '') + '</div></div></section>'
         : '<section class="card"><h3>' + IC('target') + '這一輪練什麼</h3>' + list + '<div class="tb"><button class="btn pri" type="button" data-a="go">' + IC('play') + '<span>' + (d.q ? '繼續練習' : '開始練習') + '</span></button></div></section>') +
       '<section class="card howuse"><h3>' + IC('bulb') + '怎麼幫你記住</h3><ul><li>答對的題目,下次隔更久才出現:1 天 → 3 天 → 7 天 → 14 天</li><li>答錯就回到「明天再考」,同一輪最後還會再問一次</li><li>連續答對四次就算「熟了」,不再出現</li></ul></section>';
     UI.seg(document.getElementById('goal'), ST.GOALS.map(function (g) { return [g[0], g[1]]; }), ST.goal(), function (v) { ST.setGoal(+v); car(); paneToday(); });
@@ -161,7 +161,7 @@
         var x = BANK.info(id), y = S[id];
         return '<div class="wri" data-id="' + JP.esc(id) + '"><button class="wrh" type="button" data-a="open" aria-expanded="false"><span class="wrk">' + UI.chip(x.k, true) + '<span>' + Z('錯 ' + y.w + ' 次 · ' + ST.when(y.d)) + '</span></span><span class="wrq">' + R(x.t, { noTap: true }) + '</span></button><div class="wrb" hidden></div></div>';
       }).join('') + '</div>';
-    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'w', 'g', 'c', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
+    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'h', 'w', 'g', 'c', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
   }
   function answer(id) {
     var q = BANK.get(id, 'j2z'), a;

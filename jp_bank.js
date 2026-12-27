@@ -1,10 +1,10 @@
 /* jp_bank.js — 日文題庫:由「代號」做出一題 · v1(2026-12-23)
    ------------------------------------------------------------------
    今天的練習、錯題本、單字本都只記代號(jp_store.js),要考的時候才由這裡做出題目,內容改了題目也會跟著改。
-   代號:q:課程:題目id(課程測驗)· w:字典鍵(單字,自動出題)· n:種類:值(數字聽力)· d:日記:題目id(旅行日記)· k:假名(五十音)· s:…(拼音、連音、重音,見 jp_sound.js)· g:文法點:題目id(文法,見 jp_gram.js)· c:詞:形(變化題,見 jp_conj.js)
+   代號:q:課程:題目id(課程測驗)· w:字典鍵(單字,自動出題)· n:種類:值(數字聽力)· d:日記:題目id(旅行日記)· k:假名(五十音)· s:…(拼音、連音、重音,見 jp_sound.js)· g:文法點:題目id(文法,見 jp_gram.js)· c:詞:形(變化題,見 jp_conj.js)· h:章:題目id(講義,見 jp_kogi.js)
    BANK.get(代號, 型) 做出一題(內容已經拿掉的回傳 null)· BANK.info(代號) 清單上顯示的類別與文字
    BANK.daily() 今日一句 · BANK.numLevel() 數字聽力出哪一級
-   BANK.words() 可以學的單字(課程、日記)· BANK.fresh(n) 還沒學過的 n 個 · BANK.gloss(鍵) 簡短的中文
+   BANK.words() 可以學的單字(課程、日記、講義)· BANK.fresh(n) 還沒學過的 n 個 · BANK.gloss(鍵) 簡短的中文
    單字題有四型:j2z 看日文選中文 · listen 聽音選意思 · z2j 看中文選日文 · yomi 漢字選讀音;越熟越難(依複習次數換題型) */
 (function (root) {
   'use strict';
@@ -26,6 +26,7 @@
     }
     lessons().forEach(function (L) { (L.words || []).forEach(function (w) { add(w, '第 ' + L.no + ' 課 ' + L.t, '日文課.html?id=' + encodeURIComponent(L.id) + '#words'); }); });
     diary().forEach(function (d) { (d.words || []).forEach(function (w) { add(w, '旅行日記 ' + d.no, '日文日記.html?d=' + encodeURIComponent(d.id)); }); });
+    if (root.KOGI) root.KOGI.words().forEach(function (x) { if (WK[x.k] || !D()[x.k]) return; WK[x.k] = x; W.push(x); });   /* 講義的單字接在課程、日記後面 */
     return W;
   }
   function word(k) { words(); return WK[k] || null; }
@@ -121,6 +122,7 @@
     if (t === 's') return root.SOUND ? root.SOUND.q(id) : null;
     if (t === 'g') return root.GRAM ? root.GRAM.q(id) : null;
     if (t === 'c') return root.CONJ ? root.CONJ.q(id) : null;
+    if (t === 'h') return root.KOGI ? root.KOGI.q(id) : null;
     if (t === 'q' || t === 'd') {
       s = find(t === 'q' ? lessons() : diary(), a[1]); q = s && (find(s.quiz || [], a[2]) || (s.gram && find(s.gram.quiz, a[2])));
       return q ? copy(q, { id: id, kind: t, label: q.q }) : null;
@@ -149,7 +151,7 @@
     function pass(l) { return Object.keys(N).filter(function (k) { return k.split(':')[1] === String(l) && N[k] && N[k].b >= 8; }).length; }
     return pass(1) < 2 ? 1 : pass(2) < 2 ? 2 : 3;
   }
-  var KIND = { q: '課程', w: '單字', n: '數字', d: '日記', k: '五十音', s: '發音', g: '文法', c: '變化' };
+  var KIND = { q: '課程', w: '單字', n: '數字', d: '日記', k: '五十音', s: '發音', g: '文法', c: '變化', h: '講義' };
   function info(id) { var q = get(id, 'j2z'); return q ? { k: KIND[id.charAt(0)] || '', t: q.label, q: q } : null; }
 
   root.BANK = { daily: daily, numLevel: numLevel, get: get, info: info, words: words, word: word, fresh: fresh, gloss: gloss, types: types, shuffle: shuffle, KIND: KIND };

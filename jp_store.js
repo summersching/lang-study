@@ -4,7 +4,7 @@
    複習排程:答錯 → 隔 1 天再考;之後每答對一次,間隔變成 3、7、14 天;14 天那次也答對就「熟了」。又答錯就回到 1 天。
              還沒到期就先練:答對不會提早跳級,答錯會回到 1 天。
    連續天數:漏掉一天不歸零,連續兩天沒練才重算(壓力太大反而學不久)。
-   題目代號:q:課程:題號(課程測驗)· w:字典鍵(單字)· n:種類:值(數字聽力)· d:日記:題號(旅行日記)
+   題目代號:q:課程:題號(課程測驗)· w:字典鍵(單字)· n:種類:值(數字聽力)· d:日記:題號(旅行日記)· g:文法點:題號 · c:詞:形(變化)· k: s:(五十音、發音)· h:章:題號(講義)
    儲存(全部在手機裡,不上傳):
      lang_jp_log   { 日期: { q 題數, ok 答對, n 新學單字數, k: { 種類: [題數, 答對] } } }
      lang_jp_srs   { 代號: { a 加入日, b 連續答對幾次, d 下次日期, w 答錯次數, r 答對次數, l 最後一次, m 1=熟了 } }
@@ -91,7 +91,7 @@
 
   /* ---- 備份:只有語言學習自己的紀錄(lang_ 開頭),不含密碼、不含考照的紀錄 ---- */
   var KEY = /^lang_[a-z0-9_]{1,40}$/, SKIP = { lang_card: 1 };
-  var OBJ = { lang_jp_log: 1, lang_jp_srs: 1, lang_jp_star: 1, lang_jp_prog: 1, lang_jp_diary: 1, lang_jp_num: 1, lang_jp_role: 1, lang_jp_kana: 1, lang_jp_cards: 1 };
+  var OBJ = { lang_jp_log: 1, lang_jp_srs: 1, lang_jp_star: 1, lang_jp_prog: 1, lang_jp_diary: 1, lang_jp_num: 1, lang_jp_role: 1, lang_jp_kana: 1, lang_jp_cards: 1, lang_jp_gram: 1, lang_jp_kogi: 1 };
   function backup() {
     var o = {};
     try { for (var i = 0; i < root.localStorage.length; i++) { var k = root.localStorage.key(i); if (KEY.test(k) && !SKIP[k]) o[k] = root.localStorage.getItem(k); } } catch (e) { o = {}; }
@@ -111,7 +111,7 @@
     if (!p || !q || typeof p !== 'object' || typeof q !== 'object') return p;
     var r = Object.assign({}, p); Object.keys(q).forEach(function (f) { if (r[f] == null || (typeof r[f] === typeof q[f] && q[f] > r[f])) r[f] = q[f]; }); return r;
   }
-  var TOP = { lang_jp_num: 1, lang_jp_role: 1, lang_jp_kana: 1, lang_jp_diary: 1 };
+  var TOP = { lang_jp_num: 1, lang_jp_role: 1, lang_jp_kana: 1, lang_jp_diary: 1, lang_jp_gram: 1, lang_jp_kogi: 1 };
   function better(k, a, b) {   /* 合併同一種紀錄:a 手機上的、b 備份檔的 */
     var r = {}; [a, b].forEach(function (o) { Object.keys(o).forEach(function (x) { r[x] = 1; }); });
     Object.keys(r).forEach(function (x) {
@@ -120,7 +120,7 @@
       if (k === 'lang_jp_log') r[x] = (q.q || 0) > (p.q || 0) ? q : p;                     /* 同一天:題數多的那份 */
       else if (k === 'lang_jp_srs') r[x] = (q.l || '') > (p.l || '') ? q : p;              /* 同一題:比較新的那份 */
       else if (k === 'lang_jp_star') r[x] = p < q ? p : q;
-      else if (k === 'lang_jp_prog') { r[x] = { s: Object.assign({}, q.s, p.s) }; ['best', 'tot', 'last'].forEach(function (f) { var m = Math.max(p[f] || 0, q[f] || 0); if (m) r[x][f] = m; }); var st = p.stamp || q.stamp; if (st) r[x].stamp = st; }
+      else if (k === 'lang_jp_prog') { r[x] = { s: Object.assign({}, q.s, p.s) }; ['best', 'tot', 'last', 'gb', 'gt'].forEach(function (f) { var m = Math.max(p[f] || 0, q[f] || 0); if (m) r[x][f] = m; }); var st = p.stamp || q.stamp; if (st) r[x].stamp = st; }
       else if (k === 'lang_jp_cards') r[x] = Object.assign({}, q, p);                      /* 出示卡:手機上已經填的為準 */
       else r[x] = TOP[k] ? top(p, q) : p;
     });
@@ -136,7 +136,7 @@
     var keys = Object.keys(o.data).filter(function (k) { return KEY.test(k) && !SKIP[k] && typeof o.data[k] === 'string'; }), out = {};
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i], v = o.data[k];
-      if (OBJ[k]) {
+      if (OBJ[k] || /^\s*\{/.test(v)) {   /* 物件(包括以後新增的紀錄):解開來檢查;其他是短文字的設定 */
         var x; try { x = JSON.parse(v); } catch (e) { return { ok: false, msg: '備份檔有一部分壞掉了' }; }
         if (!x || typeof x !== 'object' || Array.isArray(x)) return { ok: false, msg: '備份檔有一部分壞掉了' };
         x = clean(x); out[k] = JSON.stringify(mode === 'replace' ? x : better(k, read(k), x));

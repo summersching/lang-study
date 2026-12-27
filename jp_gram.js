@@ -357,5 +357,6 @@
   function pic(n) { return PIC[n] && _ ? '<span class="gpi">' + _.svg('0 0 84 66', PIC[n](), 'gpv') + '</span>' : ''; }
 
   if (root.UI) { root.UI.FIG.train = train; root.UI.FIG.four = four; root.UI.FIG.dan = dan; root.UI.FIG.te = te; root.UI.FIG.fork = fork; root.UI.FIG.forms = forms; root.UI.FIG.pic = pics; root.UI.FIG.line = line; root.UI.FIG.sure = sure; root.UI.FIG.cells = cells; }
-  root.GRAM = { KEY: KEY, chapters: chapters, pts: pts, find: find, href: href, q: q, qs: qs, need: need, state: state, done: done, next: next, fresh: fresh, today: today, intro: intro, seen: seen, save: save, formula: formula, isJp: isJp, pieces: pieces, LAB: LAB, form: form, train: train, dan: dan, pic: pic, PICS: Object.keys(PIC) };
+  root.GRAM = { KEY: KEY, chapters: chapters, pts: pts, find: find, href: href, q: q, qs: qs, need: need, state: state, done: done, next: next, fresh: fresh, today: today, intro: intro, seen: seen, save: save, formula: formula, isJp: isJp, pieces: pieces, LAB: LAB, form: form, train: train, dan: dan, pic: pic, PICS: Object.keys(PIC), more: function (o) { Object.keys(o).forEach(function (k) { if (!PIC[k]) API_P.push(k); PIC[k] = o[k]; }); } };
+  var API_P = root.GRAM.PICS;
 })(typeof window !== 'undefined' ? window : globalThis);

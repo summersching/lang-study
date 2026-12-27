@@ -19,6 +19,7 @@
   --c-mint:#0e6656;--c-mint-bg:#cdeee6;--c-mint-f:#127564;
   --c-ink:#33313c;--c-ink-bg:#ece2ca;--c-ink-f:#2b2a35;
   --c-wine:#8a1f43;--c-wine-bg:#f8dbe5;--c-wine-f:#8f2147;
+  --c-lime:#4a6200;--c-lime-bg:#e9f3c4;--c-lime-f:#546e00;
   --lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f);
   --tag-diag:#2058b8;--tag-table:#8a5200;--tag-cmp:#6340b8;
   --ok:#17713e;--okbg:rgba(31,138,76,.12);--no:#b5362a;--nobg:rgba(192,69,58,.1);
@@ -27,12 +28,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --c-green:#6fd39b;--c-green-bg:#163a2a;--c-blue:#8fb8ff;--c-blue-bg:#1b3164;--c-red:#ff96a2;--c-red-bg:#45192c;
   --c-orange:#ffb46b;--c-orange-bg:#45280f;--c-purple:#b8b4ff;--c-purple-bg:#2c2a6e;--c-pink:#ff98c5;--c-pink-bg:#471a3c;
-  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;--c-mint:#74dcc6;--c-mint-bg:#17463d;--c-ink:#f0c75a;--c-ink-bg:#3b3527;--c-ink-f:#99382b;--c-wine:#ff9dbb;--c-wine-bg:#4a1730;
+  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;--c-mint:#74dcc6;--c-mint-bg:#17463d;--c-ink:#f0c75a;--c-ink-bg:#3b3527;--c-ink-f:#99382b;--c-wine:#ff9dbb;--c-wine-bg:#4a1730;--c-lime:#cbe272;--c-lime-bg:#303b12;
   --tag-diag:#8fb8ff;--tag-table:#f7c86e;--tag-cmp:#c3adff;--ok:#5fd28e;--okbg:rgba(95,210,142,.14);--no:#ff8f80;--nobg:rgba(255,143,128,.13);--focus:#5b8cff;--hl:rgba(255,196,0,.28)}}
 :root[data-theme="dark"]{
   --c-green:#6fd39b;--c-green-bg:#163a2a;--c-blue:#8fb8ff;--c-blue-bg:#1b3164;--c-red:#ff96a2;--c-red-bg:#45192c;
   --c-orange:#ffb46b;--c-orange-bg:#45280f;--c-purple:#b8b4ff;--c-purple-bg:#2c2a6e;--c-pink:#ff98c5;--c-pink-bg:#471a3c;
-  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;--c-mint:#74dcc6;--c-mint-bg:#17463d;--c-ink:#f0c75a;--c-ink-bg:#3b3527;--c-ink-f:#99382b;--c-wine:#ff9dbb;--c-wine-bg:#4a1730;
+  --c-yellow:#ffd35e;--c-yellow-bg:#43370f;--c-yellow-f:#5564c4;--c-brown:#ecb487;--c-brown-bg:#442a1a;--c-sky:#86cdf5;--c-sky-bg:#143a58;--c-steel:#b8c2de;--c-steel-bg:#2c3555;--c-mint:#74dcc6;--c-mint-bg:#17463d;--c-ink:#f0c75a;--c-ink-bg:#3b3527;--c-ink-f:#99382b;--c-wine:#ff9dbb;--c-wine-bg:#4a1730;--c-lime:#cbe272;--c-lime-bg:#303b12;
   --tag-diag:#8fb8ff;--tag-table:#f7c86e;--tag-cmp:#c3adff;--ok:#5fd28e;--okbg:rgba(95,210,142,.14);--no:#ff8f80;--nobg:rgba(255,143,128,.13);--focus:#5b8cff;--hl:rgba(255,196,0,.28)}
 body[data-lc=green]{--lc:var(--c-green);--lcb:var(--c-green-bg);--lcf:var(--c-green-f)}
 body[data-lc=blue]{--lc:var(--c-blue);--lcb:var(--c-blue-bg);--lcf:var(--c-blue-f)}
@@ -47,6 +48,7 @@ body[data-lc=steel]{--lc:var(--c-steel);--lcb:var(--c-steel-bg);--lcf:var(--c-st
 body[data-lc=mint]{--lc:var(--c-mint);--lcb:var(--c-mint-bg);--lcf:var(--c-mint-f)}
 body[data-lc=ink]{--lc:var(--c-ink);--lcb:var(--c-ink-bg);--lcf:var(--c-ink-f)}
 body[data-lc=wine]{--lc:var(--c-wine);--lcb:var(--c-wine-bg);--lcf:var(--c-wine-f)}
+body[data-lc=lime]{--lc:var(--c-lime);--lcb:var(--c-lime-bg);--lcf:var(--c-lime-f)}
 
 /* ---- 基本 ---- */
 *{box-sizing:border-box}
@@ -114,6 +116,7 @@ html[data-yomi=none] .jl{line-height:1.75}
 .jin .jl{line-height:2.25}
 html[data-yomi=none] .jin .jl{line-height:inherit}
 .jin{white-space:normal}
+.zt{font-family:"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}   /* 跟日文同一組的中文標點 */
 
 /* ---- 點讀小卡 ---- */
 .jpop{position:absolute;z-index:1000;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;
@@ -127,6 +130,7 @@ html[data-yomi=none] .jin .jl{line-height:inherit}
 .jpb b{color:var(--ink)}
 .jpm{margin-top:6px;font-weight:700}
 .jpp{margin-top:2px;font-size:.78rem;color:var(--sub)}
+.jqm{margin-right:.35em}   /* 句子中間的「?」「!」後面空一點(日文的寫法),兩邊的長讀音也不會黏在一起 */
 .jpnote{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:.82rem;color:var(--sub)}
 .jps{margin-top:9px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
 .jps svg{width:16px;height:16px}

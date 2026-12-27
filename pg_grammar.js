@@ -157,7 +157,7 @@
   }
 
   /* ================= 一個文法點 ================= */
-  var SEC = [['say', '說明'], ['eg', '例句'], ['use', '情境'], ['quiz', '考考看']], LOCK = 0;
+  var SEC = [['say', '說明'], ['eg', '例句'], ['use', '情境'], ['quiz', '考考看']], J;
   function useCard(u, i) {
     return '<section class="card ucard"><div class="us">' + UI.chip('情境 ' + (i + 1)) + ' ' + R(u.s) + '</div>' + (u.h ? '<div class="uh">提示:' + Z(u.h) + '</div>' : '') +
       '<div class="tb"><button class="btn" type="button" data-act="reveal">' + IC('check') + '<span>說好了,看答案</span></button></div><div class="ua" hidden><div class="eg-row"><div class="jv">' + H(u.a) + '</div>' + UI.sayBtn(u.a) + '</div><div class="zh">' + Z(u.z) + '</div>' +
@@ -170,10 +170,11 @@
     $('hTitle').classList.toggle('hasrt', /\{/.test(P.t));   /* 標題有讀音:上面多留一點位置 */
     $('hTitle').innerHTML = jt(P.t) + ' <span class="h1jp h1zh">' + Z(P.zh) + '</span>';
     $('hSub').innerHTML = '<span class="chip">第 ' + P.ch.no + ' 章</span> ' + lv(P) + ' ' + Z(P.ch.t);
-    /* 從課程(from=課程.分頁)、日記(from=d1)點過來的:返回回到那裡,看相關的文法點也不會忘記 */
+    /* 從課程(from=課程.分頁)、日記(from=d1)、講義(from=n501)點過來的:返回回到那裡,看相關的文法點也不會忘記 */
     var fm = /^([a-z][a-z0-9]*)(?:\.([a-z]+))?$/.exec(QS.get('from') || ''), fl = fm && (typeof JPLESSONS !== 'undefined' ? JPLESSONS : []).filter(function (l) { return l.id === fm[1]; })[0], fd = fm && /^d([1-9])$/.exec(fm[1]);
-    if (fl || fd) JP.from = fm[0];
-    if (fl) { UI.up('日文文法.html', '文法表'); UI.up('日文課.html?id=' + encodeURIComponent(fl.id) + '#' + (fm[2] || 'gram'), '第 ' + fl.no + ' 課'); } else if (fd) { UI.up('日文文法.html', '文法表'); UI.up('日文日記.html?d=' + fm[1] + '#tips', '日記第 ' + fd[1] + ' 篇'); } else UI.up('日文文法.html', '文法表');
+    var fk = fm && /^n[1-5](\d\d)$/.exec(fm[1]);   /* 從講義來(from=n501)*/
+    if (fl || fd || fk) JP.from = fm[0];
+    if (fl) { UI.up('日文文法.html', '文法表'); UI.up('日文課.html?id=' + encodeURIComponent(fl.id) + '#' + (fm[2] || 'gram'), '第 ' + fl.no + ' 課'); } else if (fk) { UI.up('日文文法.html', '文法表'); UI.up('日文講義.html?c=' + fm[1], '講義第 ' + Number(fk[1]) + ' 章'); } else if (fd) { UI.up('日文文法.html', '文法表'); UI.up('日文日記.html?d=' + fm[1] + '#tips', '日記第 ' + fd[1] + ' 篇'); } else UI.up('日文文法.html', '文法表');
     main.innerHTML = '<div id="s-say"></div>' + GRAM.intro(P, cf || ca ? '<a class="gmo" href="日文文法.html?' + (cf ? 'f=' + cf : 'w=' + encodeURIComponent(ca)) + '#conj">用變化機試試看' + IC('chevron') + '</a>' : '') + P.x.map(UI.extra).join('') +
       '<h2 class="sec" id="s-eg">例句<small>點喇叭聽、點字看意思</small></h2><div id="egp">' + tb([['play', 'play', '全部念一次'], ['voice', 'mic', '跟讀'], ['hz', 'eyeoff', '遮住中文'], ['hj', 'eyeoff', '遮住日文']]) +
       '<section class="card geg">' + P.eg.map(function (e) { return UI.eg(e); }).join('') + P.ng.map(function (e) { return UI.eg(e, true); }).join('') + UI.tip('ふく先生的技巧', P.tip) + '</section></div>' +
@@ -182,23 +183,7 @@
       (P.see.length ? '<div class="gsee"><span class="lb">相關的文法</span>' + P.see.map(function (id) { var p = GRAM.find(id); return p ? '<a href="' + GRAM.href(id) + '">' + jt(p.t) + '<small>' + Z(p.zh) + '</small></a>' : ''; }).join('') + '</div>' : '') +
       '<nav class="gnav" aria-label="前後文法點">' + (pv ? '<a' + (/\{/.test(pv.t) ? ' class="hasrt"' : '') + ' href="' + GRAM.href(pv.id) + '"><small>上一個</small>' + jnav(pv.t) + '</a>' : '<span></span>') + (nx ? '<a class="nx' + (/\{/.test(nx.t) ? ' hasrt' : '') + '" href="' + GRAM.href(nx.id) + '"><small>下一個</small>' + jnav(nx.t) + '</a>' : '') + '</nav>';
     GRAM.seen(P.id);
-    paint = UI.seg(tabs, SEC, cur = 'say', function (v) { jump(v, true); });
-    function byHash() { var h = location.hash.slice(1); if (SEC.some(function (s) { return s[0] === h; })) jump(h); }
-    if (location.hash) setTimeout(byHash, 60); window.addEventListener('hashchange', byHash);
-    var tick = 0;
-    window.addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(function () { tick = 0; spy(); }); }, { passive: true });
-  }
-  function jump(v, smooth) {
-    LOCK = Date.now() + (smooth ? 700 : 250); cur = v; paint(v);
-    var y = v === 'say' ? main.getBoundingClientRect().top + window.scrollY - bar.offsetHeight : $('s-' + v).getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 6;
-    window.scrollTo({ top: Math.max(0, v === 'say' && window.scrollY < y ? window.scrollY : y), behavior: smooth ? 'smooth' : 'auto' });
-  }
-  function spy() {
-    if (Date.now() < LOCK) return;
-    var b = bar.getBoundingClientRect().bottom + 40, v = 'say';
-    SEC.forEach(function (s) { var e = $('s-' + s[0]); if (e && e.getBoundingClientRect().top <= b) v = s[0]; });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) v = 'quiz';   /* 已經到底:最後一段 */
-    if (v !== cur) { cur = v; paint(v); }
+    J = UI.jumper(tabs, bar, function () { return SEC; }); J.draw(); if (location.hash) setTimeout(J.byHash, 60);
   }
   function pointQuiz() {
     halt(); var box = $('stepBox');
@@ -207,7 +192,7 @@
       box.innerHTML = '<section class="card qres"><div class="big">' + r.score + ' / ' + r.total + '</div><div class="msg">' + (ok ? (was ? '一樣厲害!' : '過關!這是第 ' + d.n + ' 個。') : '差一點點,看一下解說再來一次。') + '</div>' + (ok && window.ART ? '<div class="stamp-box">' + ART.stamp('過關', JP.today()).replace('class="stamp"', 'class="stamp new"') + '</div>' : '') +
         (r.wrong.length ? '<p class="muted" style="margin:0;font-size:.86rem">答錯的已經排進錯題本,明天再考。</p>' : '') + '<div class="acts">' + (ok && nx ? '<a class="btn pri" href="' + GRAM.href(nx.id) + '">' + '<span>下一個:' + Z(nx.zh) + '</span>' + IC('arrow') + '</a>' : '') + '<button class="btn' + (ok ? '' : ' pri') + '" type="button" data-act="go">' + IC('refresh') + '<span>再考一次</span></button></div></section>';
     } });
-    jump('quiz', true);
+    J.jump('quiz', true);
   }
 
   /* ================= 分頁、按鈕 ================= */

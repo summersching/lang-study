@@ -42,6 +42,7 @@
   function countK(k) { return (L.extras || []).filter(function (x) { return x.k === k; }).length; }
 
   /* ---- 各段 ---- */
+  function sumBtn() { return '<div class="tb" style="margin-bottom:0"><a class="btn" href="日文講義.html?l=' + encodeURIComponent(L.id) + '">' + IC('clipboard') + '<span>這一課的一頁整理</span></a></div>'; }   /* 講義:一頁看完要背的句子、文法、對方會問什麼 */
   function paneGoal() {
     var cast = (L.cast || ['natsu', 'haru', 'fuku']).map(function (w) {
       var o = WHO[w] || {};
@@ -54,7 +55,7 @@
     st.push((L.notes || []).length + ' 則冷知識', (L.quiz || []).length + ' 題測驗');
     return '<section class="card"><div class="cast">' + cast + '</div><p class="story">' + Z(L.story) + '</p></section>' +
       '<section class="card"><h3>' + IC('target') + '這課學完,你能…</h3><ul class="cando">' + L.cando.map(function (c) { return '<li>' + Z(c) + '</li>'; }).join('') + '</ul>' +
-      '<div class="stats">' + st.map(function (s) { return chip(s); }).join('') + '</div></section>' +
+      '<div class="stats">' + st.map(function (s) { return chip(s); }).join('') + '</div>' + sumBtn() + '</section>' +
       extrasAt('goal') +
       '<section class="card howuse"><h3>' + IC('bulb') + '怎麼用</h3><ul>' +
       '<li>點任何一個日文字:會念出來,並顯示讀音和意思(點讀)</li>' +
@@ -207,7 +208,7 @@
       (first ? '<p class="muted" style="margin:0">第一次完成,御朱印帳蓋章了!</p>' : '') +
       (r.wrong.length ? '<p class="muted" style="margin:0;font-size:.86rem">答錯的 ' + r.wrong.length + ' 題放進錯題本,明天會再考你一次。</p>' : '') +
       '<div class="acts">' + (r.wrong.length ? '<button class="btn pri" type="button" data-act="qwrong">' + IC('refresh') + '<span>錯的 ' + r.wrong.length + ' 題再練一次</span></button>' : '') +
-      '<button class="btn" type="button" data-act="qstart">' + IC('refresh') + '<span>全部重新測驗</span></button>' + roleBtn(!r.wrong.length) + '<a class="btn" href="日文.html">回日文首頁</a></div></section>';
+      '<button class="btn" type="button" data-act="qstart">' + IC('refresh') + '<span>全部重新測驗</span></button>' + roleBtn(!r.wrong.length) + '<a class="btn" href="日文講義.html?l=' + encodeURIComponent(L.id) + '">' + IC('clipboard') + '<span>一頁整理</span></a><a class="btn" href="日文.html">回日文首頁</a></div></section>';
   }
 
   /* ---- 開口練習的句子(跟讀、打分) ---- */

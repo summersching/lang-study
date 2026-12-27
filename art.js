@@ -1,6 +1,6 @@
 /* art.js — 角色頭像與印章(全部本站自己畫的 SVG,不用別人的圖)· v4(2026-12-25)
    ------------------------------------------------------------------
-   ART.face('natsu')  頭像:natsu 小夏、haru ハル、clerk 店員、eki 站務員、iza 居酒屋店員、furo 飯店櫃台、ann 廣播、fuku ふく先生(招財貓)
+   ART.face('natsu')  頭像:natsu 小夏、haru ハル、clerk 店員、eki 站務員、iza 居酒屋店員、furo 飯店櫃台、kan 美術館館員、ann 廣播、fuku ふく先生(招財貓)、megane めがね(講義的老師貓)
    ART.who            角色名字與介紹
    ART.stamp(字, 日期, 上排小字)  完成一課蓋的「御朱印」風格印章
    角色是原創的(名字也避開知名作品,例如招財貓不叫「ニャンコ先生」那類名字) */
@@ -47,8 +47,14 @@
     furo: S + '<defs><clipPath id="frA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#ffe7a6"/><g clip-path="url(#frA)"><circle cx="24.600" cy="9.800" r="5.200" fill="#3b2a22"/><path d="M8 50q0-13 16-13t16 13z" fill="#24365f"/><path d="M13 29C11.500 18 16 12.200 24 12.200S36.500 18 35 29z" fill="#3b2a22"/><path d="M20.500 36h7v5h-7z" fill="#e9c2a4"/><ellipse cx="24" cy="28.500" rx="9.900" ry="10.200" fill="#f6d5bc"/>' +
       '<path d="M13.900 27.200c1-7.700 5.500-11 10.800-10.800 5.200.200 8.700 4 9.400 10.800-4.200-1.700-8.900-4-12.400-6.900-1.500 3.200-4.200 5.500-7.800 6.900z" fill="#3b2a22"/><path d="M16.500 38.500l7.500 3.500 7.500-3.500 1 5-6.500 1.500 1 5h-6l1-5-6.500-1.500z" fill="#b02c56"/><path d="M34 43h5v2.400h-5z" fill="#ffd257"/>' +
       '<circle cx="20.200" cy="29.500" r="1.300" fill="#2b2a27"/><circle cx="27.800" cy="29.500" r="1.300" fill="#2b2a27"/><path d="M21 33.700q3 2.400 6 0" stroke="#a5523a" stroke-width="1.400" fill="none" stroke-linecap="round"/></g></svg>',
+    /* 美術館館員:灰綠色外套、別著小畫框名牌、耳邊夾一支鉛筆 */
+    kan: S + '<defs><clipPath id="knA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#e5dcf6"/><g clip-path="url(#knA)"><path d="M12.600 36V26c0-9 4.800-14.400 11.400-14.400S35.400 17 35.400 26v10z" fill="#4a3a52"/><path d="M8 50q0-12.500 16-12.500T40 50z" fill="#5d7f74"/><path d="M19 37.800l5 5.400 5-5.400" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><ellipse cx="24" cy="28" rx="9.800" ry="10.400" fill="#f3d1b4"/>' +
+      '<path d="M14 27.600c.2-8.200 4-13 10.200-13 5.900 0 9.600 4.600 9.800 13-2.800-2.700-4.600-5.200-5.500-8.200-3.500 4.200-8.300 7-14.500 8.200z" fill="#4a3a52"/><path d="M33.200 27.500l6-8.300" stroke="#f0a52a" stroke-width="2.200" stroke-linecap="round"/><path d="M39.200 19.200l.9-1.200" stroke="#2b2a27" stroke-width="1.600" stroke-linecap="round"/><path d="M29.500 43.600h6.500v4.200h-6.500z" fill="#fff" stroke="#c08a10" stroke-width="1.200"/>' +
+      '<circle cx="20.100" cy="29" r="1.300" fill="#2b2a27"/><circle cx="27.900" cy="29" r="1.300" fill="#2b2a27"/><circle cx="17.600" cy="32.200" r="1.600" fill="#f4a3a3" opacity=".7"/><circle cx="30.400" cy="32.200" r="1.600" fill="#f4a3a3" opacity=".7"/><path d="M21.600 33.600q2.400 1.900 4.800 0" stroke="#a5523a" stroke-width="1.400" fill="none" stroke-linecap="round"/></g></svg>',
     /* 車站廣播:喇叭 */
     ann: S + '<circle cx="24" cy="24" r="24" fill="#ffe9a8"/><path d="M11 20.500h6l12-7v21l-12-7h-6z" fill="#0f5c6e"/><path d="M14 27.500h5l2 8h-5z" fill="#0b3f4c"/><path d="M33 19q3 5 0 10M36.500 16q5 8 0 16" stroke="#875500" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>',
+    /* めがね:講義的老師貓(臉同教室車那一隻) */
+    megane: !window.CAR ? '' : S + '<circle cx="24" cy="24" r="24" fill="#e2efb4"/>' + CAR._.face('megane', 24, 27, .92) + '</svg>',
     /* ふく先生:會說話的招財貓,也是車長。臉和車頭裡那隻同一份(cars.js),加車長帽、紅項圈、金鈴鐺 */
     fuku: !window.CAR ? '' : S + '<defs><clipPath id="fkA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#ffe0c9"/><g clip-path="url(#fkA)">' +
       '<path d="M8 52q0-14 16-14t16 14z" fill="#fffdf8"/>' + CAR._.face('fuku', 24, 28, .86) +
@@ -62,6 +68,7 @@
     eki: { n: '站務員', d: '一天被問一百次「幾號月台」,還是笑咪咪' },
     iza: { n: '店員', d: '居酒屋的老闆,聲音很大,點什麼都記得住' },
     furo: { n: '櫃台', d: '海邊小飯店的櫃台,客人要什麼都找得到,除了鑰匙' },
+    kan: { n: '館員', d: '小美術館的館員,說話很輕,因為貓館長在睡覺' },
     ann: { n: '車站廣播', d: '' },
     fuku: { n: 'ふく先生', d: '會說話的招財貓,貓貓列車的車長,專門教你小技巧' }
   };

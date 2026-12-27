@@ -1,10 +1,10 @@
 /* jp_ui.js — 日文各頁共用的畫面元件 · v1(2026-12-24,從 jp_lesson.js 抽出來)
    ------------------------------------------------------------------
    UI.IC(圖示) · UI.FACE(角色頭像) · UI.chip(字, 灰色) · UI.sayBtn(標記, 小, 屬性) 喇叭
-   UI.eg([例句, 中譯]) 例 · UI.eg([反例, 原因], true) 反例 · UI.tip(標題, 內文) ふく先生的技巧框
+   UI.eg([例句, 中譯]) 例 · UI.eg([反例, 原因], true) 反例 · UI.tip(標題, 內文, 誰) 技巧框(預設 ふく先生)
    UI.extra(x) 圖解 / 表格 / 比較(格式見 jp_lessons.js 的 extras) · UI.tag(圖解|表格|比較)
    UI.seg(元素, [[值, 文字]], 目前的值, 換了之後) 分段按鈕(.segc),回傳可以改選取狀態的函式
-   UI.play(按鈕, [{ el, text, pitch, voice }]) 連續播放,念到哪一句就標出來 · UI.stop() 停止 · UI.playing(按鈕)
+   UI.play(按鈕, [{ el, text, pitch, voice, lang }]) 連續播放,念到哪一句就標出來 · UI.stop() 停止 · UI.playing(按鈕)
    UI.top() 換段落後回到內容開頭 · UI.step(步驟列) 目前這一步捲進畫面
    UI.mask(按鈕, 區塊) 遮住中文(data-act=hz)/ 遮住日文(hj)
    UI.voice([{ j, z, cue, alt, el }], 模式) 打開開口練習(jp_voice.js),從畫面上看得到的那一句開始
@@ -16,7 +16,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
   function FACE(w) { return window.ART ? ART.face(w) : ''; }
-  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04, iza: 0.86, furo: 1.16 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0, iza: 1, furo: 1 };
+  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04, iza: 0.86, furo: 1.16, kan: 1.02 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0, iza: 1, furo: 1, kan: 0 };
 
   /* ---- 小零件 ---- */
   function chip(t, gray) { return '<span class="chip' + (gray ? ' gray' : '') + '">' + Z(t) + '</span>'; }
@@ -27,7 +27,7 @@
     if (ng) return '<div class="egline ng"><div class="eg-row"><span class="egb no">反例</span><div class="jv">' + H(e[0], { noRo: true }) + '</div></div><div class="ngx">' + R(e[1]) + '</div></div>';
     return '<div class="egline"><div class="eg-row"><span class="egb">例</span><div class="jv">' + H(e[0]) + '</div>' + sayBtn(e[0], true) + '</div><div class="zh">' + Z(e[1]) + '</div></div>';
   }
-  function tipBox(title, text) { return '<div class="tipbox"><span class="tav">' + FACE('fuku') + '</span><div><div class="tt">' + Z(title) + '</div><p>' + R(text) + '</p></div></div>'; }
+  function tipBox(title, text, who) { return '<div class="tipbox"><span class="tav">' + FACE(who || 'fuku') + '</span><div><div class="tt">' + Z(title) + '</div><p>' + R(text) + '</p></div></div>'; }
   function color(c) { return '--lc:var(--c-' + c + ');--lcb:var(--c-' + c + '-bg);--lcf:var(--c-' + c + '-f)'; }
 
   /* ---- 圖解 / 表格 / 比較 ---- */
@@ -138,7 +138,7 @@
       var it = items[i++], moved = false;
       it.el.classList.add('playing'); inView(it.el);
       function next() { if (moved || st.stop) return; moved = true; clearTimeout(st.t); st.t = setTimeout(step, 450); }
-      var ok = JP.say(it.text, { pitch: it.pitch, voice: it.voice, onend: next });
+      var ok = JP.say(it.text, { pitch: it.pitch, voice: it.voice, lang: it.lang, onend: next });
       /* 保險:有些手機不會通知「念完了」,就依句子長度估計時間再往下 */
       st.t = setTimeout(next, ok ? Math.max(1800, it.text.length * 300 / JP.rate()) + 1200 : 700);
     }
@@ -173,6 +173,31 @@
     var m = document.getElementById('main'), bar = document.querySelector('body>.bar'); if (!m) return;
     var y = m.getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0);
     if (window.scrollY > y) window.scrollTo(0, y);
+  }
+
+  /* ---- 長頁面的分頁列(講義、文法點共用):按了捲到那一段,段落的 id 是「s-代號」;自己往下捲時,亮的那一格跟著換。
+          自動捲動的時候先不換(頁面很長,會一路亮過去),停下來或手指碰到畫面才恢復。secs() 傳回 [[代號, 名稱]…] ---- */
+  function jumper(tabs, bar, secs) {
+    var cur = '', paint, hold = false, ht = 0, tick = 0;
+    function sec(v) { return document.getElementById('s-' + v); }
+    function free() { hold = false; }
+    function wait(ms) { hold = true; clearTimeout(ht); ht = setTimeout(free, ms); }
+    function jump(v, smooth) {
+      var first = v === secs()[0][0], y = (first ? document.getElementById('main') : sec(v)).getBoundingClientRect().top + window.scrollY - bar.offsetHeight - (first ? 0 : 6);
+      cur = v; paint(v); wait(smooth ? 600 : 250);
+      window.scrollTo({ top: Math.max(0, first && window.scrollY < y ? window.scrollY : y), behavior: smooth ? 'smooth' : 'auto' });
+    }
+    function spy() {
+      var b = bar.getBoundingClientRect().bottom + 40, S = secs(), v = S[0][0];
+      S.forEach(function (s) { var e = sec(s[0]); if (e && e.getBoundingClientRect().top <= b) v = s[0]; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) v = S[S.length - 1][0];   /* 已經到底:最後一段 */
+      if (v !== cur) { cur = v; paint(v); }
+    }
+    function byHash() { var h = location.hash.slice(1); if (secs().some(function (s) { return s[0] === h; })) jump(h); }
+    window.addEventListener('scroll', function () { if (hold) return wait(200); if (!tick) tick = requestAnimationFrame(function () { tick = 0; if (!hold) spy(); }); }, { passive: true });
+    ['touchstart', 'wheel'].forEach(function (n) { window.addEventListener(n, free, { passive: true }); });
+    window.addEventListener('hashchange', byHash);
+    return { jump: jump, byHash: byHash, draw: function () { cur = secs()[0][0]; paint = seg(tabs, secs(), cur, function (v) { jump(v, true); }); } };
   }
 
   /* 步驟列:把目前這一步捲進畫面 */
@@ -216,6 +241,6 @@
     if (u) { var a = document.createElement('a'); a.className = 'u1'; a.href = href; a.innerHTML = JP.zh(name); u.className = ''; n.insertBefore(a, u); }
   }
 
-  window.UI = { up: up, keep: keep, IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
+  window.UI = { jumper: jumper, up: up, keep: keep, IC: IC, FACE: FACE, PITCH: PITCH, VOICE_OF: VOICE_OF, chip: chip, sayBtn: sayBtn, eg: egLine, tip: tipBox, tag: tagHtml, extra: extraHtml, FIG: FIG, table: tableHtml, color: color,
     play: playSeq, stop: stopPlay, playing: function (b) { return !!PLAY && (!b || PLAY.btn === b); }, seg: seg, top: toTop, step: centerStep, mask: mask, voice: voice, all: $$ };
 })();

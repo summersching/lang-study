@@ -11,7 +11,7 @@
    功能:
      JP.parse(標記) 詞的陣列 · JP.html(標記, 選項) 畫面用的 HTML · JP.rich(中文混日文) · JP.plain(標記) 朗讀用的純文字
      JP.romaji(假名) 羅馬拼音(長音寫成 ou、ii,例:おとうさん → otousan;助詞は/を/へ 依字典寫成 wa/o/e)
-     JP.say(文字, {pitch, voice, rate, onstart, onend}) 用手機內建日文語音念(語速看設定)· JP.stop() 停止
+     JP.say(文字, {pitch, voice, rate, onstart, onend, lang 不寫=日文、zh-TW=中文}) 用手機內建日文語音念(語速看設定)· JP.stop() 停止
      JP.warm() 在按鈕的點擊裡先叫醒語音(iPhone 規定第一次發音要在點擊當下)· JP.mk(字典鍵) 做出帶讀音的標記
      點讀:點 .jw(可點的詞)→ 小卡(讀音、羅馬拼音、中文、詞性、原形、加入單字本、漢字小卡)並念出來
      讀音顯示:html[data-yomi] = kana 漢字上標假名(預設)/ roma 再加羅馬拼音 / none 不標(點了才看)
@@ -171,7 +171,7 @@
     var toks = parse(m), D = dict();
     /* 一個詞連同前面的開括號、後面的標點包成一組(.ju 不換行),括號、句號才不會落單在行首或行尾;
        助詞、です 這種短的跟前面的詞同一組(日文照「文節」換行),行首才不會是「を」「に」 */
-    var units = [], arrow = {}, open = o.q ? '<span class="jpn">「</span>' : '', len = 0, top = 8, pz = 0, edAt = -1;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少 */
+    var units = [], arrow = {}, open = (o.hd ? '<span class="zt">' + esc(o.hd) + '</span>' : '') + (o.q ? '<span class="jpn">「</span>' : ''), len = 0, top = 8, pz = 0, edAt = -1;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少 */
     if (o.ed) toks.forEach(function (t, ti) { if (t.t === 'w' && t.s.slice(-o.ed.length) === o.ed) edAt = ti; });   /* o.ed:要標主色的詞尾(最後一個用它結尾的詞) */
     toks.forEach(function (t, ti) {
       var piece = '', oz = 0;
@@ -191,7 +191,7 @@
       }
       if (!(t.t === 'punct' && /^[」』))]+$/.test(t.s))) len = 0; pz = 0;   /* 」後面的助詞也跟著(「大丈夫です」の) */
       if (t.t === 'punct') {
-        var ph = '<span class="jpn' + (t.s === '→' ? ' jar' : '') + '">' + esc(t.s) + '</span>';
+        var ph = '<span class="jpn' + (t.s === '→' ? ' jar' : /^[?!?!]+$/.test(t.s) && toks[ti + 1] && toks[ti + 1].t === 'w' ? ' jqm' : '') + '">' + esc(t.s) + '</span>';
         if (/^[「『((〔【]+$/.test(t.s)) { open += ph; return; }
         if (units.length && /^[」』))〕】、。,.!?!?…~〜ー]+$/.test(t.s)) { units[units.length - 1] += ph; return; }
         if (t.s === '→') arrow[units.length] = 1;
@@ -202,6 +202,7 @@
     });
     if (open) units.push(open);
     if (o.q) { if (units.length) units[units.length - 1] += '<span class="jpn">」</span>'; else units.push('<span class="jpn">」</span>'); }
+    if (o.tl) { if (units.length) units[units.length - 1] += '<span class="zt">' + esc(o.tl) + '</span>'; else units.push('<span class="zt">' + esc(o.tl) + '</span>'); }   /* 中文裡緊接在後面的「、。)」 */
     /* 「問句 → 回答」:問句一組、從 → 開始一組(.jans),一行放不下時整段回答換到下一行,問句不會被切開 */
     var ans = Object.keys(arrow).length > 0 && !arrow[0], h = (ans ? '<span class="jans">' : '') + units.map(function (u, i) {
       var pre = arrow[i] ? (ans ? '</span>' : '') + '<span class="jans">' : '';
@@ -227,15 +228,22 @@
      前後已經有「」的不再加 */
   function rich(text, o) {
     o = o || {};
-    var parts = String(text == null ? '' : text).split(/(〔[^〕]*〕)/);
+    var parts = String(text == null ? '' : text).split(/(〔[^〕]*〕)/), orig = parts.slice(), hd = {}, tl = {};
+    /* 〔〕前面的開括號、後面的標點跟日文放在同一組,行首才不會是「、」、行尾才不會是「(」 */
+    parts.forEach(function (p, i) {
+      if (!/^〔[^〕]*〕$/.test(p)) return;
+      var a = /[「『((]$/.exec(parts[i - 1] || ''), b = /^[、,。.;;::!!??))」』…]+/.exec(parts[i + 1] || '');
+      if (a) { hd[i] = a[0]; parts[i - 1] = parts[i - 1].slice(0, -1); }
+      if (b) { tl[i] = b[0]; parts[i + 1] = parts[i + 1].slice(b[0].length); }
+    });
     return parts.map(function (part, i) {
       if (/^〔[^〕]*〕$/.test(part)) {
         var m = part.slice(1, -1), toks = parse(m), words = toks.filter(function (t) { return t.t === 'w'; }).length;
         var last = toks[toks.length - 1], sent = !!(last && last.t === 'punct' && /^[。?!?!]$/.test(last.s));
-        var prev = parts[i - 1] || '', next = parts[i + 1] || '';
+        var prev = orig[i - 1] || '', next = orig[i + 1] || '';
         var quoted = /「$/.test(prev) || /^」/.test(next);
         if (sent && !quoted) m = m.replace(/\s*[。?!?!]\s*$/, '');
-        return '<span class="jin">' + html(m, { inline: true, noRt: o.noRt, noTap: o.noTap, q: (sent || words > 1) && !quoted }) + '</span>';
+        return '<span class="jin">' + html(m, { inline: true, noRt: o.noRt, noTap: o.noTap, q: (sent || words > 1) && !quoted, hd: hd[i], tl: tl[i] }) + '</span>';
       }
       return o.nb && part.indexOf('**') < 0 ? (part.match(NBS) || []).map(function (x) { return x.length <= o.nb ? '<span class="nb">' + zh(x) + '</span>' : zh(x); }).join('') : zh(part);
     }).join('').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');   /* 接好才換粗體:**〔…〕** 也可以 */
@@ -325,6 +333,10 @@
     loadVoices();
     try { root.speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {}
   }
+  function zhVoice() {
+    var a = []; try { a = root.speechSynthesis.getVoices(); } catch (e) {}
+    return a.filter(function (v) { return /^zh[-_](TW|Hant)/i.test(v.lang || '') && v.localService; })[0] || a.filter(function (v) { return /^zh[-_](TW|Hant)/i.test(v.lang || ''); })[0] || a.filter(function (v) { return /^(zh|cmn)/i.test(v.lang || ''); })[0] || null;
+  }
   function say(text, o) {
     o = o || {};
     text = String(text == null ? '' : text).replace(/[#＿_]/g, '').trim();
@@ -337,9 +349,10 @@
       if (busy) root.speechSynthesis.cancel();
       if (Date.now() - STOPT < 80) busy = true;   /* 剛按過停止,也隔一下再念 */
       var u = UTT = new SpeechSynthesisUtterance(text);
-      u.lang = 'ja-JP'; u.rate = o.rate || rate(); u.pitch = o.pitch || 1;
+      u.lang = o.lang || 'ja-JP'; u.rate = o.rate || (o.lang ? 1 : rate()); u.pitch = o.pitch || 1;
       var n = VOICES.length ? 0 : loadVoices();
-      if (VOICES.length) u.voice = VOICES[(o.voice || 0) % VOICES.length];
+      if (o.lang) { var zv = zhVoice(); if (zv) u.voice = zv; }   /* 講義的「連中文一起念」 */
+      else if (VOICES.length) u.voice = VOICES[(o.voice || 0) % VOICES.length];
       if (o.onstart) u.onstart = o.onstart;
       if (o.onend) { var done = false, fin = function () { if (done) return; done = true; o.onend(); }; u.onend = fin; u.onerror = fin; }
       if (busy) SAYT = setTimeout(function () { root.speechSynthesis.speak(u); }, 80); else root.speechSynthesis.speak(u);
