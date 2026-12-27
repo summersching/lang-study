@@ -97,7 +97,7 @@
     if (a.x) {   /* 不該說的話:對方歪頭,再選一次 */
       mark(b, false); b.disabled = true;
       if (first) ST.add('r', false);
-      document.getElementById('rfb').innerHTML = '<div class="qfb no"><span class="tav av">' + FACE(W) + '</span><div style="flex:1;min-width:0"><div class="qr">' + Z(P.who) + '歪著頭…</div><p>你說的是「' + Z(a.z) + '」' + Z(a.x) + '</p><p><b>再選一次。</b></p></div></div>';
+      document.getElementById('rfb').innerHTML = '<div class="qfb no"><span class="tav av">' + FACE(W) + '</span><div style="flex:1;min-width:0"><div class="qr">' + Z(P.who) + '歪著頭…</div><p>你說的是「' + Z(a.z) + '」' + JP.rich(a.x) + '</p><p><b>再選一次。</b></p></div></div>';
       seeFb(); me(a.j); return;
     }
     var ok = a.g === x.goal.g; x.ok = ok; x.did = a.g; x.said = a; x.opened = x.zh = true;
@@ -154,7 +154,7 @@
     var price = G.steps.filter(function (x) { return x.v; })[0];
     main.innerHTML = '<section class="card rres"><div class="receipt"><div class="rch jv">' + H(P.slip, { noTap: true, noRo: true }) + '</div><div class="rcd">' + JP.today() + '</div><ul>' + G.steps.filter(function (x) { return !x.v; }).map(function (x) {
         var ok = x.ok; return '<li class="' + (ok ? 'ok' : 'no') + '"><span>' + Z(x.s.got[x.did]) + '</span><b>' + (ok ? '✓' : '✗') + '</b>' + (ok ? '' : '<small>' + Z('想要「' + x.goal.t + '」。' + (x.s.miss[x.did] || '')) + '</small>') + '</li>'; }).join('') + '</ul>' +
-        (price ? '<div class="rsum"><span><span lang="ja">合計</span>' + (price.ok ? '' : '(聽錯了)') + '</span><b>¥' + NUM.comma(price.v) + '</b></div>' : '') + '<div class="rby" lang="ja">ありがとうございました</div></div>' +
+        (price ? '<div class="rsum"><span><span lang="ja">合計</span>' + (price.ok ? '' : '(聽錯了)') + '</span><b>¥' + NUM.comma(price.v) + '</b></div>' : '') + '<div class="rby" lang="ja">' + JP.esc(P.thx || 'ありがとうございました') + '</div></div>' +
       '<div class="qres" style="padding:12px 0 0"><div class="rlab">第一次就說對</div><div class="big">' + G.right + ' / ' + n + '</div><div class="msg">' + (all ? '任務全部完成!' + P.win : G.right >= n - 2 ? '很棒!再一次就全對了。' : '沒關係,多玩幾次就會自然說出口。') + '</div>' +
       '<div class="acts"><button class="btn pri" type="button" data-a="deal">' + IC('refresh') + '<span>再玩一次(換任務)</span></button><a class="btn" href="日文課.html?id=' + encodeURIComponent(L.id) + '#pats">' + IC('book') + '<span>複習第 ' + L.no + ' 課</span></a></div></div></section>' +
       '<div class="sec">剛才的對話</div><div class="tb"><button class="btn" type="button" data-a="play">' + IC('play') + '<span>整段再聽一次</span></button><button class="btn" type="button" data-a="voice">' + IC('mic') + '<span>跟讀</span></button><button class="btn" type="button" data-act="hz" data-a="mask" aria-pressed="false">' + IC('eyeoff') + '<span>遮住中文</span></button></div>' +

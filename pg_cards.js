@@ -33,7 +33,7 @@
   function one(x) {
     var f = fill(x), more = '';
     if (x.pick) more = '<div class="segc cseg" role="group" aria-label="選一個">' + x.pick.map(function (p, i) { return '<button class="' + (i === pickOf(x) ? 'on' : '') + '" type="button" data-p="' + i + '" aria-pressed="' + (i === pickOf(x)) + '">' + Z(p[0]) + '</button>'; }).join('') + '</div>';
-    if (x.multi) more = '<div class="tb" style="margin:8px 0 0"><button class="btn" type="button" data-a="multi">' + IC('check') + '<span>' + (multiOf(x).length ? '改選(已選 ' + multiOf(x).length + ' 種)' : '選過敏的食物') + '</span></button></div>';
+    if (x.multi) more = '<div class="tb" style="margin:8px 0 0"><button class="btn" type="button" data-a="multi">' + IC('check') + '<span>' + (multiOf(x).length ? '改選(已選 ' + multiOf(x).length + ' 種)' : (x.mb ? Z(x.mb) : '選過敏的食物')) + '</span></button></div>';
     if (x.slot === 'place') more = '<label class="cin"><span>地名(打漢字最好,例:浅草、東京駅)</span><input type="text" maxlength="60" autocomplete="off" value="' + esc(placeOf(x)) + '" placeholder="要去的地方"></label>';
     if (x.slot === 'stay') more = '<div class="cst">' + (S.stay.n || S.stay.a ? '<b>' + esc(S.stay.n || '') + '</b><span>' + esc(S.stay.a || '') + '</span>' : '<span>還沒填飯店名稱和地址</span>') + '<button class="stq" type="button" data-a="stay">' + (S.stay.n || S.stay.a ? '修改' : '填寫') + '</button></div>';
     return '<section class="card ccard" data-id="' + x.id + '"><div class="ctop"><button class="cgo" type="button" data-a="show"><span class="cz">' + Z(f.z) + '</span><span class="cj jv">' + jhtml(f, { noTap: true }) + '</span></button><button class="say sm" type="button" data-a="say" aria-label="念出來">' + IC('speaker') + '</button></div>' +
@@ -44,7 +44,7 @@
       '<p class="xnote">點號碼會打開手機的撥號畫面,按下通話才會撥出去。</p><p class="xnote">護照遺失、需要台灣政府協助:看<a href="https://www.roc-taiwan.org/jp/" target="_blank" rel="noopener">台北駐日經濟文化代表處官網</a>(電話以官網為準)。</p></section>';
   }
   function pane() {
-    main.innerHTML = '<p class="lead">點一張變成大字。先說' + R('〔すみません 。〕') + '再給對方看。</p>' + (C.k === 'sos' ? sos() : '') + C.list.map(one).join('');
+    main.innerHTML = '<p class="lead">點一張變成大字。先說' + R('〔すみません 。〕') + '再給對方看。</p>' + (C.n ? '<p class="cwn">' + R(C.n) + '</p>' : '') + (C.k === 'sos' ? sos() : '') + C.list.map(one).join('');
   }
   function redraw(x) { var el = main.querySelector('.ccard[data-id="' + x.id + '"]'), t = document.createElement('div'); t.innerHTML = one(x); el.parentNode.replaceChild(t.firstChild, el); }
 
@@ -72,11 +72,11 @@
     } catch (e) {}
   }
 
-  /* ---- 選過敏的食物(複選) ---- */
+  /* ---- 複選:過敏的食物、症狀 ---- */
   function choose(x) {
     var on = multiOf(x);
-    var el = JP.sheet({ title: '選過敏的食物(可以選很多個)', html: '<p class="cwn">' + R(x.warn) + '</p><div class="cpk m">' + x.multi.map(function (o, i) { return '<button class="cop' + (on.indexOf(i) >= 0 ? ' on' : '') + '" type="button" data-m="' + i + '" aria-pressed="' + (on.indexOf(i) >= 0) + '">' + Z(o[0]) + '</button>'; }).join('') + '</div>' +
-      '<p class="xnote">前 9 個是日本規定包裝食品一定要標示的,後面 20 個是建議標示的。餐廳的菜單不一定會標。</p><div class="tb cbb"><button class="btn" type="button" data-m="clear"><span>全部取消</span></button><button class="btn pri" type="button" data-m="ok"' + (on.length ? '' : ' disabled') + '>' + IC('phone') + '<span>給店員看</span></button></div>' });
+    var el = JP.sheet({ title: x.mt || '選過敏的食物(可以選很多個)', html: '<p class="cwn">' + R(x.warn) + '</p><div class="cpk m">' + x.multi.map(function (o, i) { return '<button class="cop' + (on.indexOf(i) >= 0 ? ' on' : '') + '" type="button" data-m="' + i + '" aria-pressed="' + (on.indexOf(i) >= 0) + '">' + Z(o[0]) + '</button>'; }).join('') + '</div>' +
+      '<p class="xnote">' + (x.mn ? R(x.mn) : '前 9 個是日本規定包裝食品一定要標示的,後面 20 個是建議標示的。餐廳的菜單不一定會標。') + '</p><div class="tb cbb"><button class="btn" type="button" data-m="clear"><span>全部取消</span></button><button class="btn pri" type="button" data-m="ok"' + (on.length ? '' : ' disabled') + '>' + IC('phone') + '<span>' + (x.mk || '給店員看') + '</span></button></div>' });
     el.onclick = function (ev) {
       var b = ev.target.closest('[data-m]'); if (!b || b.disabled) return; var v = b.getAttribute('data-m');
       if (v === 'ok') { redraw(x); show(x); return; }

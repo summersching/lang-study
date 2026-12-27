@@ -6,6 +6,7 @@
      v2 (2026-09-29) 加入新版偵測 + 更新提示 toast
      v3 (2026-12-27,語言學習) 改成直接問 sw.js「你是第幾版」,比這一頁新才提示。
         原本是等「正在安裝」的通知:瀏覽器在頁面載好之前就開始抓新版時會漏掉,有時又太早跳,按了還是舊版
+     v4 (2026-12-27,語言學習) 新版正在下載或等著換過去時,不再叫舊版補檔:舊版一有事做,新版就要多等 30 秒
 */
 (function(){
   if(!('serviceWorker' in navigator))return;
@@ -50,7 +51,7 @@
   window.addEventListener('load',function(){
     ask();
     navigator.serviceWorker.register('sw.js').then(function(){
-      navigator.serviceWorker.ready.then(function(r){ if(r.active) r.active.postMessage({type:'heal'}); }).catch(function(){});
+      navigator.serviceWorker.ready.then(function(r){ if(r.active&&!r.installing&&!r.waiting) r.active.postMessage({type:'heal'}); }).catch(function(){});
     }).catch(function(){});
   });
 })();

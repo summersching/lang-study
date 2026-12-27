@@ -1,4 +1,4 @@
-/* kogi.css — 日文講義的樣式(目錄、一章、講義才有的圖、列印)· v1(2026-12-27)
+/* kogi.css — 日文講義的樣式(目錄、一章、列印;圖的樣式在 gram.css)· v1(2026-12-27)
    ------------------------------------------------------------------
    放在 gram.css 後面;顏色用 lang.css 的變數,卡片形狀(線圈筆記本)在 neko_base.css 的 body[data-car=school] */
 
@@ -86,73 +86,6 @@ body main .card.kmn::before,body main .card.kmn::after{display:none}
 .ka1>.zh{margin-left:calc(3.276rem + 8px);font-size:.86rem;color:var(--sub)}
 .ka2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;margin:3px 0 0 calc(3.276rem + 8px);padding:2px 10px;border-left:3px solid var(--lcb)}
 .ka2 .zh{font-size:.82rem;color:var(--sub)}
-
-/* ---- 圖:有編號的圖 ---- */
-.kmp{display:block;width:100%;height:auto;border-radius:14px}
-.kpin{cursor:pointer}
-.kpin circle{fill:#fff;stroke:#1c2447;stroke-width:1.600}
-.kpin text{fill:#1c2447;font-family:system-ui,sans-serif}
-.kpin.on circle{fill:var(--lcf);stroke:#fff}
-.kpin.on text{fill:#fff}
-.kml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.200rem),1fr));gap:6px;margin-top:9px}
-.kmb{display:flex;align-items:center;gap:8px;min-width:0;min-height:46px;padding:3px 8px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.kmb>i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--lcb);color:var(--lc);font-style:normal;font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center}
-.kmb>span{min-width:0}
-.kmb .jv{font-weight:700}
-.kmb small{display:block;font-size:.78rem;color:var(--sub);line-height:1.35}
-.kmb.on{border-color:var(--focus)}
-.kmb.on>i{background:var(--lcf);color:#fff}
-/* 七曜 */
-.kwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-@media(max-width:559px){.kwk{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.kwk button,.kclk button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:7px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.kwi{width:38px;height:38px}
-.kwk .jv{font-size:1.24rem;font-weight:800}
-.kwk b{font-size:.78rem}
-.kwk small,.kclk small{font-size:.74rem;color:var(--sub);line-height:1.3}
-/* 月曆 */
-.kcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.kcal button{min-height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
-.kcal .od{background:var(--c-orange-bg);color:var(--c-orange);border-color:transparent;font-weight:800}
-.kcal .on{outline:1px solid var(--focus);border-color:var(--focus)}
-.kcr{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:10px 0 0;font-weight:800}
-.kcr b{font-size:1.5rem;color:var(--lc);font-variant-numeric:tabular-nums}
-.kcr span{font-size:1.25rem}
-.kcr small{font-size:.78rem;color:var(--sub)}
-/* 一天的時間軸 */
-.kday{list-style:none;margin:2px 0;padding:0}
-.kday li{position:relative;display:flex;gap:12px;padding:0 0 13px}
-.kday li:last-child{padding-bottom:0}
-.kday li:not(:last-child)::before{content:"";position:absolute;left:21px;top:46px;bottom:-2px;width:3px;border-radius:2px;background:var(--line)}
-.kdi{flex:none;width:44px;height:44px}
-.kday li>div{flex:1;min-width:0}
-.kday small{font-size:.76rem;font-weight:800;color:var(--lc)}
-.kday .gpj .jv{font-weight:700}
-.kday .zh{display:block;font-size:.86rem;color:var(--sub)}
-/* 家人 */
-.kfam{text-align:center}
-.kfl{display:flex;justify-content:center;gap:14px;margin:0 0 8px;font-size:.8rem;font-weight:800}
-.kfl span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
-.kfl .a::before{background:var(--c-blue-bg);box-shadow:inset 0 0 0 1.500px var(--c-blue)}
-.kfl .b::before{background:var(--c-orange-bg);box-shadow:inset 0 0 0 1.500px var(--c-orange)}
-.kfr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
-.kfn{flex:1 1 7.200rem;max-width:10rem;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
-.kfn .cface{width:46px;height:46px}
-.kfn small{font-size:.8rem;font-weight:700;color:var(--sub)}
-.kfn button{width:100%;min-height:44px;padding:5px 4px 2px;border:0;border-radius:10px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
-.kfn .a{background:var(--c-blue-bg)} .kfn .b{background:var(--c-orange-bg)}
-/* 四季 */
-.ksea{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.ksea>div{border:1px solid var(--line);border-radius:13px;overflow:hidden;padding-bottom:8px;background:var(--card);min-width:0}
-.kse{display:block;width:100%;height:auto}
-.ksn{display:flex;align-items:baseline;justify-content:center;gap:8px;width:100%;min-height:42px;padding:2px 6px;border:0;background:none;color:var(--ink);font:inherit;font-size:1.2rem;font-weight:800;cursor:pointer}
-.ksn small{font-size:.8rem;color:var(--sub);font-weight:700}
-.ksw{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 8px;padding:0 10px;font-size:.92rem}
-.ksw small{color:var(--sub);font-size:.78rem}
-/* 時鐘 */
-.kclk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(48%,6.400rem),1fr));gap:7px}
-.kci{width:62px;height:62px}
-.kclk .jv{font-weight:700}
 
 /* ---- 列印:只留內容,該打開的都打開 ---- */
 @media print{

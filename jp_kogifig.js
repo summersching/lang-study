@@ -1,10 +1,14 @@
-/* jp_kogifig.js — 講義才有的圖解 · v1(2026-12-27)
+/* jp_kogifig.js — 講義和情境課的圖解 · v2(2026-12-27)
    ------------------------------------------------------------------
    登記在 UI.FIG(UI.extra 會用),全部本站自己畫;貓用 cars.js 的臉。
      map   有編號的圖 + 下面的單字格(點單字會念,圖上的號碼會亮):{ ty:'map', p:'room|town|body', pts:[[x, y, 日文, 中文]…] }
      week  七曜(月火水木金土日)· cal 月曆(點一天會念)· day 一天的時間軸 { rows:[{ i 圖, t 時段, j, z }] }
      fam   家人(我家的 / 別人家的)· seas 四季 { rows:[{ p, j, z, w:[日文…] }] } · clock 時鐘 { rows:[[時, 分, 日文, 中文]…] }
-   量詞的小圖(cmai、chon…)加進文法區的小圖(GRAM.more),給 cells / pic 用 */
+     情境課(每一列都能點來聽):
+     michi    走路的地圖 { rows:[{ x 第幾個地點 0〜4, j, z }] },點一句,貓就走到那裡 · karada 哪裡痛 { rows:[{ x 0 頭 1 眼 2 牙 3 喉嚨 4 肚子 5 腰 6 腳, j, z }] }
+     kusuriji 吃藥的時間 { rows:[[日文, 中文, 說明] ×4:飯前、飯後、兩餐之間、睡前] }
+     nefuda   標價牌 { rows:[{ n 品名, ic uwagi|mafura|kutsu, was 原價, off 折扣, now 未稅, tax 含稅, z }] } · fukuro 藥袋 { name, kind, kz 中文, rows:[[日文, 中文]…], when:[[日文, 1=圈起來]…], meal:[…] }
+   量詞的小圖(cmai、chon…)加進文法區的小圖(GRAM.more),給 cells / pic 用;樣式都在 gram.css */
 (function (root) {
   'use strict';
   if (!root.JP) return;
@@ -56,6 +60,46 @@
         _.l('M126 122q-22 10-34 2', C.b, 17) + _.l('M198 122q22 10 34 2', C.b, 17) + _.el(91, 122, 10, 8.500, '#eef1f6') + _.el(233, 122, 10, 8.500, '#eef1f6') +
         _.el(138, 212, 19, 10, '#eef1f6') + _.el(186, 212, 19, 10, '#eef1f6') + _.l('M133 210v6M141 210v6M181 210v6M189 210v6', S, 1.400) +
         _.l('M134 103q28 12 56 0', '#e2483d', 6) + _.face('tora', 162, 62, 2.500, { meow: 1, cheek: 0 });
+    }],
+    /* ---- 情境課的圖 ---- */
+    michi: ['0 0 340 250', function () {   /* 從交番走到車站:直走 → 第一個紅綠燈直走 → 第二個右轉 → 過橋 → 左邊 */
+      function sig(x, y) { return _.r(x - 1.500, y + 8, 3, 12, '#4a5162') + _.r(x - 6, y - 12, 12, 22, '#4a5162', 3.500) + _.c(x, y - 7, 2.700, '#5fd28e') + _.c(x, y - 1, 2.700, '#ffd25a') + _.c(x, y + 5, 2.700, '#f0453c'); }
+      return _.r(0, 0, 340, 250, GB, 16) +
+        /* 路 */
+        _.r(52, 0, 40, 250, '#aab2c0') + _.r(0, 54, 340, 40, '#aab2c0') + _.r(0, 144, 186, 26, '#bfc6d2') + _.r(216, 144, 124, 26, '#bfc6d2') +
+        _.l('M72 4v42M72 102v36M72 178v70M4 74h42M100 74h70M228 74h110', '#fff', 2, 'stroke-dasharray="8 8"') +
+        _.l('M56 98h32M56 50h32M96 58v32M48 58v32M56 140h32M56 174h32', '#fff', 5, 'stroke-dasharray="4 4" style="stroke-linecap:butt"') +
+        /* 河和橋 */
+        _.p('M184 0q12 40 2 84t2 88 -2 78h30q-8-46 0-82t-2-88 0-80z', '#7cc4e8') + _.l('M196 20q4 8 1 16M202 118q-4 10 0 20M197 196q5 9 2 20', '#fff', 2, 'opacity=".7"') +
+        _.r(176, 51, 48, 46, '#d6a05e', 3) + _.l('M178 53h44M178 95h44', '#8a5a34', 3.500) + _.l('M186 56v36M196 56v36M206 56v36M215 56v36', '#b98245', 1.400) +
+        /* 交番、自動販賣機、房子、公園 */
+        shop(9, 200, 34, 36, '#4a5a78', '') + _.c(26, 188, 5, '#f0453c') + _.t(26, 246, '交番', 9.500, 'var(--ink)') +
+        _.r(104, 196, 17, 30, '#e2483d', 2.500) + _.r(107, 199, 11, 11, '#dff1fb', 1) + _.r(107, 213, 11, 3, '#fff', 1) + _.r(108.500, 219, 8, 3.500, '#7a1f18', 1) +
+        shop(108, 108, 30, 28, '#c08a10', '') + shop(148, 108, 28, 28, '#7a5ac8', '') + shop(134, 194, 38, 34, '#3f9a6a', '') + shop(9, 106, 32, 28, '#c2577f', '') + shop(8, 18, 34, 28, '#5a8a3c', '') + shop(106, 16, 36, 28, '#b5653a', '') +
+        tree(236, 206, .85) + tree(264, 222, .95) + tree(318, 212, .8) + _.el(291, 226, 17, 6.500, '#7cc4e8') + tree(240, 128, .6) + shop(262, 110, 30, 26, '#4a7ab8', '') + shop(306, 110, 28, 26, '#c08a10', '') +
+        /* 車站、隔壁的魚店 */
+        _.r(234, 20, 60, 28, CD, 2, 'stroke="' + S + '" stroke-width="1.200"') + _.p('M227 22L264 3l37 19z', RD) + _.r(248, 26, 32, 15, '#0f5c6e', 2.500) + _.t(264, 37.500, '駅', 11.500, '#fff') + shop(307, 22, 28, 26, '#2f6fb0', _.fish(321, 11, .620, '#fff')) +
+        sig(100, 116) + sig(100, 26) +
+        /* 走的路線 */
+        _.l('M66 214V84Q66 74 76 74H262', RD, 5, 'stroke-dasharray=".01 10"') + _.l('M259 68l7 6-7 6', RD, 4);
+    }],
+    karada: ['0 0 320 244', function () {   /* 不舒服的貓(藥局的ミント),身體的部位拉線到旁邊的號碼 */
+      var C = root.CAR.CATS.mint, O = C.ol;
+      function ld(a, b, x, y) { return _.l('M' + a + ' ' + b + 'L' + x + ' ' + y, S, 1.600, 'stroke-dasharray="1 4"') + _.c(x, y, 3, RD, 'stroke="#fff" stroke-width="1"'); }
+      var T = [[204, 206, 9], [217, 208, 11], [231, 202, 13], [241, 190, 13], [244, 176, 11]];
+      return _.r(0, 0, 320, 244, 'var(--c-sky-bg)', 16) + _.el(160, 233, 68, 8, 'rgba(28,36,71,.16)') +
+        T.map(function (q) { return _.c(q[0], q[1], q[2] + 1.400, O); }).join('') + T.map(function (q) { return _.c(q[0], q[1], q[2], C.b); }).join('') + _.l('M214 208q10 0 16-7M240 194q3-6 2-12', C.d, 2) +
+        _.p('M130 108q-22 34-22 68 0 52 52 52t52-52q0-34-22-68z', C.b, 'stroke="' + O + '" stroke-width="1.600"') + _.el(160, 178, 31, 38, '#fff') +
+        _.l('M127 128q-14 20 8 36', O, 19) + _.l('M127 128q-14 20 8 36', C.b, 16) + _.l('M193 128q14 20-8 36', O, 19) + _.l('M193 128q14 20-8 36', C.b, 16) + _.el(139, 166, 10, 7.500, '#fff', 'stroke="' + O + '" stroke-width="1.200"') + _.el(181, 166, 10, 7.500, '#fff', 'stroke="' + O + '" stroke-width="1.200"') +
+        _.el(138, 226, 20, 9.500, '#fff', 'stroke="' + O + '" stroke-width="1.400"') + _.el(182, 226, 20, 9.500, '#fff', 'stroke="' + O + '" stroke-width="1.400"') + _.l('M133 224v6M141 224v6M179 224v6M187 224v6', O, 1.400) +
+        _.face('mint', 160, 66, 2.250, { meow: 1 }) + _.p('M140 24q-3-11 8-13h24q11 2 8 13-20 7-40 0z', '#7cc4e8') + _.l('M146 17q5-2 10-2', '#fff', 2.400, 'opacity=".8"') + _.r(155, 5, 10, 7, '#e2483d', 2) +
+        ld(48, 26, 142, 34) + ld(272, 58, 186, 65) + ld(48, 92, 152, 89) + ld(272, 110, 170, 110) + ld(48, 162, 156, 182) + ld(272, 146, 208, 166) + ld(48, 224, 126, 226);
+    }],
+    kusuriji: ['0 0 340 112', function () {   /* 一天:兩餐和睡覺;藥要在哪一段吃 */
+      function bowl(x) { return _.p('M' + (x - 13) + ' 58q2-11 13-11t13 11z', '#fff') + _.p('M' + (x - 17) + ' 57h34q-1 15-11 17h-12q-10-2-11-17z', '#e2705a') + _.l('M' + (x - 14) + ' 62h28', '#fff', 1.600) + _.l('M' + (x - 5) + ' 43q-3-4 0-8M' + (x + 5) + ' 43q-3-4 0-8', S, 1.800); }
+      return _.r(0, 0, 340, 112, YB, 16) + _.p('M262 0h62q16 0 16 16v80q0 16-16 16h-62z', '#26306a') + _.p('M322 12a9 9 0 1 0 7 15 8 8 0 0 1-7-15z', '#ffe08a') + _.c(276, 16, 1.200, '#fff') + _.c(296, 28, 1.200, '#fff') + _.c(272, 40, 1, '#fff') +
+        bowl(86) + bowl(216) + _.t(86, 24, 'ごはん', 10, 'var(--ink)') + _.t(216, 24, 'ごはん', 10, 'var(--ink)') + cat('mint', 304, 58, .660, { eye: 'close' }) + _.t(326, 46, 'z', 10, '#c9c7ff') +
+        _.l('M12 92h316', '#8d97b8', 3) + _.l('M66 92h40M196 92h40', '#e2705a', 9);
     }]
   };
   function map(x) {
@@ -70,8 +114,47 @@
     var box = b.closest('.kmap'), n = b.getAttribute('data-n'), btn = box.querySelector('.kmb[data-n="' + n + '"]');
     Array.prototype.forEach.call(box.querySelectorAll('.on'), function (e) { e.classList.remove('on'); });
     btn.classList.add('on'); box.querySelector('.kpin[data-n="' + n + '"]').classList.add('on');
+    var k = box.querySelector('.kwalk'), w = k && k.getAttribute('data-w').split(',')[n]; if (w) k.style.transform = 'translate(' + w.replace(' ', 'px,') + 'px)';   /* 走路的圖:貓走到這一句 */
     if (b !== btn) JP.say(btn.getAttribute('data-say'));   /* 點圖上的號碼也會念 */
   });
+
+  /* ================= 情境課:有編號的圖 + 一句一句(點了會念;走路的圖,貓會跟著走)================= */
+  var PIN = {
+    michi: { p: [[43, 181], [36, 120], [124, 60], [200, 112], [264, 58]], w: [[78, 224], [78, 184], [78, 118], [104, 80], [240, 82], [282, 74]], c: 'nabi' },
+    karada: { p: [[36, 26], [284, 58], [36, 92], [284, 110], [36, 162], [284, 146], [36, 224]] },
+    kusuriji: { p: [[46, 92], [120, 92], [152, 92], [278, 92]] }
+  };
+  function steps(name) {
+    return function (x) {
+      var P = PIX[name], q = PIN[name]; if (!_) return '';
+      var R = x.rows.map(function (r, i) { return Array.isArray(r) ? { x: i, j: r[0], z: r[1], d: r[2] } : r; });
+      var mk = R.map(function (r, i) { var a = q.p[r.x]; return '<g class="kpin" data-n="' + (i + 1) + '" transform="translate(' + a[0] + ' ' + a[1] + ')"><circle r="11.500"/><text y="4.400" font-size="13" text-anchor="middle" font-weight="800">' + (i + 1) + '</text></g>'; }).join('');
+      if (q.w) mk = '<g class="kwalk" data-w="' + q.w.map(function (a) { return a.join(' '); }).join(',') + '" style="transform:translate(' + q.w[0][0] + 'px,' + q.w[0][1] + 'px)">' + cat(q.c, 0, 0, .720) + '</g>' + mk;
+      return '<div class="kmap">' + _.svg(P[0], P[1]() + mk, 'kmp') + '<div class="kml one">' + R.map(function (r, i) {
+        return '<button type="button" class="kmb" data-n="' + (i + 1) + '"' + sayAt(r.j) + '><i>' + (i + 1) + '</i><span>' + J(r.j) + '<b>' + Z(r.z) + '</b>' + (r.d ? '<small>' + JP.rich(r.d) + '</small>' : '') + '</span></button>'; }).join('') + '</div></div>';
+    };
+  }
+
+  /* ================= 標價牌 ================= */
+  var ITEM = {
+    uwagi: function () { return _.p('M22 12q10 6 20 0l12 7 6 26-9 3-4-14v20H17V34l-4 14-9-3 6-26z', '#4a8fd0') + _.l('M32 16v38', '#2c5f96', 1.800) + _.c(37, 27, 1.800, '#fff') + _.c(37, 37, 1.800, '#fff') + _.c(37, 47, 1.800, '#fff') + _.r(20, 41, 8, 2.600, '#2c5f96', 1) + _.p('M22 12q10 6 20 0l3 6q-13 8-26 0z', '#cfe3f5'); },
+    mafura: function () { return _.p('M12 14q20-9 40 0l2 12q-22 9-44 0z', '#a5633f') + _.p('M36 24l14-2 4 32H40z', '#87553a') + _.l('M41 54v5M45.500 54v5M50 54v5M54 53.500v5', '#a5633f', 2) + _.l('M18 13l2 14M28 11l1 17M38 11v17M39 34l12-1M40 43l12-1', '#f3dcb8', 2.600); },
+    kutsu: function () { return _.p('M8 20q8 4 14 0l6 10q8 6 24 8 6 2 6 10H8z', '#e2705a') + _.r(7, 47, 52, 6, '#fff6e4', 3, 'stroke="#c9a98a" stroke-width="1"') + _.l('M25 29l7-3M29 33l7-3M34 36l6-3', '#fff', 2.200) + _.p('M8 20q8 4 14 0l2 4q-8 5-16 1z', '#b9503c'); }
+  };
+  function yen(n, key) { var v = +String(n).replace(/,/g, ''); return '{' + n + '円|' + root.NUM.int(v) + 'えん}=円'; }
+  function T(m) { return '<span class="jv">' + JP.html(m, { noRo: true }) + '</span>'; }
+  function nefuda(x) {
+    return '<div class="nfd">' + x.rows.map(function (r) {
+      return '<div class="nf"><div class="nfi">' + _.svg('0 0 64 64', ITEM[r.ic](), 'nfs') + '</div><div class="nfb"><p class="nfn">' + T(r.n) + '<em class="' + (r.was ? '' : 'nw') + '">' + T(r.off) + '</em></p>' +
+        '<p class="nfp">' + (r.was ? '<s>' + Z(r.was) + '円</s><i aria-hidden="true">→</i>' : '') + '<b>' + Z(r.now) + '<small>円</small></b>' + T('{税抜|ぜいぬ}き=税抜') + '</p><p class="nft">' + T('{税込|ぜいこ}み=税込') + '<b>' + Z(r.tax) + '<small>円</small></b>' + root.UI.sayBtn('{税込|ぜいこ}み=税込 で=で:狀態 ' + yen(r.tax) + ' です 。', true) + '</p></div><p class="nfz">' + Z(r.z) + '</p></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ================= 藥袋 ================= */
+  function fukuro(x) {
+    function pick(a, c) { return '<p class="ykc ' + c + '">' + a.map(function (q) { return '<span class="' + (q[1] ? 'on' : '') + '">' + T(q[0]) + (q[1] ? '<i class="sr">(圈起來)</i>' : '') + '</span>'; }).join('') + '</p>'; }
+    return '<div class="ykb"><div class="ykh">' + T(x.kind) + '<small>' + Z(x.kz || '吃的藥') + '</small></div><p class="ykn">' + T(x.name) + '</p><ul>' + x.rows.map(function (r) { return '<li>' + T(r[0]) + '<small>' + Z(r[1]) + '</small></li>'; }).join('') + '</ul>' + pick(x.when, 'a') + pick(x.meal, 'b') + '</div>';
+  }
 
   /* ================= 七曜 ================= */
   var WK = [
@@ -160,6 +243,6 @@
   };
   if (root.GRAM && root.GRAM.more) root.GRAM.more(CNT);
 
-  if (root.UI) { root.UI.FIG.map = map; root.UI.FIG.week = week; root.UI.FIG.cal = cal; root.UI.FIG.day = day; root.UI.FIG.fam = fam; root.UI.FIG.seas = seas; root.UI.FIG.clock = clock; }
-  root.KOGIFIG = { TYPES: ['map', 'week', 'cal', 'day', 'fam', 'seas', 'clock'], PIX: Object.keys(PIX), SKY: Object.keys(SKY), SEA: Object.keys(SEA), WEEK: WK.map(function (w) { return w[0]; }), DAY: DAY, FAM: FAM, CNT: Object.keys(CNT) };
+  if (root.UI) { root.UI.FIG.map = map; root.UI.FIG.week = week; root.UI.FIG.cal = cal; root.UI.FIG.day = day; root.UI.FIG.fam = fam; root.UI.FIG.seas = seas; root.UI.FIG.clock = clock; ['michi', 'karada', 'kusuriji'].forEach(function (n) { root.UI.FIG[n] = steps(n); }); root.UI.FIG.nefuda = nefuda; root.UI.FIG.fukuro = fukuro; }
+  root.KOGIFIG = { TYPES: ['map', 'week', 'cal', 'day', 'fam', 'seas', 'clock', 'michi', 'karada', 'kusuriji', 'nefuda', 'fukuro'], ITEM: Object.keys(ITEM), PIN: { michi: 5, karada: 7, kusuriji: 4 }, PIX: Object.keys(PIX), SKY: Object.keys(SKY), SEA: Object.keys(SEA), WEEK: WK.map(function (w) { return w[0]; }), DAY: DAY, FAM: FAM, CNT: Object.keys(CNT) };
 })(typeof window !== 'undefined' ? window : globalThis);

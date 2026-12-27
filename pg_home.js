@@ -77,7 +77,7 @@
   /* ---- 御朱印帳:一頁一課,還沒蓋的是虛線圈;至少四頁(像摺起來的本子) ---- */
   function stamps() {
     var got = LESSONS.filter(function (L) { return JP.prog(L.id).stamp; }), pg = LESSONS.map(function (L) {
-      var p = JP.prog(L.id).stamp; return '<div class="pbk">' + (p && window.ART ? ART.stamp(L.stamp, p) : '<i>第 ' + L.no + ' 課<br>' + Z(L.t) + '</i>') + '</div>';
+      var p = JP.prog(L.id).stamp; return '<div class="pbk">' + (p && window.ART ? ART.stamp(L.stamp, p) : '<i><span>第 ' + L.no + ' 課<br>' + Z(L.t.split('・')[0]) + '</span></i>') + '</div>';
     });
     while (pg.length % 4) pg.push('<div class="pbk"></div>');
     $('stampbook').innerHTML = '<div class="pbook">' + pg.join('') + '</div><p class="pbn">' + (got.length ? '已經蓋了 ' + got.length + ' 個章,共 ' + LESSONS.length + ' 課。' : '完成一課的測驗,就在這裡蓋一個章(像日本神社、寺廟的「御朱印」)。') + '</p>';

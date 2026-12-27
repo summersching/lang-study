@@ -217,7 +217,8 @@
   var KANA = /[\u3040-\u30ff\u31f0-\u31ff\u301c\uff66-\uff9f]+(?:[\u4e00-\u9fff\u3005]{1,2}[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]+)*/g;
   /* 括號裡(或整串)就是一句日文、而且漢字開頭的(「大丈夫です」),連漢字一起包;含「形、的、是…」的是中文說明,只包假名 */
   var JPQ = /([「『((/]|^)([\u4e00-\u9fff\u3005]{1,4}[\u3041-\u309f][\u3041-\u309f\u30a0-\u30ff\u4e00-\u9fff\u3005]*)(?=[」』))/]|$)/g, NOTJP = /^[和跟給在]|形|去掉|的|是|不|了|加|念|個|有|沒|小[っゃゅょ]/;
-  function zk(k) { return '<span class="zk' + (k.length <= 12 ? ' zs' : '') + '" lang="ja">' + k + '</span>'; }   /* zs:短的不從中間斷行 */
+  function zk(k) { if (/^[・ー〜]+$/.test(k)) return k;   /* 中文裡單獨的「・」是標點,不是日文 */
+    return '<span class="zk' + (k.length <= 12 ? ' zs' : '') + '" lang="ja">' + k + '</span>'; }   /* zs:短的不從中間斷行 */
   function zh(t) {
     var keep = [];
     return esc(t).replace(JPQ, function (m, a, b) { return NOTJP.test(b) ? m : a + '\u0001' + (keep.push(b) - 1) + '\u0002'; })
@@ -228,7 +229,7 @@
      前後已經有「」的不再加 */
   function rich(text, o) {
     o = o || {};
-    var parts = String(text == null ? '' : text).split(/(〔[^〕]*〕)/), orig = parts.slice(), hd = {}, tl = {};
+    var parts = String(text == null ? '' : text).replace(/〕= /g, '〕 = ').split(/(〔[^〕]*〕)/), orig = parts.slice(), hd = {}, tl = {};
     /* 〔〕前面的開括號、後面的標點跟日文放在同一組,行首才不會是「、」、行尾才不會是「(」 */
     parts.forEach(function (p, i) {
       if (!/^〔[^〕]*〕$/.test(p)) return;

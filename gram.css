@@ -247,3 +247,109 @@ body[data-car] main .gvb .card::before,body[data-car] main .gvb .card::after{dis
 .tbl.lgm td{vertical-align:top}
 .tbl.lgm td:first-child{width:46%}
 .jpk button.jpg{display:inline-flex;align-items:center;justify-content:center;min-height:28px;border:0;border-radius:8px;background:var(--lcb);color:var(--lc);font:inherit;font-weight:800;padding:0 9px;font-size:.84rem;cursor:pointer}
+
+/* ================= 講義和情境課的圖(jp_kogifig.js)================= */
+/* ---- 圖:有編號的圖 ---- */
+.kmp{display:block;width:100%;height:auto;border-radius:14px}
+.kpin{cursor:pointer}
+.kpin circle{fill:#fff;stroke:#1c2447;stroke-width:1.600}
+.kpin text{fill:#1c2447;font-family:system-ui,sans-serif}
+.kpin.on circle{fill:var(--lcf);stroke:#fff}
+.kpin.on text{fill:#fff}
+.kml{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8.200rem),1fr));gap:6px;margin-top:9px}
+.kmb{display:flex;align-items:center;gap:8px;min-width:0;min-height:46px;padding:3px 8px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.kmb>i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--lcb);color:var(--lc);font-style:normal;font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.kmb>span{min-width:0}
+.kmb .jv{font-weight:700}
+.kmb small{display:block;font-size:.78rem;color:var(--sub);line-height:1.35}
+.kmb.on{border-color:var(--focus)}
+.kmb.on>i{background:var(--lcf);color:#fff}
+/* 七曜 */
+.kwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+@media(max-width:559px){.kwk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kwk button,.kclk button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:7px 2px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.kwi{width:38px;height:38px}
+.kwk .jv{font-size:1.24rem;font-weight:800}
+.kwk b{font-size:.78rem}
+.kwk small,.kclk small{font-size:.74rem;color:var(--sub);line-height:1.3}
+/* 月曆 */
+.kcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.kcal button{min-height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.kcal .od{background:var(--c-orange-bg);color:var(--c-orange);border-color:transparent;font-weight:800}
+.kcal .on{outline:1px solid var(--focus);border-color:var(--focus)}
+.kcr{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:10px 0 0;font-weight:800}
+.kcr b{font-size:1.5rem;color:var(--lc);font-variant-numeric:tabular-nums}
+.kcr span{font-size:1.25rem}
+.kcr small{font-size:.78rem;color:var(--sub)}
+/* 一天的時間軸 */
+.kday{list-style:none;margin:2px 0;padding:0}
+.kday li{position:relative;display:flex;gap:12px;padding:0 0 13px}
+.kday li:last-child{padding-bottom:0}
+.kday li:not(:last-child)::before{content:"";position:absolute;left:21px;top:46px;bottom:-2px;width:3px;border-radius:2px;background:var(--line)}
+.kdi{flex:none;width:44px;height:44px}
+.kday li>div{flex:1;min-width:0}
+.kday small{font-size:.76rem;font-weight:800;color:var(--lc)}
+.kday .gpj .jv{font-weight:700}
+.kday .zh{display:block;font-size:.86rem;color:var(--sub)}
+/* 家人 */
+.kfam{text-align:center}
+.kfl{display:flex;justify-content:center;gap:14px;margin:0 0 8px;font-size:.8rem;font-weight:800}
+.kfl span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.kfl .a::before{background:var(--c-blue-bg);box-shadow:inset 0 0 0 1.500px var(--c-blue)}
+.kfl .b::before{background:var(--c-orange-bg);box-shadow:inset 0 0 0 1.500px var(--c-orange)}
+.kfr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.kfn{flex:1 1 7.200rem;max-width:10rem;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.kfn .cface{width:46px;height:46px}
+.kfn small{font-size:.8rem;font-weight:700;color:var(--sub)}
+.kfn button{width:100%;min-height:44px;padding:5px 4px 2px;border:0;border-radius:10px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.kfn .a{background:var(--c-blue-bg)} .kfn .b{background:var(--c-orange-bg)}
+/* 四季 */
+.ksea{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ksea>div{border:1px solid var(--line);border-radius:13px;overflow:hidden;padding-bottom:8px;background:var(--card);min-width:0}
+.kse{display:block;width:100%;height:auto}
+.ksn{display:flex;align-items:baseline;justify-content:center;gap:8px;width:100%;min-height:42px;padding:2px 6px;border:0;background:none;color:var(--ink);font:inherit;font-size:1.2rem;font-weight:800;cursor:pointer}
+.ksn small{font-size:.8rem;color:var(--sub);font-weight:700}
+.ksw{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 8px;padding:0 10px;font-size:.92rem}
+.ksw small{color:var(--sub);font-size:.78rem}
+/* 時鐘 */
+.kclk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(48%,6.400rem),1fr));gap:7px}
+.kci{width:62px;height:62px}
+.kclk .jv{font-weight:700}
+/* 情境課:一句一列 */
+.kml.one{grid-template-columns:minmax(0,1fr)}
+.kml.one .kmb{padding:5px 10px}
+.kml.one .kmb>span{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.kml.one .kmb b{font-size:.86rem;font-weight:600;color:var(--sub)}
+.kml.one .kmb small{flex:1 1 100%}
+.kwalk{transition:transform .8s ease-in-out;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.kwalk{transition:none}}
+/* 標價牌:紙做的,深色模式也是紙的顏色 */
+.nfd{display:grid;gap:13px;margin:8px 0 2px;grid-template-columns:repeat(auto-fill,minmax(min(100%,17.500rem),1fr))}
+.nf{--ink:#33222c;--sub:#69545f;--card:#fff;--line:#e4d3bd;--lc:#a81f63;position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:2px 11px;padding:11px 13px 8px 30px;background:#fffaf0;color:var(--ink);border-radius:30px 9px 9px 30px;box-shadow:0 0 0 1px #e4d3bd,0 5px 10px -7px rgba(80,30,50,.5)}
+.nf::before{content:"";position:absolute;left:10px;top:50%;width:13px;height:13px;margin-top:-7px;border-radius:50%;background:#6b4a58;box-shadow:0 0 0 2.500px #e4c9a0}
+.nfs{display:block;width:62px;height:62px}
+.nf p{margin:0}
+.nfn{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;font-size:1.06rem;font-weight:800}
+.nfn em{--ink:#fff;--sub:#fff;font-style:normal;font-size:.92rem;padding:4px .78em 1px;border-radius:6px;background:#b8203f;color:#fff}
+.nfn em.nw{background:#1c6390}
+.nfp,.nft{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;font-variant-numeric:tabular-nums}
+.nfp s{font-weight:700;text-decoration-thickness:2px;text-decoration-color:#b8203f}
+.nfp i{font-style:normal}
+.nfp{font-size:.84rem;color:var(--sub)}
+.nfp b{font-size:1.02rem}
+.nft{font-size:.92rem;font-weight:800}
+.nft b{font-size:1.62rem;line-height:1.25;color:#b8203f}
+.nf small{font-size:.62em;margin-left:2px}
+.nft .say{align-self:center;margin-left:auto}
+.nf .nfz{grid-column:1/-1;margin-top:4px;padding-top:5px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--sub)}
+/* 藥袋:也是紙 */
+.ykb{--ink:#1f322e;--sub:#4b605b;--card:#fff;--line:#cbdcd8;max-width:21rem;margin:8px auto 2px;padding-bottom:14px;background:#fff;color:var(--ink);border-radius:3px 3px 9px 9px;box-shadow:0 0 0 1.500px #a9cbc3,0 7px 13px -9px rgba(10,70,60,.6);overflow:hidden}
+.ykh{--ink:#fff;--sub:#fff;padding:12px 10px 7px;background:#1b7660;color:#fff;text-align:center;font-size:1.42rem;font-weight:800;line-height:1.5}
+.ykh small{display:block;font-size:.8rem;font-weight:700;line-height:1.4}
+.ykb .ykn{margin:14px 18px 2px;padding-bottom:3px;border-bottom:1.500px solid var(--ink);text-align:right;font-size:1.24rem;font-weight:700}
+.ykb ul{list-style:none;margin:4px 18px 0;padding:0}
+.ykb li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0 2px;border-bottom:1px dashed var(--line);font-size:1.1rem;font-weight:700}
+.ykb li small{flex:none;color:var(--sub);font-size:.86rem;font-weight:600}
+.ykb .ykc{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 4px;margin:12px 10px 0;color:var(--sub)}
+.ykc>span{padding:7px 11px 3px;border:2px solid transparent;border-radius:999px;font-weight:600}
+.ykc>.on{border-color:#c9302c;color:var(--ink);font-weight:800}

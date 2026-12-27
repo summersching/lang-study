@@ -165,7 +165,7 @@
         }).join('') + '</div></section>';
     }).join('');
     return '<h2>' + IC('mic') + '換你說說看</h2><p class="lead">生活情境運用:先看情境,用剛學的句型把日文<b>說出聲</b>,再點「看答案」聽標準念法。想知道別人聽不聽得懂,用「說說看打分」。</p>' +
-      '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="use">' + IC('mic') + '<span>說說看打分</span></button></div>' +
+      '<div class="tb"><button class="btn" type="button" data-act="voice" data-set="use">' + IC('mic') + '<span>說說看打分</span></button>' + (L.card ? '<a class="btn" href="日文出示卡.html#' + L.card + '">' + IC('phone') + '<span>說不出來?出示卡</span></a>' : '') + '</div>' +
       list + extrasAt('use') + nextBtn('notes');
   }
   function paneNotes() {

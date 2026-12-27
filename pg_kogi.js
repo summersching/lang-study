@@ -174,7 +174,7 @@
   }
 
   /* ================= 情境課的一頁整理 ================= */
-  function pt(t, zh, e) { return '<p class="kpt"><b class="jv">' + (/\{/.test(t) ? H(t, { noTap: true, noRo: true }) : Z(t)) + '</b> ' + Z(zh) + '</p>' + eg(e); }
+  function pt(t, zh, e) { return '<p class="kpt"><b class="jv" lang="ja">' + (/\{/.test(t) ? H(t, { noTap: true, noRo: true }) : Z(t)) + '</b> ' + Z(zh) + '</p>' + eg(e); }
   function sheetPage() {
     document.title = L.t + ' 一頁整理 · 日文講義'; document.body.setAttribute('data-lc', L.c); JP.from = L.id;
     $('hTitle').innerHTML = Z(L.t) + ' 一頁整理'; $('hSub').innerHTML = '<span class="chip">第 ' + L.no + ' 課</span> <span class="chip gray">' + Z(L.lv) + '</span> ' + Z(L.goal);

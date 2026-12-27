@@ -1,4 +1,4 @@
-/* 語言學習 — Service Worker(離線快取)· v3(2026-12-27)
+/* 語言學習 — Service Worker(離線快取)· v4(2026-12-27)
    ------------------------------------------------------------------
    版本號和 ASSETS 由 開發工具/release.py 自動產生,不要手改。
    重要:這個網站和「我的基地 / 考照中心」在同一個網域(summersching.github.io),快取空間是共用的,
@@ -10,20 +10,20 @@
    更新:瀏覽器每次換頁都會檢查 sw.js 有沒有變。新版的檔案全部存好才換過去(中途斷線就先用舊版,下次再接著下載缺的),
      換過去以後頁面會跳「有新版內容」(pwa.js 送 'ver' 來問這裡是第幾版,比頁面新就跳);再點任何一頁就是新版。
      上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
-const CACHE = 'langstudy-v11';
+const CACHE = 'langstudy-v12';
 const PREFIX = 'langstudy-';
 const num = k => +k.slice(PREFIX.length + 1) || 0;   /* langstudy-v12 → 12 */
 const ASSETS = [
   './', 'index.html', '日文.html', '出處與授權.html', '日文假名.html', '日文出示卡.html', '日文數字.html', '日文文法.html', '日文日記.html', '日文漢字.html',
   '日文紀錄.html', '日文複習.html', '日文角色扮演.html', '日文課.html', '日文講義.html', 'manifest.json', 'lock_config.js', 'apple-touch-icon.png',
-  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=11', 'prefs.js?v=11', 'icons.js?v=11', 'cars.js?v=11',
-  'jp_dict.js?v=11', 'jp_core.js?v=11', 'jp_store.js?v=11', 'jp_lessons.js?v=11', 'pwa.js?v=11', 'neko.css?v=11', 'lang.css?v=11',
-  'pages.css?v=11', 'art.js?v=11', 'jp_accent.js?v=11', 'jp_conj.js?v=11', 'jp_num.js?v=11', 'jp_diary.js?v=11',
-  'jp_grammar.js?v=11', 'jp_kanji.js?v=11', 'jp_kana.js?v=11', 'jp_sound.js?v=11', 'jp_bank.js?v=11', 'jp_quiz.js?v=11',
-  'jp_ui.js?v=11', 'jp_voice.js?v=11', 'jp_gram.js?v=11', 'jp_kogi.js?v=11', 'jp_kogi_n5.js?v=11', 'pg_home.js?v=11',
-  'pg_sound.js?v=11', 'pg_kana.js?v=11', 'jp_cards.js?v=11', 'pg_cards.js?v=11', 'pg_num.js?v=11', 'gram.css?v=11',
-  'pg_grammar.js?v=11', 'pg_diary.js?v=11', 'pg_kanji.js?v=11', 'pg_log.js?v=11', 'pg_review.js?v=11', 'pg_role.js?v=11',
-  'jp_lesson.js?v=11', 'jp_kogifig.js?v=11', 'kogi.css?v=11', 'pg_kogi.js?v=11'
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=12', 'prefs.js?v=12', 'icons.js?v=12', 'cars.js?v=12',
+  'jp_dict.js?v=12', 'jp_core.js?v=12', 'jp_store.js?v=12', 'jp_lessons.js?v=12', 'pwa.js?v=12', 'neko.css?v=12', 'lang.css?v=12',
+  'pages.css?v=12', 'art.js?v=12', 'jp_accent.js?v=12', 'jp_conj.js?v=12', 'jp_num.js?v=12', 'jp_diary.js?v=12',
+  'jp_grammar.js?v=12', 'jp_kanji.js?v=12', 'jp_kana.js?v=12', 'jp_sound.js?v=12', 'jp_bank.js?v=12', 'jp_quiz.js?v=12',
+  'jp_ui.js?v=12', 'jp_voice.js?v=12', 'jp_gram.js?v=12', 'jp_kogi.js?v=12', 'jp_kogi_n5.js?v=12', 'pg_home.js?v=12',
+  'pg_sound.js?v=12', 'pg_kana.js?v=12', 'jp_cards.js?v=12', 'pg_cards.js?v=12', 'pg_num.js?v=12', 'gram.css?v=12',
+  'pg_grammar.js?v=12', 'pg_diary.js?v=12', 'pg_kanji.js?v=12', 'pg_log.js?v=12', 'pg_review.js?v=12', 'pg_role.js?v=12',
+  'jp_kogifig.js?v=12', 'jp_lesson.js?v=12', 'kogi.css?v=12', 'pg_kogi.js?v=12'
 ];
 /* 頁面要是這一版的才收(裡面的檔案網址有這一版的 ?v=):剛上線的幾分鐘,有的地方還會拿到舊頁面,收了就變成「新程式配舊頁面」 */
 function get(c, u) {
@@ -42,6 +42,9 @@ self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(fill).then(r => {
     if (r.some(x => x.status === 'rejected')) throw new Error('還有檔案沒存好,下次打開再接著下載');
+    /* 存好的那一瞬間,頁面如果剛好送東西給舊版,瀏覽器會把正要結束的舊版叫回來,新版就得等它閒滿 30 秒才換過去、才跳通知。
+       過 2.5 秒頁面安靜下來了,再催一次(瀏覽器只理存好以後的第一次催,所以不要太早) */
+    setTimeout(() => self.skipWaiting(), 2500);
   }));
 });
 self.addEventListener('activate', e => {
