@@ -74,6 +74,10 @@ button{font-family:inherit}
 .rb{position:relative;display:inline-block;line-height:1;white-space:nowrap;text-indent:0}
 .ju{white-space:nowrap}
 .ju wbr{display:none}
+/* 長詞(9 個字以上)+ 一個字的助詞:放得下就在同一行,比那一格還寬才從中間換行 */
+.ju.wl{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all}
+.ju.wl>wbr{display:inline}
+.egline.ng .eg-row .ju.wl{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}
 /* 一個詞自己不換行(有讀音的漢字後面,瀏覽器會以為可以斷開:食|べる);7 個字以上的長詞(.lg)放不下時,從自然的地方斷(.jwp 之間的 wbr),見 jp_core.js 的 CUT */
 .jw,.jx,.jwp{white-space:nowrap}
 /* 窄的格子(表格、圖解旁邊)和很小的手機:一組比一行還寬時,只在詞和詞中間(wbr)換行,詞本身不切開 */
@@ -88,6 +92,8 @@ html[style*="18px"] .tbl .lg,html[style*="20px"] .tbl .lg{white-space:normal}
 .jw.lg,.jx.lg{white-space:normal}
 .egline.ng .eg-row .ju{text-decoration:line-through;text-decoration-color:var(--no);text-decoration-color:color-mix(in srgb,var(--no) 55%,transparent);text-decoration-thickness:1.5px}   /* 變成 inline-block 以後,外層的刪除線畫不到它,要自己畫 */}
 .rgap{margin-left:var(--g)}
+.rgap.rgw{margin-left:calc(var(--g) + .14em)}   /* 前後兩個讀音都凸出來:再多留一點,看得出哪裡到哪裡是一個詞 */
+.kclk .rgap.rgw{margin-left:var(--g)}   /* 時鐘的格子很窄,不加 */
 html[data-yomi=none] .rgap{margin-left:0}
 .jw.hid{border-bottom:1px dotted var(--sub)}
 html[data-yomi=none] .jw.hid{border-bottom:0}

@@ -16,7 +16,7 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function IC(n) { return window.ICONS ? ICONS.svg(n) : ''; }
   function FACE(w) { return window.ART ? ART.face(w) : ''; }
-  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04, iza: 0.86, furo: 1.16, kan: 1.02, mise: 1.18, omawari: 0.92, unten: 0.84, yaku: 1.08, uke: 1.14 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0, iza: 1, furo: 1, kan: 0, mise: 1, omawari: 1, unten: 0, yaku: 1, uke: 0 };
+  var PITCH = { clerk: 1.12, natsu: 1.25, haru: 0.9, eki: 0.96, ann: 1.04, iza: 0.86, furo: 1.16, kan: 1.02, mise: 1.18, omawari: 0.92, unten: 0.84, yaku: 1.08, uke: 1.14, ban: 0.94, jouren: 0.78, chikin: 1.1 }, VOICE_OF = { clerk: 1, natsu: 0, haru: 1, eki: 1, ann: 0, iza: 1, furo: 1, kan: 0, mise: 1, omawari: 1, unten: 0, yaku: 1, uke: 0, ban: 0, jouren: 1, chikin: 1 };
 
   /* ---- 小零件 ---- */
   function chip(t, gray) { return '<span class="chip' + (gray ? ' gray' : '') + '">' + Z(t) + '</span>'; }

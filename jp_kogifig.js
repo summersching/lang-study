@@ -1,13 +1,16 @@
-/* jp_kogifig.js — 講義和情境課的圖解 · v2(2026-12-27)
+/* jp_kogifig.js — 講義和情境課的圖解 · v3(2026-12-27)
    ------------------------------------------------------------------
    登記在 UI.FIG(UI.extra 會用),全部本站自己畫;貓用 cars.js 的臉。
-     map   有編號的圖 + 下面的單字格(點單字會念,圖上的號碼會亮):{ ty:'map', p:'room|town|body', pts:[[x, y, 日文, 中文]…] }
+     map   有編號的圖 + 下面的單字格(點單字會念,圖上的號碼會亮):{ ty:'map', p:'room|town|body|yuya', pts:[[x, y, 日文, 中文]…] }
      week  七曜(月火水木金土日)· cal 月曆(點一天會念)· day 一天的時間軸 { rows:[{ i 圖, t 時段, j, z }] }
      fam   家人(我家的 / 別人家的)· seas 四季 { rows:[{ p, j, z, w:[日文…] }] } · clock 時鐘 { rows:[[時, 分, 日文, 中文]…] }
      情境課(每一列都能點來聽):
      michi    走路的地圖 { rows:[{ x 第幾個地點 0〜4, j, z }] },點一句,貓就走到那裡 · karada 哪裡痛 { rows:[{ x 0 頭 1 眼 2 牙 3 喉嚨 4 肚子 5 腰 6 腳, j, z }] }
      kusuriji 吃藥的時間 { rows:[[日文, 中文, 說明] ×4:飯前、飯後、兩餐之間、睡前] }
      nefuda   標價牌 { rows:[{ n 品名, ic uwagi|mafura|kutsu, was 原價, off 折扣, now 未稅, tax 含稅, z }] } · fukuro 藥袋 { name, kind, kz 中文, rows:[[日文, 中文]…], when:[[日文, 1=圈起來]…], meal:[…] }
+     kokuchi  告示牌 { rows:[{ ok 1 要做 0 不可以, p arau|kami|cam|taoru|oyogu|hashiru, j, z }] } · ondo 水溫 { rows:[{ t 溫度, n 0〜100, j, z, e 貓的表情 wow|open|close|half }] }
+     tojoken  登機證 { name, no, from:[日,中], to:[日,中], rows:[[日文, 中文, 值, 1=重要]…] } · board 出發看板 { rows:[[時間, 日文, 中文, 登機門, 狀態, 中文, go|ok|late|chg|no]…] }
+     kaban    行李分三堆 { rows:[{ to te 隨身|azu 託運|dame 不能帶, p 小圖, j, z }] }
    量詞的小圖(cmai、chon…)加進文法區的小圖(GRAM.more),給 cells / pic 用;樣式都在 gram.css */
 (function (root) {
   'use strict';
@@ -95,6 +98,29 @@
         _.face('mint', 160, 66, 2.250, { meow: 1 }) + _.p('M140 24q-3-11 8-13h24q11 2 8 13-20 7-40 0z', '#7cc4e8') + _.l('M146 17q5-2 10-2', '#fff', 2.400, 'opacity=".8"') + _.r(155, 5, 10, 7, '#e2483d', 2) +
         ld(48, 26, 142, 34) + ld(272, 58, 186, 65) + ld(48, 92, 152, 89) + ld(272, 110, 170, 110) + ld(48, 162, 156, 182) + ld(272, 146, 208, 166) + ld(48, 224, 126, 226);
     }],
+    yuya: ['0 0 340 214', function () {   /* 溫泉的剖面圖:門口 → 櫃台 → 布簾 → 更衣處 → 沖洗區 → 大浴池 → 露天浴池 */
+      function nr(x, f, s) { return _.r(x, 12, 36, 62, '#3a2a1e', 2) + _.p('M' + x + ' 12h36v34q-6 3-12 0-6 3-12 0-6 3-12 0z', f) + _.l('M' + (x + 12) + ' 30v15M' + (x + 24) + ' 30v15', 'rgba(255,255,255,.45)', 1.200) + _.t(x + 18, 34, s, 17, '#fff'); }
+      function yg(x, y, o) { return _.l('M' + x + ' ' + y + 'q-4-4.500 0-9t0-9', '#fff', 3, 'opacity="' + (o || .75) + '"'); }
+      function shw(y) { return _.l('M212 ' + (y + 16) + 'v-13q0-5 6-5h5', '#7d8aa0', 2.200) + _.p('M219 ' + (y - 5) + 'l9 3-3.500 6-7-3z', '#7d8aa0') + _.l('M226 ' + (y + 4) + 'l3 6M222.500 ' + (y + 4) + 'l1.500 6', '#5aa9dc', 1.500) + _.r(238, y + 11, 15, 5, '#efcd96', 1.500) + _.l('M240.500 ' + (y + 16) + 'v7M250.500 ' + (y + 16) + 'v7', '#b98350', 2.200) + _.p('M257 ' + (y + 13) + 'h12l-2 10h-8z', '#f7c91e'); }
+      function yz(x, y, q) { return _.c(x, y, q, '#f7c91e') + _.l('M' + x + ' ' + (y - q + .5) + 'v-1.500', '#6b4a2a', 1.100) + _.p('M' + x + ' ' + (y - q - .5) + 'q3-3 5-.5-2.500 2-5 .5z', '#3f8f4d'); }
+      return _.r(0, 0, 340, 214, YB, 16) +
+        /* 休息室:榻榻米、飲料機、睡著的貓 */
+        _.r(8, 8, 96, 66, '#d5e2b4', 7) + _.l('M56 9v64M9 41h47', '#a9bd80', 1.200) + _.r(14, 14, 20, 34, '#e2483d', 2.500) + _.r(17, 18, 14, 12, '#dff1fb', 1) + _.r(17, 33, 14, 3, '#fff', 1) + _.r(19, 40, 10, 4, '#7a1f18', 1) + _.el(82, 60, 19, 7, '#5a93dc') + cat('yuzu', 82, 50, .720, { eye: 'close' }) + _.t(97, 26, 'z', 9, 'var(--ink)') +
+        /* 玄關、櫃台 */
+        _.r(8, 82, 96, 124, CD, 7, 'stroke="' + S + '" stroke-width="1"') + _.r(8, 180, 96, 26, '#b98350', 7) + _.r(8, 180, 96, 8, '#d9a86a') + _.r(15, 112, 32, 68, '#6b4a2e', 2) + _.p('M13 110h36v24q-6 3-12 0-6 3-12 0-6 3-12 0z', '#2b4a9b') + _.t(31, 128, 'ゆ', 16, '#fff') + _.p('M17 191h9q3 0 3 4H17zM32 191h9q3 0 3 4H32z', '#5b3a29') +
+        root.CAR.head('ban', 79, 146, 1.300) + _.p('M65 170v-5q0-8 14-8t14 8v5z', '#2b4a9b') + _.r(56, 167, 46, 5, '#efcd96', 1) + _.r(59, 171, 40, 20, '#c98d5a', 1) +
+        /* 男湯、女湯的布簾,下面是更衣處 */
+        _.r(112, 8, 92, 70, 'var(--c-brown-bg)', 7) + nr(118, '#2b4a9b', '男') + nr(162, '#c23b53', '女') + _.r(112, 86, 92, 120, CD, 7, 'stroke="' + S + '" stroke-width="1"') + _.r(112, 190, 92, 16, '#d9a86a', 7) +
+        [0, 1].map(function (j) { return [0, 1, 2].map(function (i) { var x = 118 + i * 27, y = 112 + j * 38; return _.r(x, y, 25, 34, '#c98d5a', 2) + _.r(x + 2, y + 2, 21, 30, '#8a5a34', 1) + ((i + j) % 2 ? _.p('M' + (x + 5) + ' ' + (y + 18) + 'q2-7 8-5 5-2 7 5z', j ? '#7cc4e8' : '#f49bb0') : '') + _.p('M' + (x + 4) + ' ' + (y + 17) + 'h17l-2 12h-13z', '#efcd96'); }).join(''); }).join('') +
+        /* 浴場:上面是沖洗區,下面是大浴池 */
+        _.r(212, 8, 70, 198, 'var(--c-sky-bg)', 7) + _.l('M213 40h68M213 72h68M236 9v62M260 9v62', '#fff', 1, 'opacity=".7"') + shw(20) + shw(54) +
+        _.r(214, 134, 66, 70, '#efcd96', 5) + _.r(219, 139, 56, 60, '#5ab4e0', 3) + _.l('M225 156q5-3 10 0t10 0 10 0 10 0M225 186q5-3 10 0t10 0 10 0 10 0', '#fff', 1.700, 'opacity=".75"') + yg(228, 148) + yg(266, 148) +
+        /* 露天浴池:雪、山、石頭圍起來的池子、柚子 */
+        _.r(290, 8, 42, 198, '#8fc6ea', 7) + _.p('M290 78l12-20 8 10 12-18 10 17v31h-42z', '#fff') + [[297, 20], [309, 32], [321, 16], [326, 40], [302, 46], [315, 50]].map(function (a) { return _.c(a[0], a[1], 1.700, '#fff'); }).join('') + _.r(290, 98, 42, 108, '#dfe9ef', 7) + _.r(290, 98, 42, 12, '#d7b06a') + _.l('M296 98v12M303 98v12M310 98v12M317 98v12M324 98v12', '#a87d38', 1.300) +
+        _.el(311, 172, 19, 30, '#8b94a5') + _.el(311, 172, 14, 25, '#5ab4e0') + _.c(296, 150, 4.500, '#a5adbb') + _.c(326, 152, 4, '#a5adbb') + _.c(294, 190, 5, '#a5adbb') + _.c(328, 188, 4.500, '#a5adbb') + yz(306, 184, 4) + yz(317, 178, 3.500) + yg(304, 164) + yg(318, 166) +
+        /* 走的路 */
+        _.l('M104 196h8M204 150h8M282 160h8', RD, 4, 'stroke-dasharray=".01 7"');
+    }],
     kusuriji: ['0 0 340 112', function () {   /* 一天:兩餐和睡覺;藥要在哪一段吃 */
       function bowl(x) { return _.p('M' + (x - 13) + ' 58q2-11 13-11t13 11z', '#fff') + _.p('M' + (x - 17) + ' 57h34q-1 15-11 17h-12q-10-2-11-17z', '#e2705a') + _.l('M' + (x - 14) + ' 62h28', '#fff', 1.600) + _.l('M' + (x - 5) + ' 43q-3-4 0-8M' + (x + 5) + ' 43q-3-4 0-8', S, 1.800); }
       return _.r(0, 0, 340, 112, YB, 16) + _.p('M262 0h62q16 0 16 16v80q0 16-16 16h-62z', '#26306a') + _.p('M322 12a9 9 0 1 0 7 15 8 8 0 0 1-7-15z', '#ffe08a') + _.c(276, 16, 1.200, '#fff') + _.c(296, 28, 1.200, '#fff') + _.c(272, 40, 1, '#fff') +
@@ -154,6 +180,68 @@
   function fukuro(x) {
     function pick(a, c) { return '<p class="ykc ' + c + '">' + a.map(function (q) { return '<span class="' + (q[1] ? 'on' : '') + '">' + T(q[0]) + (q[1] ? '<i class="sr">(圈起來)</i>' : '') + '</span>'; }).join('') + '</p>'; }
     return '<div class="ykb"><div class="ykh">' + T(x.kind) + '<small>' + Z(x.kz || '吃的藥') + '</small></div><p class="ykn">' + T(x.name) + '</p><ul>' + x.rows.map(function (r) { return '<li>' + T(r[0]) + '<small>' + Z(r[1]) + '</small></li>'; }).join('') + '</ul>' + pick(x.when, 'a') + pick(x.meal, 'b') + '</div>';
+  }
+
+  /* ================= 告示牌:○ 要做、✕ 不可以 ================= */
+  function hito(x, y, k, f) { return _.g('translate(' + x + ' ' + y + ') scale(' + k + ')', _.c(0, 0, 6, f) + _.p('M-9 20q0-12 9-12t9 12z', f)); }
+  var KOKU = {
+    arau: function () { return cat('yuzu', 24, 29, .800, { eye: 'happy' }) + _.l('M8 6h9q4 0 4 4', '#6f7f98', 2.600) + _.p('M16 9h10l2 4H14z', '#6f7f98') + _.l('M17 15l-1 3M21 15v3M25 15l1 3', '#4fa3d8', 1.700) + _.c(12, 36, 4, '#fff', 'stroke="#a9c6dc" stroke-width="1"') + _.c(36, 37, 5, '#fff', 'stroke="#a9c6dc" stroke-width="1"') + _.c(31, 42, 3.200, '#fff', 'stroke="#a9c6dc" stroke-width="1"') + _.c(38, 26, 2.400, '#fff', 'stroke="#a9c6dc" stroke-width="1"'); },
+    kami: function () { return _.c(24, 10, 6, '#5b3a29') + _.p('M12 29q-2-16 12-16t12 16z', '#5b3a29') + _.el(24, 28, 9.500, 10, '#f9d6bb') + _.p('M14.500 26q2-9 9.500-10 7.500 1 9.500 10-6-1-9.500-5-3.500 4-9.500 5z', '#5b3a29') + _.l('M19.500 14.500q4.500 2.500 9 0', '#ffc220', 2.600) + _.c(20.500, 29.500, 1.300, '#2b2a27') + _.c(27.500, 29.500, 1.300, '#2b2a27') + _.l('M21.500 33.500q2.500 2 5 0', '#a5523a', 1.500) + _.p('M10 47q1-9 14-9t14 9z', '#5a93dc'); },
+    cam: function () { return _.r(7, 15, 34, 24, '#4a5162', 4) + _.p('M17 15l3-5h8l3 5z', '#4a5162') + _.c(24, 27, 8.500, '#dff1fb') + _.c(24, 27, 5, '#2b3a55') + _.c(22, 25, 1.600, '#fff') + _.c(36, 20, 1.700, '#ffd25a'); },
+    taoru: function () { return _.p('M4 30q5-4 10 0t10 0 10 0 10 0v14H4z', '#7cc4e8') + _.p('M15 8h18v27q-4.500 3-9 0t-9 0z', '#fff', 'stroke="#9fb3cc" stroke-width="1.400"') + _.l('M15 14h18', '#e2705a', 2.200) + _.l('M4 37q5-4 10 0t10 0 10 0 10 0', '#fff', 1.800, 'opacity=".8"'); },
+    oyogu: function () { return _.p('M4 30q5-4 10 0t10 0 10 0 10 0v14H4z', '#7cc4e8') + _.c(31, 20, 5.500, '#4a5162') + _.l('M6 29q9-9 18-4l5 3M24 25l-7-10 9-4', '#4a5162', 5) + _.l('M4 37q5-4 10 0t10 0 10 0 10 0', '#fff', 1.800, 'opacity=".8"'); },
+    hashiru: function () { return _.c(30, 9, 5.500, '#4a5162') + _.l('M27 17l-7 11 8 5-3 10M20 28l-10 3M27 18l8 6 5-4M26 17l-9 1-4 6', '#4a5162', 4.600) + _.l('M4 14h7M3 21h5', '#9aa4b8', 2.200) + _.el(33, 44, 10, 2.600, '#7cc4e8'); }
+  };
+  function kokuchi(x) {
+    return '<div class="kkc">' + x.rows.map(function (r) {
+      return '<button type="button" class="' + (r.ok ? 'ok' : 'ng') + '"' + sayAt(r.j) + '>' + _.svg('0 0 60 60', _.c(30, 30, 27, '#fff') + _.g('translate(7.500 6) scale(.940)', KOKU[r.p]()) + _.c(30, 30, 27, 'none', 'stroke="' + (r.ok ? '#2f9e5f' : '#d8332a') + '" stroke-width="4.500"') + (r.ok ? '' : _.l('M11.500 11.500l37 37', '#d8332a', 4.500)), 'kks') +
+        '<span>' + J(r.j) + '<small><b aria-hidden="true">' + (r.ok ? '○' : '✕') + '</b> ' + Z(r.z) + '</small></span></button>'; }).join('') + '</div>';
+  }
+
+  /* ================= 水溫:貓的表情 + 溫度計 ================= */
+  function ondo(x) {
+    function hue(n) { return n > 85 ? '#d8332a' : n > 65 ? '#ee7430' : n > 50 ? '#f2a51f' : n > 25 ? '#8ab8c9' : '#3b8fd8'; }
+    return '<div class="kod">' + x.rows.map(function (r) {
+      return '<button type="button"' + sayAt(r.j) + '>' + _.svg('0 0 52 52', _.c(26, 27, 25, hue(r.n), 'opacity=".22"') + cat('yuzu', 26, 32, .900, { eye: r.e === 'wow' ? 'big' : r.e === 'open' ? 'dot' : r.e, meow: r.e === 'wow' ? 1 : 0 }) + (r.n > 85 ? _.l('M6 14l4 3M5 22h4M46 14l-4 3M47 22h-4', '#d8332a', 2.200) : r.n < 25 ? _.l('M5 20l4 2-4 2 4 2M47 20l-4 2 4 2-4 2', '#3b8fd8', 1.800) : ''), 'kof') +
+        '<span class="kot"><b>' + Z(r.t) + '</b><i><em style="width:' + r.n + '%;background:' + hue(r.n) + '"></em></i></span><span class="koj">' + J(r.j) + '<small>' + Z(r.z) + '</small></span></button>'; }).join('') + '</div>';
+  }
+
+  /* ================= 登機證 ================= */
+  function tojoken(x) {
+    var pl = _.svg('0 0 38 15', '<path fill="currentColor" d="M2 8.500 7 7l6 2.500 5.500-1L10 1l3-1 13 7 5.500-1q4-.3 4.500 1.500-.2 2-4 2.700L12 13.500 5 12z"/>', 'ktp');
+    return '<div class="ktk"><div class="kth">' + T('{搭乗券|とうじょうけん}') + '<small>登機證</small><b>' + Z(x.no) + '</b></div><p class="ktn">' + T(x.name) + '</p>' +
+      '<div class="ktr"><span>' + T(x.from[0]) + '<small>' + Z(x.from[1]) + '</small></span>' + pl + '<span>' + T(x.to[0]) + '<small>' + Z(x.to[1]) + '</small></span></div>' +
+      '<dl>' + x.rows.map(function (r) { return '<div class="' + (r[3] ? 'im' : '') + '"><dt>' + T(r[0]) + '<small>' + Z(r[1]) + '</small></dt><dd>' + Z(r[2]) + '</dd></div>'; }).join('') + '</dl><div class="ktbc" aria-hidden="true"></div></div>';
+  }
+
+  /* ================= 出發看板(LED 永遠是黑底)================= */
+  function board(x) {
+    return '<div class="kbd"><p class="kbh">' + T('{出発|しゅっぱつ}') + '<small>出發</small></p>' + x.rows.map(function (r) {
+      var g = /^\d+$/.test(r[3]);
+      return '<button type="button" class="' + r[6] + '" data-say="' + JP.esc(JP.plain(r[1]) + '、' + (g ? '搭乗口' + r[3] + '番、' : '') + JP.plain(r[4])) + '"><b>' + Z(r[0]) + '</b><span class="kbt">' + J(r[1]) + '<small>' + Z(r[2]) + '</small></span><i>' + (g ? r[3] : '<span class="sr">沒有登機門</span>-') + '</i><span class="kbs">' + J(r[4]) + '<small>' + Z(r[5]) + '</small></span></button>'; }).join('') + '</div>';
+  }
+
+  /* ================= 行李:隨身帶、託運、帶不回台灣 ================= */
+  var MOTSU = {
+    denchi: function () { return _.r(13, 6, 22, 36, '#3f4a5f', 4) + _.r(16, 10, 16, 21, '#e9eef6', 2) + _.p('M26 12l-7 10h5l-2 8 7-10h-5z', '#f2a51f') + _.r(18, 35, 5, 3, '#9aa4b8', 1) + _.r(26, 35, 4, 3, '#9aa4b8', 1); },
+    ryoken: function () { return _.r(10, 5, 28, 38, '#2f6b4a', 3) + _.l('M14 6v36', '#235138', 1.400) + _.g('translate(25.500 21) scale(.950)', _.pad(0, 0, 1, '#f3d27a', 0)) + _.l('M19 34h13M21.500 38h8', '#f3d27a', 1.800); },
+    sumaho: function () { return _.r(14, 4, 20, 40, '#2b3040', 4) + _.r(16, 8, 16, 30, '#8fc6ea', 1.500) + _.c(24, 41, 1.500, '#cfd6e2') + cat('sora', 24, 26, .400); },
+    hocho: function () { return _.g('rotate(-38 24 24)', _.p('M2 17h27v14H13Q2 29 2 17z', '#d7dee9', 'stroke="#8d97ab" stroke-width="1.200"') + _.r(29, 17, 16, 8, '#6b4a2e', 2.500) + _.c(34, 21, 1.200, '#e9c9a0') + _.c(40, 21, 1.200, '#e9c9a0')); },
+    bin: function () { return _.r(19, 4, 6, 8, '#6f7f98', 1) + _.p('M14 5h11v4H14z', '#6f7f98') + _.r(12, 12, 24, 32, '#f0a0c0', 5) + _.r(15, 20, 18, 15, '#fff', 2) + _.p('M24 22q5 6 5 8.500a5 5 0 0 1-10 0q0-2.500 5-8.500z', '#5ab4e0'); },
+    miso: function () { return _.p('M6 18h36l-3 22q-.5 3-4 3H13q-3.500 0-4-3z', '#c9803a') + _.r(4, 12, 40, 8, '#e9b26c', 3) + _.r(12, 24, 24, 13, '#fff6e4', 2) + _.t(24, 34.500, 'みそ', 10, '#7a4a1e'); },
+    niku: function () { return _.p('M9 7h30v34q-3-2-5 0t-5 0-5 0-5 0-5 0-5 0z', '#e2483d') + _.r(9, 7, 30, 5, '#b3271f') + _.p('M15 20q6-5 14 0t6 9-10 6-12-6 2-9z', '#8a3a24') + _.l('M18 24q5-3 9 0M18 29q6-2 11 1', '#d98a5e', 1.800); },
+    manju: function () { return _.p('M5 34q-1-22 19-22t19 22q0 6-19 6T5 34z', '#fffaf0', 'stroke="#c9b799" stroke-width="1.500"') + _.l('M24 12q-1 6-6 9M24 12q1 6 6 9M24 12v8', '#c9b799', 1.700) + _.l('M14 8q-3-3 0-6M34 8q-3-3 0-6', '#a9b1c4', 1.900); },
+    kudamono: function () { return _.p('M20 17q-13-6-15 8-1 14 9 19 4 1.500 6 0 3 1.500 6 0 10-5 9-19-2-14-15-8z', '#d8433a') + _.l('M20 17q0-7 4-10', '#7a5230', 2.600) + _.p('M23 10q7-6 12 0-7 4-12 0z', '#4aa564') + _.l('M11 25q0-4 4-5', '#fff', 2.200, 'opacity=".7"') + _.c(38, 35, 8, '#f79a2e') + _.c(35.500, 32.500, 1.200, '#fff', 'opacity=".8"'); }
+  };
+  var KABAN = [
+    ['te', '{手荷物|てにもつ}', '隨身帶上飛機', function () { return _.p('M16 13V9q0-5 8-5t8 5v4', 'none', 'stroke="#2f7d4f" stroke-width="3"') + _.r(9, 12, 30, 31, '#4aa56e', 8) + _.r(14, 26, 20, 13, '#2f7d4f', 3) + _.l('M14 21h20', '#fff', 2.200) + _.r(22, 30, 4, 4, '#ffd25a', 1); }],
+    ['azu', '{預|あず}ける', '託運', function () { return _.l('M18 12V5h12v7', '#8a5a34', 3) + _.r(7, 12, 34, 29, '#e8602f', 5) + _.l('M15 13v27M33 13v27', '#b8431c', 2.600) + _.r(19, 22, 10, 8, '#fff', 1.500) + _.c(14, 44, 2.600, '#4a5162') + _.c(34, 44, 2.600, '#4a5162'); }],
+    ['dame', 'だめ', '不能帶回台灣', function () { return _.c(24, 24, 18, '#fff', 'stroke="#d8332a" stroke-width="5"') + _.l('M12 12l24 24', '#d8332a', 5); }]
+  ];
+  function kaban(x) {
+    return '<div class="kbn">' + KABAN.map(function (k) {
+      return '<div class="' + k[0] + '"><p class="kbnh">' + _.svg('0 0 48 48', k[3](), 'kbi') + '<span>' + T(k[1]) + '<small>' + k[2] + '</small></span></p><div class="kbl">' + x.rows.filter(function (r) { return r.to === k[0]; }).map(function (r) {
+        return '<button type="button"' + sayAt(r.j) + '>' + _.svg('0 0 48 48', MOTSU[r.p](), 'kbm') + J(r.j) + '<small>' + Z(r.z) + '</small></button>'; }).join('') + '</div></div>'; }).join('') + '</div>';
   }
 
   /* ================= 七曜 ================= */
@@ -243,6 +331,6 @@
   };
   if (root.GRAM && root.GRAM.more) root.GRAM.more(CNT);
 
-  if (root.UI) { root.UI.FIG.map = map; root.UI.FIG.week = week; root.UI.FIG.cal = cal; root.UI.FIG.day = day; root.UI.FIG.fam = fam; root.UI.FIG.seas = seas; root.UI.FIG.clock = clock; ['michi', 'karada', 'kusuriji'].forEach(function (n) { root.UI.FIG[n] = steps(n); }); root.UI.FIG.nefuda = nefuda; root.UI.FIG.fukuro = fukuro; }
-  root.KOGIFIG = { TYPES: ['map', 'week', 'cal', 'day', 'fam', 'seas', 'clock', 'michi', 'karada', 'kusuriji', 'nefuda', 'fukuro'], ITEM: Object.keys(ITEM), PIN: { michi: 5, karada: 7, kusuriji: 4 }, PIX: Object.keys(PIX), SKY: Object.keys(SKY), SEA: Object.keys(SEA), WEEK: WK.map(function (w) { return w[0]; }), DAY: DAY, FAM: FAM, CNT: Object.keys(CNT) };
+  if (root.UI) { root.UI.FIG.map = map; root.UI.FIG.week = week; root.UI.FIG.cal = cal; root.UI.FIG.day = day; root.UI.FIG.fam = fam; root.UI.FIG.seas = seas; root.UI.FIG.clock = clock; ['michi', 'karada', 'kusuriji'].forEach(function (n) { root.UI.FIG[n] = steps(n); }); root.UI.FIG.nefuda = nefuda; root.UI.FIG.fukuro = fukuro; root.UI.FIG.kokuchi = kokuchi; root.UI.FIG.ondo = ondo; root.UI.FIG.tojoken = tojoken; root.UI.FIG.board = board; root.UI.FIG.kaban = kaban; }
+  root.KOGIFIG = { TYPES: ['map', 'week', 'cal', 'day', 'fam', 'seas', 'clock', 'michi', 'karada', 'kusuriji', 'nefuda', 'fukuro', 'kokuchi', 'ondo', 'tojoken', 'board', 'kaban'], ITEM: Object.keys(ITEM), KOKU: Object.keys(KOKU), MOTSU: Object.keys(MOTSU), PIN: { michi: 5, karada: 7, kusuriji: 4 }, PIX: Object.keys(PIX), SKY: Object.keys(SKY), SEA: Object.keys(SEA), WEEK: WK.map(function (w) { return w[0]; }), DAY: DAY, FAM: FAM, CNT: Object.keys(CNT) };
 })(typeof window !== 'undefined' ? window : globalThis);
