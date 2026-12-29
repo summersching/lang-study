@@ -1,4 +1,4 @@
-/* cars.js — 貓貓列車:整列火車的插圖(全部本站自己畫的 SVG,不是任何一部作品、角色或真的列車)· v4(2026-12-25)
+/* cars.js — 貓貓列車:整列火車的插圖(全部本站自己畫的 SVG,不是任何一部作品、角色或真的列車)· v5(2026-12-28 加路線圖車)
    ------------------------------------------------------------------
    每一頁是一隻不一樣的貓(花色、個性、車廂用途都不同)。淺色模式是白天(傍晚 4~7 點打開是夕陽、清晨 5~7 點是朝霞),深色模式是晚上。
    CAR.out(名稱)      車廂外觀(首頁:點哪一隻就進哪一頁)
@@ -7,7 +7,7 @@
    CAR.scene(名稱)    每一頁頁首的場景
    CAR.face(誰, 大小)  一隻貓的臉(清單、介紹、小圖示)· CAR.CATS 每隻貓的名字、花色、個性
    車廂:loco 車頭 ふく先生 · cargo 積木車 みけ · tool 毛線車 とら · books 墨水車 くろ · meter 聽聲車 みかん · dining 食堂車 くつした
-        sleeper 寢台車 ゆめ · poster 看板車 ラムネ · luggage 紙箱車 きなこ · deck 展望車 もふ · school 教室車 めがね(講義,特別長的一節)· depot 車庫 ねじ
+        sleeper 寢台車 ゆめ · poster 看板車 ラムネ · luggage 紙箱車 きなこ · deck 展望車 もふ · school 教室車 めがね(講義)、chizu 路線圖車 きっぷ(級數地圖、模擬小測),這兩節特別長 · depot 車庫 ねじ
    顏色:會跟著白天晚上變的用 CSS 變數(--sky1 --sky2 --sea --h1 --h2 --h3 --win …,寫在 neko.css);貓的顏色固定
    造型原則:貓是坐在車上的乘客兼車廂,有輪子、有連結器;不畫多隻腳的貓公車、不在車頭正面畫臉、不用別人的角色特徵 */
 (function (root) {
@@ -27,7 +27,7 @@
   function svg(vb, s, cls) { return '<svg class="' + cls + '" viewBox="' + vb + '" aria-hidden="true" focusable="false">' + s + '</svg>'; }
 
   /* ---------- 貓 ----------
-     b 底色 · d 深色花紋 · o 第二個花色 · e 耳朵裡面 · eye 眼睛(dot 圓點 / big 大眼 / close 睡著 / happy 笑 / wink 裝睡)· ec 眼珠 · ln 眼睛嘴巴的線 · wh 鬍鬚 · x 頭上或脖子上的東西 · n 名字 · z 花色 · d1 個性 */
+     b 底色 · d 深色花紋 · o 第二個花色 · e 耳朵裡面 · eye 眼睛(dot 圓點 / big 大眼 / close 睡著 / happy 笑 / wink 裝睡)· ec 眼珠 · ln 眼睛嘴巴的線 · wh 鬍鬚 · x 頭上或脖子上的東西 · hp、er 頭的外形、右耳(不寫就用一般的)· n 名字 · z 花色 · d1 個性 */
   var CATS = {
     fuku: { n: 'ふく先生', z: '白貓', b: '#fffdf8', e: '#f7b3b8', ol: '#dccfc2', eye: 'happy', s: '車長。負責拉車,也負責教你技巧。' },
     mike: { n: 'みけ', z: '三花貓', ol: '#dccfc2', b: '#fffaf1', d: '#4b3d39', o: '#f1943c', e: '#f7b3a8', eye: 'dot', s: '最愛玩積木,一次疊一個假名。' },
@@ -41,6 +41,9 @@
     mofu: { n: 'もふ', z: '長毛貓', b: '#fff3df', d: '#eebf8c', e: '#f7b3a8', ol: '#e3c7a4', eye: 'dot', tuft: 1, s: '坐在最後一節,看走過的路有多長。' },
     neji: { n: 'ねじ', z: '灰貓', b: '#aab0bd', d: '#7f8798', e: '#e3b8b4', eye: 'close', s: '在車庫顧零件,其實都在睡覺。' },
     megane: { n: 'めがね', z: '奶油貓', b: '#f6e7c9', d: '#7a5236', e: '#f3c3ae', ol: '#dcc7a0', eye: 'big', ec: '#8cc7e8', s: '臉上的花紋剛好像戴眼鏡。講義都是他寫的,一句一句念過才放上去。' },
+    kippu: { n: 'きっぷ', z: '斑點貓', b: '#f3cf95', d: '#8f5730', e: '#f7b9a4', ol: '#cf9f5f', eye: 'big', ec: '#2fbfa4', mz: '#fff4e0', s: '身上的斑點一站接一站,剛好排成路線圖。耳朵有個小缺口,像剪過的車票。',
+      hp: 'M-19 3C-20.600-5-20.400-16-18.600-25.400c.5-2.400 2.600-2.800 4.300-1.200L-6.600-19Q0-20.400 6.600-19l7.700-7.600c1.700-1.600 3.800-1.200 4.300 1.200L19-23.100a3.800 3.800 0 0 0 .850 7.360C20.340-9.070 20.070-2.360 19 3 17.400 12.600 9.600 17 0 17S-17.400 12.600-19 3z',   /* 右耳有缺口:自己一份頭的外形、一隻小一點的耳朵 */
+      er: 'M14.700-22.200c-.3-.900-1-1-1.600-.400l-4.500 5q4 1.700 6.600 5.700.5-2 .3-3.500-1.900-3.300-.8-6.800z' },
     /* 下車遇到的貓(情境課) */
     sabi: { n: 'さび', z: '玳瑁貓', b: '#4d3b36', d: '#2b2221', o: '#e08c3b', e: '#b58578', eye: 'big', ec: '#f0d64f', ln: '#fff', wh: 'rgba(255,255,255,.62)', s: '每天坐在月台看車,自己從來沒上過車。' },
     shake: { n: 'しゃけ', z: '茶白貓', b: '#f0a055', d: '#fffdf8', o: '#cf7426', e: '#ffd9c2', eye: 'big', ec: '#b9d65a', s: '店裡的招牌貓。客人一坐下,他就坐到最靠近烤魚的位子。' },
@@ -68,16 +71,17 @@
     if (w === 'mint') return p('M-24-32H-6Q-7-22-12-17T-24-10z', C.d) + p('M24-32H6Q7-22 12-17T24-10z', C.d) + l('M-3.800-19.200-3.200-14.500M0-20v5M3.800-19.200 3.200-14.500', C.d, 1.900) + el(0, 11.500, 12, 8.500, '#fff');
     if (w === 'yuzu') return el(0, 9.500, 9.800, 7.200, C.mz) + l('M-20.500-2l5 1M-20.300 2.600l4.600-.3M20.500-2l-5 1M20.300 2.600l-4.600-.3', C.d, 2);
     if (w === 'sora') return c(-7.500, 10.500, 7, C.d) + c(7.500, 10.500, 7, C.d) + c(0, 4.500, 6.200, C.d) + el(0, 15.500, 13.500, 6.500, C.d) + l('M-4.200-19l.700 4M0-19.300v4.600M4.200-19l-.700 4', '#6f7c92', 2.100);
+    if (w === 'kippu') return [[-5.400, -14.900, 1.900, 2.300], [0, -16.300, 1.900, 2.500], [5.400, -14.900, 1.900, 2.300], [-10.400, -11.900, 1.800, 1.500], [10.400, -11.900, 1.800, 1.500], [-17.600, -6.200, 1.900, 1.600], [17.600, -6.200, 1.900, 1.600], [-18.300, 1.200, 2, 1.700], [18.300, 1.200, 2, 1.700], [-16.400, 7.600, 1.800, 1.500], [16.400, 7.600, 1.800, 1.500]].map(function (a) { return el(a[0], a[1], a[2], a[3], C.d); }).join('') + el(0, 9.700, 9.600, 7, C.mz);
     if (w === 'megane') return c(-8, 0, 7.300, 'none', 'stroke="' + C.d + '" stroke-width="2.700"') + c(8, 0, 7.300, 'none', 'stroke="' + C.d + '" stroke-width="2.700"') + l('M-1.200-1.500q1.200-1 2.400 0M-15.200-1.500l-6-2.500M15.200-1.500l6-2.500', C.d, 2.400) + p('M-22-30l8 1-1 7q-4 2-8 7zM22-30l-8 1 1 7q4 2 8 7z', C.d);
     if (w === 'yume' || w === 'neji') return l('M-4.500-19-3.600-14.500M4.500-19 3.600-14.500M0-19.400v5.400', C.d, 2.200);
     return '';
   }
   function face(w, x, y, k, o) {
-    o = o || {}; var C = CATS[w], eye = o.eye || C.eye, ln = C.ln || K, wh = C.wh || 'rgba(28,36,71,.42)', s = '';
+    o = o || {}; var C = CATS[w], hp = C.hp || HP, eye = o.eye || C.eye, ln = C.ln || K, wh = C.wh || 'rgba(28,36,71,.42)', s = '';
     if (C.tuft) s += p('M-19-2q-8 3-9 9 4-1 6 1-3 4-2 8 5-3 9-1l30 0q4-2 9 1 1-4-2-8 2-2 6-1-1-6-9-9z', C.b, 'stroke="' + C.ol + '" stroke-width="1.200" stroke-linejoin="round"');
-    s += p(HP, C.b) + clip(HP, mask(w, C)) + p(EAR, C.e) + g('scale(-1 1)', p(EAR, C.e));
+    s += p(hp, C.b) + clip(hp, mask(w, C)) + p(EAR, C.e) + (C.er ? p(C.er, C.e) : g('scale(-1 1)', p(EAR, C.e)));
     if (C.tuft) s += l('M-15.500-14.500q3-1 5 1M15.500-14.500q-3-1-5 1', '#fff3df', 2.200);
-    if (C.ol) s += p(HP, 'none', 'stroke="' + C.ol + '" stroke-width="1.300"');
+    if (C.ol) s += p(hp, 'none', 'stroke="' + C.ol + '" stroke-width="1.300"');
     if (o.cheek !== 0 && !/kuro|kutsu|ramune|sabi|mame/.test(w)) s += el(-12.600, 7, 3, 1.900, '#f59a8f', 'opacity=".5"') + el(12.600, 7, 3, 1.900, '#f59a8f', 'opacity=".5"');
     s += o.live ? '<g class="blk" style="transform-origin:0px 1px;animation-delay:' + (-(LIV.indexOf(w) * 1.7 + 1)) + 's">' : '<g>';
     if (eye === 'dot') s += el(-7.800, 1.200, 2.500, 3.200, ln) + el(7.800, 1.200, 2.500, 3.200, ln) + c(-6.900, .1, .95, '#fff') + c(8.700, .1, .95, '#fff');
@@ -191,6 +195,19 @@
         g('rotate(8 292 26)', r(286, 6, 11, 32, '#f2b41f', 1) + p('M286 38h11l-5.500 9z', '#f3d9b0') + r(286, 1, 11, 6, '#ee8aa0', 2)) +
         coat('megane', 'M22 86C10 86 7 78 8 67 9.500 50 24 43 42 43H298c22 0 34 11 34.500 28C333 81 328 86 319 86z', el(318, 78, 26, 20, '#e6cfa3') + el(74, 90, 18, 10, '#e6cfa3')) + win +
         l('M-2 88h14M328 88h14', W, 4) + r(13, 83.500, 314, 6.500, '#6c8a1e', 3) + [34, 56, 125, 147, 193, 215, 284, 306].map(function (x) { return wheel(x, 95.500, 8); }).join('') + paw(27, 83, '#fffaf0') + paw(47, 83, '#fffaf0') + face('megane', 37, 42, 1.320);
+    },
+    chizu: function () {   /* 級數地圖、模擬小測:きっぷ身上的斑點排成路線圖,背上是車票、碼錶、號誌燈;兩隻小貓趴在後面搭便車 */
+      var BD = 'M22 86C10 86 7 78 8 67 9.500 50 24 43 42 43H298c22 0 34 11 34.500 28C333 81 328 86 319 86z', d = '#8f5730';
+      function st(a, big) { return a.map(function (q) { return c(q[0], q[1], big ? 5.400 : 4.100, '#fff', 'stroke="' + (big ? K : d) + '" stroke-width="' + (big ? 2.600 : 2.300) + '"'); }).join(''); }
+      return '<g class="tl" style="transform-origin:318px 74px">' + tail('M314 76q19-3 14-27t3-25', '#f3cf95', 9.500, 'M329.800 32q-.6-4 .600-8', d) + l('M324.500 51l8-1.500M324 42l8-.5', d, 3.200) + '</g>' +
+        g('translate(0 -5) rotate(-5 114 26)', p('M78 9h70a5 5 0 0 0 5 5v24a5 5 0 0 0-5 5H78a5 5 0 0 0-5-5V14a5 5 0 0 0 5-5z', '#fffaf0', 'stroke="#a87fcb" stroke-width="2"') + p('M136 9a5.500 5.500 0 0 0 11 0z', '#c7a4e4') + t(111, 25.500, 'N5 ▶ N4', 13.500, '#33154a') + l('M82 30.500h62', '#d9c3ea', 1.300) + t(113, 39.500, 'まねき本線', 7.800, '#8d63b4')) +
+        c(188, 26, 17, '#fff') + c(188, 26, 17, 'none', 'stroke="#7a55a0" stroke-width="3.600"') + r(184.500, 1, 7, 7, '#7a55a0', 2) + l('M202 11l4-4', '#7a55a0', 4) + p('M188 26V13.500A12.500 12.500 0 0 1 199.500 31z', '#ffc94d') + l('M188 26V15', K, 2.600) + c(188, 26, 2.200, K) +
+        l('M236 46V34', '#6b7086', 4.500) + r(226, -1, 20, 38, '#2e2a3a', 6) + c(236, 7, 4.300, '#5a3340') + c(236, 18, 4.300, '#6a5a2c') + c(236, 29, 4.800, '#46e08f') + c(236, 29, 7.500, '#46e08f', 'opacity=".25"') +
+        face('mike', 268, 33, .800, { eye: 'happy' }) + face('yume', 298, 36, .760) +
+        coat('kippu', BD, [[96, 50, 3], [150, 79, 3.200], [178, 49, 2.800], [246, 80, 3.200], [286, 50, 3], [318, 66, 3.400], [72, 82, 2.800], [196, 82, 2.600], [306, 80, 2.800], [128, 48, 2.400], [262, 48, 2.400], [226, 48, 2.200]].map(function (q) { return el(q[0], q[1], q[2] * 1.250, q[2], d); }).join('') +
+          l('M70 57.500H124l14 14H204l14-14H340', '#2f9e62', 5) + l('M70 71.500H124l14-14H204l14 14H340', '#f07f22', 5)) +
+        st([[82, 57.500], [103, 57.500], [160, 71.500], [182, 71.500], [240, 57.500], [263, 57.500], [290, 57.500], [92, 71.500], [152, 57.500], [190, 57.500], [250, 71.500], [276, 71.500], [300, 71.500]]) + st([[131, 64.500], [211, 64.500]], 1) +
+        l('M-2 88h14M328 88h14', W, 4) + r(13, 83.500, 314, 6.500, '#7a55a0', 3) + [34, 56, 125, 147, 193, 215, 284, 306].map(function (x) { return wheel(x, 95.500, 8); }).join('') + paw(27, 83, '#fff4e0') + paw(47, 83, '#fff4e0') + face('kippu', 37, 42, 1.320);
     }
   };
   /* 花丸:日本老師打在作業上的花,代表「很棒」 */
@@ -306,6 +323,26 @@
       return '<g class="sset"><defs>' + SKY + '</defs>' + r(0, -2, 390, 104, 'url(#skG)') + starsAt([[20, 40], [60, 58], [180, 36], [270, 30], [330, 40], [372, 34], [310, 16]]) + c(245, 42, 26, 'var(--halo)') + c(245, 42, 17, 'var(--sunc)') + p('M0 48V36q40-18 86-4t74 6 60 0 70-6 100 12v8z', 'var(--h1)') + hillcat(340, 48, .420, 'var(--h1)', 'var(--sky2)') + r(0, 46, 390, 56, 'var(--sea)') + l('M270 58h40M326 66h36M344 56h30M282 74h26M150 60h30', 'var(--sea2)', 2) + p('M244 46h2l96 56H148z', 'var(--h2)') + p('M244 46h2l68 56H176z', '#c9a48e') + sl + l('M244.500 46 192 102M245.500 46 298 102', '#6b4a5c', 2.600) + tree(318, 74, .8) + tree(348, 88, 1) + tree(216, 58, .420) + '</g>' +
         l('M-6 4Q60 20 128 8T262 12 396 2', '#fff', 1.600) + pic(172, 15, pud(172, 34, .52), 0, '#ffe9d2') + pic(290, 15, face('fuku', 290, 28, .36), 1, '#bfe3f7') + pic(356, 11, p('M347 32q9-16 18 0z', '#2f8f5d') + c(361, 18, 2.400, '#ffd766'), 2, '#bfe3f7') +
         r(-10, 98, 410, 12, 'var(--floor)') + fluff(74, 101, 1.060, 1) + paw(58, 99, '#fffdf8', 1.150) + paw(90, 99, '#fffdf8', 1.150);
+    },
+    chizu: function () {   /* 級數地圖:牆上是路線圖,きっぷ在舊式的剪票口剪車票,小貓叼著車票排隊 */
+      function st(a, f) { return a.map(function (q) { return c(q[0], q[1], 3.300, '#fff', 'stroke="' + f + '" stroke-width="2"'); }).join(''); }
+      function guest(w, x, s, q) { q = q || {}; var C = CATS[w], b = 'M-15.500 33Q-17.500 5 0 3.500T15.500 33z';
+        return g('translate(' + x + ' 65)', '<g class="tl" style="transform-origin:12px 31px">' + tail('M9 30q15 2 13-10t3-9', C.b, 5.500, q.t && 'M24 13.500q.2-1.300 1-2.300', q.t) + '</g>' + p(b, C.b) + clip(b, s || '') + (C.ol ? p(b, 'none', 'stroke="' + C.ol + '" stroke-width="1"') : '') + el(-6, 32, 4.600, 3.200, q.p || C.b) + el(6, 32, 4.600, 3.200, q.p || C.b) + face(w, 0, -5, .720, { look: -1.300 }) + g('translate(-3 5.500) rotate(' + (q.r || -8) + ')', r(-9, -3, 15, 8.500, '#fffaf0', 1.200, 'stroke="#a87fcb" stroke-width="1.100"') + l('M-6 0h9M-6 2.600h6', '#c9a9e2', 1.100))); }
+      return r(-10, 84, 410, 15, 'var(--wall2)') + r(-10, 97, 410, 14, 'var(--floor)') +
+        /* 路線圖 */
+        r(8, 4, 190, 74, '#7a55a0', 5) + r(12, 8, 182, 66, '#fffdf8', 3) + r(17, 12, 45, 11.500, '#33154a', 2) + t(39.500, 20.800, 'ろせんず', 8.500, '#fff') +
+        l('M154 36h13l12 12v20', '#cfc6da', 4, 'stroke-dasharray="1 6.500"') + l('M24 40H76l14 14H128', '#2f9e62', 5) + l('M128 54h8l18-18', '#f07f22', 5) + l('M36 66H98l34-34H188', '#f07f22', 5, 'opacity="0"') + l('M128 54v9q0 5-5 5H72', '#f07f22', 5) +
+        st([[24, 40], [42, 40], [60, 40], [76, 40], [90, 54], [109, 54]], '#1f7a48') + st([[112, 68], [94, 68], [76, 68], [141, 49]], '#c95f0b') + st([[154, 36]], '#c95f0b') + c(128, 54, 5, '#fff', 'stroke="#33154a" stroke-width="2.600"') +
+        r(18, 46, 18, 11, '#2f9e62', 2.500) + t(27, 54.500, 'N5', 8.500, '#fff') + r(54, 62.500, 18, 11, '#f07f22', 2.500) + t(63, 71, 'N4', 8.500, '#2b1208') + r(170, 52, 18, 11, '#6d6282', 2.500) + t(179, 60.500, 'N3', 8.500, '#fff') +
+        '<g class="wave" style="transform-origin:90px 50px">' + p('M72 26h42q5 0 5 5v3q0 5-5 5H95l-5 8-5-8H72q-5 0-5-5v-3q0-5 5-5z', '#e2483d') + t(93, 36, 'いまここ', 9, '#fff') + '</g>' +
+        /* 掛著的牌子、時鐘 */
+        l('M322-6V6M368-6V6', '#6a4d8a', 2) + r(312, 5, 66, 17, '#33154a', 3) + t(345, 17.500, 'かいさつ', 11, '#ffe27a') + c(292, 15, 10, '#fff', 'stroke="#7a55a0" stroke-width="2.600"') + l('M292 15V9M292 15l4 2.500', K, 1.900) +
+        guest('mikan', 384, stripes('#dc7718', ['M-16 14h7M-17 21h8M16 14h-7M17 21h-8'], 2.600), { p: '#ffe9cf', r: -4 }) + guest('sora', 355, el(0, 19, 7, 10, '#fffdf8'), { p: '#fffdf8', r: 7 }) + guest('kuro', 326, '', { p: '#3b3a46' }) +
+        /* きっぷ和木頭的剪票亭 */
+        p('M214 98Q210 58 242 56t32 42z', '#f3cf95') + p('M214 98Q210 58 242 56t32 42', 'none', 'stroke="#cf9f5f" stroke-width="1.500"') + el(243, 82, 14, 18, '#fff4e0') + [[221, 74], [264, 72], [219, 62.500], [226, 86], [262, 84]].map(function (q) { return el(q[0], q[1], 2.900, 2.300, '#8f5730'); }).join('') + face('kippu', 242, 38.500, 1.340, { live: 1, look: 1.400 }) +
+        r(206, 72, 76, 32, '#a56b3a', 3) + r(211, 78, 30, 19, '#8a5530', 2) + r(247, 78, 30, 19, '#8a5530', 2) + r(201, 67, 86, 7, '#c98b52', 3) + paw(222, 67, '#fff4e0', .900) +
+        l('M266 70q16 2 24-8', '#f3cf95', 9.500) + c(291, 60.500, 5.200, '#fff4e0') + l('M291 61l13-8.500M291 61l14-1', '#8b93a8', 3.400) + c(287, 64.500, 3, 'none', 'stroke="#8b93a8" stroke-width="2"') +
+        '<g class="wave" style="transform-origin:300px 46px">' + t(297, 45, 'カチッ', 10.500, 'var(--onw)') + l('M307.500 50l3.500-2.500M308.500 55h4', '#ffe27a', 2) + '</g>';
     },
     school: function () {   /* 講義:めがね在黑板前上課,小貓坐在下面(有人舉手,有人睡著) */
       function back(w, x, y, k, pt, rot) { return g('translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ') scale(' + k + ')', p(HP, CATS[w].b) + clip(HP, pt) + (CATS[w].ol ? p(HP, 'none', 'stroke="' + CATS[w].ol + '" stroke-width="1.200"') : '')); }
@@ -536,7 +573,7 @@
 
   /* ---------- 每一頁頁首:<div class="scene" id="scene"></div> 後面呼叫 CAR.mount() ----------
      依 <body data-car="…"> 畫場景,並把手機最上面狀態列的顏色換成這隻貓的牆面色 */
-  var NAME = { loco: ['1', '車頭', 'fuku'], cargo: ['2', '積木車', 'mike'], tool: ['3', '毛線車', 'tora'], books: ['4', '墨水車', 'kuro'], meter: ['5', '聽聲車', 'mikan'], dining: ['6', '食堂車', 'kutsu'], sleeper: ['7', '寢台車', 'yume'], poster: ['8', '看板車', 'ramune'], luggage: ['9', '紙箱車', 'kinako'], deck: ['10', '展望車', 'mofu'], school: ['11', '教室車', 'megane'], depot: ['', '車庫', 'neji'], place: ['', '超商', 'mike'], eki: ['', '車站', 'sabi'], resto: ['', '餐廳', 'shake'], hotel: ['', '飯店', 'mame'], shop: ['', '服飾店', 'kokoa'], michi: ['', '街角', 'nabi'], kusuri: ['', '藥局', 'mint'], onsen: ['', '溫泉', 'yuzu'], kuko: ['', '機場', 'sora'] };
+  var NAME = { loco: ['1', '車頭', 'fuku'], cargo: ['2', '積木車', 'mike'], tool: ['3', '毛線車', 'tora'], books: ['4', '墨水車', 'kuro'], meter: ['5', '聽聲車', 'mikan'], dining: ['6', '食堂車', 'kutsu'], sleeper: ['7', '寢台車', 'yume'], poster: ['8', '看板車', 'ramune'], luggage: ['9', '紙箱車', 'kinako'], deck: ['10', '展望車', 'mofu'], school: ['11', '教室車', 'megane'], chizu: ['12', '路線圖車', 'kippu'], depot: ['', '車庫', 'neji'], place: ['', '超商', 'mike'], eki: ['', '車站', 'sabi'], resto: ['', '餐廳', 'shake'], hotel: ['', '飯店', 'mame'], shop: ['', '服飾店', 'kokoa'], michi: ['', '街角', 'nabi'], kusuri: ['', '藥局', 'mint'], onsen: ['', '溫泉', 'yuzu'], kuko: ['', '機場', 'sora'] };
   function label(n) { var a = NAME[n]; return a ? (a[0] ? a[0] + ' 號車 · ' : '') + a[1] : ''; }
   /* 頁首標題上面那一行:幾號車、哪一隻貓 */
   function plate(n) { var a = NAME[n]; if (!a) return ''; var C = CATS[a[2]]; return label(n) + ' · <span lang="ja">' + C.n + '</span>(' + C.z + ')'; }
@@ -559,5 +596,5 @@
   function visit(l, n, lc) { if (l && l.car) swap(l.car, l.c, scene(l.id)); else swap(n, lc, n === 'place' ? scene(l.id) : ''); }
   function faceSvg(w, o) { return svg('-26 -31 52 52', face(w, 0, 0, 1, o), 'cface'); }
 
-  root.CAR = { view: view, station: station, scene: scene, run: run, photo: photo, mount: mount, swap: swap, visit: visit, bar: bar, label: label, plate: plate, has: function (n) { return !!IN[n]; }, out: function (n) { return svg(n === 'school' ? '0 0 340 106' : '0 0 170 106', (n === 'loco' ? loco() : OUT[n]()), 'cout'); }, train: train, head: head, face: faceSvg, CATS: CATS, NAME: NAME, LIV: LIV, _: { maru: maru, r: r, c: c, el: el, p: p, l: l, t: t, g: g, svg: svg, sun: sun, block: block, wheel: wheel, loco: loco, face: face, paw: paw, pad: pad, fish: fish, yarn: yarn, bell: bell, clip: clip, K: K, BOOK: BOOK } };
+  root.CAR = { view: view, station: station, scene: scene, run: run, photo: photo, mount: mount, swap: swap, visit: visit, bar: bar, label: label, plate: plate, has: function (n) { return !!IN[n]; }, out: function (n) { return svg(n === 'school' || n === 'chizu' ? '0 0 340 106' : '0 0 170 106', (n === 'loco' ? loco() : OUT[n]()), 'cout'); }, train: train, head: head, face: faceSvg, CATS: CATS, NAME: NAME, LIV: LIV, _: { maru: maru, r: r, c: c, el: el, p: p, l: l, t: t, g: g, svg: svg, sun: sun, block: block, wheel: wheel, loco: loco, face: face, paw: paw, pad: pad, fish: fish, yarn: yarn, bell: bell, clip: clip, K: K, BOOK: BOOK } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,7 +3,7 @@
    內容在 jp_grammar.js(JPGRAM),動詞和形容詞怎麼變在 jp_conj.js(CONJ),畫面在 pg_grammar.js。
    GRAM.pts() 全部文法點(加上 ch 章、n 第幾個)· GRAM.find(代號) · GRAM.href(代號)
    GRAM.q('g:文法點:題目') 由代號做出一題(錯題本、今天的練習用)
-   GRAM.done() { n 過關幾個, t 全部幾個 } · GRAM.next() 接著學哪一個 · GRAM.fresh(n) 還沒過關的前 n 個 · GRAM.today() 今天考過幾個 · GRAM.state(代號) 0 沒看過 / 1 看過 / 2 過關
+   GRAM.done() { n 過關幾個, t 全部幾個 } · GRAM.next() 接著學哪一個 · GRAM.fresh(n) 還沒過關的前 n 個(先入門和 N5,再 N4;同一級照文法表的順序)· GRAM.today() 今天考過幾個 · GRAM.state(代號) 0 沒看過 / 1 看過 / 2 過關
    GRAM.seen(代號) · GRAM.save(代號, 答對, 題數) · GRAM.need(題數) 幾題算過關(可以錯一題)
    GRAM.intro(文法點) 一句話 + 說明 + 公式的卡片 · GRAM.formula(公式) 公式一行 · GRAM.form(字典鍵, 形) 變化後的樣子(變掉的那一截標主色)· GRAM.pic(名稱) 助詞小圖
    圖解登記在 UI.FIG(jp_ui.js 的 UI.extra 會用):train 句子火車 · four 四種時態 · dan 五段月台 · te て形分組 · fork 岔路 · forms 變化對照 · pic 小圖 · line 時間線 · sure 有幾分把握 · cells 位置小圖(點了會念)
@@ -42,7 +42,7 @@
   function log() { return root.ST ? root.ST.read(KEY) : {}; }
   function state(id) { var x = log()[id], p = find(id); return !x ? 0 : p && x.b >= need(p.quiz.length) ? 2 : 1; }
   function done() { var L = log(), n = 0; pts().forEach(function (p) { var x = L[p.id]; if (x && x.b >= need(p.quiz.length)) n++; }); return { n: n, t: pts().length }; }
-  function fresh(n) { return pts().filter(function (p) { return state(p.id) < 2; }).slice(0, n); }
+  function fresh(n) { var a = pts().filter(function (p) { return state(p.id) < 2; }), o = []; ['入門N5', 'N4', 'N3'].forEach(function (g) { o = o.concat(a.filter(function (p) { return g.indexOf(p.lv) >= 0; })); }); return o.slice(0, n); }
   function next() { return fresh(1)[0] || null; }
   /* 今天考過幾個文法點(今天的練習:一天學一個) */
   function today() { var L = log(), t = root.ST ? root.ST.today() : ''; return Object.keys(L).filter(function (k) { return L[k].l === t && find(k); }).length; }

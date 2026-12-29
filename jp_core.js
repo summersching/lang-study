@@ -53,7 +53,7 @@
       if (ch.charAt(0) === '#') { out.push({ t: 'note', s: ch.slice(1) }); return; }
       if (ch === '___') { out.push({ t: 'blank' }); return; }
       if (PUNCT.test(ch)) { out.push({ t: 'punct', s: ch }); return; }
-      var kv = splitKey(ch), body = kv[0], s = '', r = '', h = '', okR = true, hid = false, oa = -1, oz = 0;   /* oa、oz:讀音比字長時,左右各凸出幾個字寬 */
+      var kv = splitKey(ch), body = kv[0], s = '', r = '', h = '', okR = true, hid = false, oa = -1, oz = 0, sl = 1;   /* oa、oz:讀音比字長時,左右各凸出幾個字寬;sl:最後一個字的讀音右邊還空幾個字寬(1 = 後面是假名,不用管)*/
       body.replace(/\{([^|}]+)\|([^}]+)\}|([^{]+)/g, function (_, kj, rd, txt) {
         if (kj) {
           s += kj; r += rd;
@@ -61,18 +61,18 @@
              含數字或英文字母的(例 680円、IC)不標:讀音太長會蓋到旁邊的字;詞下面加虛線(.hid),點一下就看得到 */
           var skip = /[0-9０-９A-Za-z]/.test(kj);
           if (skip) hid = true;
-          oz = skip ? 0 : Math.max(0, (rd.length * .56 - kj.length) / 2); if (oa < 0) oa = oz;
+          oz = skip ? 0 : Math.max(0, (rd.length * .56 - kj.length) / 2); sl = skip ? 1 : Math.max(0, (kj.length - rd.length * .56) / 2); if (oa < 0) oa = oz;
           h += skip ? esc(kj) : '<span class="rb">' + esc(kj) + '<span class="rt" aria-hidden="true">' + esc(rd) + '</span></span>';
           return '';
         }
-        s += txt; h += esc(txt); oz = 0; if (oa < 0) oa = 0;
+        s += txt; h += esc(txt); oz = 0; sl = 1; if (oa < 0) oa = 0;
         for (var i = 0; i < txt.length; i++) {
           var c = txt.charAt(i);
           if (/[㐀-鿿々]/.test(c)) okR = false; else r += c;
         }
         return '';
       });
-      out.push({ t: 'w', s: s, r: okR ? r : '', h: h, k: kv[1] || s, hid: hid, oa: Math.max(0, oa), oz: oz });
+      out.push({ t: 'w', s: s, r: okR ? r : '', h: h, k: kv[1] || s, hid: hid, oa: Math.max(0, oa), oz: oz, sl: sl });
     });
     return out;
   }
@@ -171,7 +171,7 @@
     var toks = parse(m), D = dict();
     /* 一個詞連同前面的開括號、後面的標點包成一組(.ju 不換行),括號、句號才不會落單在行首或行尾;
        助詞、です 這種短的跟前面的詞同一組(日文照「文節」換行),行首才不會是「を」「に」 */
-    var units = [], arrow = {}, wide = {}, open = (o.hd ? '<span class="zt">' + esc(o.hd) + '</span>' : '') + (o.q ? '<span class="jpn">「</span>' : ''), len = 0, top = 8, pz = 0, edAt = -1;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少 */
+    var units = [], arrow = {}, wide = {}, open = (o.hd ? '<span class="zt">' + esc(o.hd) + '</span>' : '') + (o.q ? '<span class="jpn">「</span>' : ''), len = 0, top = 8, pz = 0, ps = 1, edAt = -1;   /* len:上一組現在幾個字(0=不能再接),top:這一組最多幾個字;pz:上一個詞的讀音往右凸出多少,ps:沒有凸出時右邊還空多少 */
     if (o.ed) toks.forEach(function (t, ti) { if (t.t === 'w' && t.s.slice(-o.ed.length) === o.ed) edAt = ti; });   /* o.ed:要標主色的詞尾(最後一個用它結尾的詞) */
     toks.forEach(function (t, ti) {
       var piece = '', oz = 0;
@@ -179,8 +179,8 @@
         var inner = o.noRt ? esc(t.s) : t.h; var e = ti === edAt ? o.ed.length : 0; inner = t.s.length > 6 ? cutLong(t.s, inner, e) : mark(inner, e);
         if (D[t.k] && !o.noTap) piece = '<span class="jw' + (t.hid && !o.noRt ? ' hid' : '') + (t.s.length > 6 ? ' lg' : '') + '" role="button" tabindex="0" data-k="' + esc(t.k) + '" data-s="' + esc(t.s) + '" data-r="' + esc(t.r) + '">' + inner + '</span>';
         else piece = '<span class="jx' + (t.s.length > 6 ? ' lg' : '') + '">' + inner + '</span>';
-        var gap = pz + t.oa; if (pz && gap > .04 && !o.noRt && /^<span class="rb">/.test(t.h)) piece = '<span class="rgap' + (t.oa > .04 ? ' rgw' : '') + '" style="--g:' + gap.toFixed(2) + 'em">' + piece + '</span>';   /* 兩個長讀音緊鄰:中間讓一點空間 */
-        pz = t.oz;
+        var gap = pz ? pz + t.oa : t.oa - ps; if (gap > .04 && !o.noRt && /^<span class="rb">/.test(t.h)) piece = '<span class="rgap' + (t.oa > .04 ? ' rgw' : '') + '" style="--g:' + gap.toFixed(2) + 'em">' + piece + '</span>';   /* 兩個長讀音緊鄰:中間讓一點空間 */
+        pz = t.oz; ps = t.sl;
         var fit = false;
         if (len && !open) {
           if (STICK[t.k]) { for (var n = len + t.s.length, j = ti + 1; toks[j] && toks[j].t === 'w' && TAIL.test(toks[j].s); j++) n += toks[j].s.length; if (n <= 10) { fit = true; top = 10; } }   /* 連同後面的「です、に」都放得下才接,不然「です」會落單 */
@@ -189,7 +189,7 @@
         if (fit) { units[units.length - 1] += '<wbr>' + piece; len += t.s.length; return; }   /* <wbr>:平常不作用,只有一組比那一格還寬時才從這裡換行(lang.css) */
         units.push(open + piece); open = ''; len = t.s.length; top = 8; return;
       }
-      if (!(t.t === 'punct' && /^[」』))]+$/.test(t.s))) len = 0; pz = 0;   /* 」後面的助詞也跟著(「大丈夫です」の) */
+      if (!(t.t === 'punct' && /^[」』))]+$/.test(t.s))) len = 0; pz = 0; ps = 1;   /* 」後面的助詞也跟著(「大丈夫です」の) */
       if (t.t === 'punct') {
         var ph = '<span class="jpn' + (t.s === '→' ? ' jar' : /^[?!?!]+$/.test(t.s) && toks[ti + 1] && toks[ti + 1].t === 'w' ? ' jqm' : '') + '">' + esc(t.s) + '</span>';
         if (/^[「『((〔【]+$/.test(t.s)) { open += ph; return; }

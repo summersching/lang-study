@@ -8,9 +8,8 @@
   'use strict';
   var Z = JP.zh, H = JP.html, R = JP.rich, IC = UI.IC;
   var main = document.getElementById('main'), tabs = document.getElementById('tabs'), cur = '', RUN = null;
-  /* 每天目標 → [一輪最多複習幾題, 新單字幾個, 數字聽力幾題, 文法幾個] */
-  var CAP = { 20: [10, 5, 3, 1], 45: [25, 8, 6, 1], 90: [50, 12, 10, 2] };
-  function cap() { return CAP[ST.goal()] || CAP[20]; }
+  /* 每天的份量:[一輪最多複習幾題, 新單字幾個, 數字聽力幾題, 文法幾個] */
+  function cap() { return ST.PLAN[ST.goal()] || ST.PLAN[20]; }
   function alive(id) { return !!BANK.info(id); }
   function counts() { return { wrong: ST.wrong().filter(alive).length, words: ST.stars().filter(function (k) { return JP.dict()[k]; }).length }; }
 
@@ -151,7 +150,7 @@
     if (WF !== 'all' && kinds.indexOf(WF) < 0) WF = 'all';
     var list = ids.filter(function (id) { return WF === 'all' || id.charAt(0) === WF; });
     if (!ids.length) {
-      main.innerHTML = '<section class="card empty"><span class="av">' + UI.FACE('fuku') + '</span><h3>錯題本是空的</h3><p>測驗、文法、數字聽力、日記的題目答錯時,會自動排進來,隔 1、3、7、14 天再考你。</p><div class="tb"><a class="btn pri" href="日文課.html?id=konbini#quiz">' + IC('clipboard') + '<span>去做一課的測驗</span></a></div></section>';
+      main.innerHTML = '<section class="card empty"><span class="av">' + UI.FACE('fuku') + '</span><h3>錯題本是空的</h3><p>測驗、模擬小測、文法、數字聽力、日記的題目答錯時,會自動排進來,隔 1、3、7、14 天再考你。</p><div class="tb"><a class="btn pri" href="日文課.html?id=konbini#quiz">' + IC('clipboard') + '<span>去做一課的測驗</span></a></div></section>';
       return;
     }
     main.innerHTML = '<p class="lead">答錯的題目自動排進來,隔 1、3、7、14 天再考;連續答對四次就畢業。點題目可以看答案。</p>' +
@@ -161,11 +160,12 @@
         var x = BANK.info(id), y = S[id];
         return '<div class="wri" data-id="' + JP.esc(id) + '"><button class="wrh" type="button" data-a="open" aria-expanded="false"><span class="wrk">' + UI.chip(x.k, true) + '<span>' + Z('錯 ' + y.w + ' 次 · ' + ST.when(y.d)) + '</span></span><span class="wrq">' + R(x.t, { noTap: true }) + '</span></button><div class="wrb" hidden></div></div>';
       }).join('') + '</div>';
-    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'h', 'w', 'g', 'c', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
+    if (kinds.length > 1) UI.seg(document.getElementById('wf'), [['all', '全部']].concat(['q', 'h', 't', 'w', 'g', 'c', 'n', 'd', 'k', 's'].filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return [k, BANK.KIND[k]]; })), WF, function (v) { WF = v; paneWrong(); });
   }
   function answer(id) {
     var q = BANK.get(id, 'j2z'), a;
-    if (q.ty === 'order') a = '<span class="jv">' + H(q.parts.join(' ')) + '</span>' + UI.sayBtn(q.parts.join(' '), true);
+    if (q.ans) a = '<span class="jv">' + H(q.ans) + '</span>' + UI.sayBtn(q.ans, true);   /* 模擬小測:選項是畫好的 HTML,答案另外給 */
+    else if (q.ty === 'order') a = '<span class="jv">' + H(q.parts.join(' ')) + '</span>' + UI.sayBtn(q.parts.join(' '), true);
     else if (q.zh) a = '<b>' + Z(q.o[q.a]) + '</b>';
     else a = '<span class="jv">' + H(q.o[q.a]) + '</span>' + UI.sayBtn(q.o[q.a], true);
     return '<div class="wra"><span class="chip">答案</span>' + a + '</div>' + (q.ty === 'listen' ? '<div class="wra"><span class="chip gray">題目念的是</span><span lang="ja">' + JP.esc(q.say) + '</span><button class="say sm" type="button" data-say="' + JP.esc(q.say) + '" aria-label="念這句">' + IC('speaker') + '</button></div>' : '') +

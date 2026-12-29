@@ -1,10 +1,11 @@
 /* jp_bank.js — 日文題庫:由「代號」做出一題 · v1(2026-12-23)
    ------------------------------------------------------------------
    今天的練習、錯題本、單字本都只記代號(jp_store.js),要考的時候才由這裡做出題目,內容改了題目也會跟著改。
-   代號:q:課程:題目id(課程測驗)· w:字典鍵(單字,自動出題)· n:種類:值(數字聽力)· d:日記:題目id(旅行日記)· k:假名(五十音)· s:…(拼音、連音、重音,見 jp_sound.js)· g:文法點:題目id(文法,見 jp_gram.js)· c:詞:形(變化題,見 jp_conj.js)· h:章:題目id(講義,見 jp_kogi.js)
+   代號:q:課程:題目id(課程測驗)· w:字典鍵(單字,自動出題)· n:種類:值(數字聽力)· d:日記:題目id(旅行日記)· k:假名(五十音)· s:…(拼音、連音、重音,見 jp_sound.js)· g:文法點:題目id(文法,見 jp_gram.js)· c:詞:形(變化題,見 jp_conj.js)· h:章:題目id(講義,見 jp_kogi.js)· t:回:題號(模擬小測,見 jp_test.js)
    BANK.get(代號, 型) 做出一題(內容已經拿掉的回傳 null)· BANK.info(代號) 清單上顯示的類別與文字
    BANK.daily() 今日一句 · BANK.numLevel() 數字聽力出哪一級
-   BANK.words() 可以學的單字(課程、日記、講義)· BANK.fresh(n) 還沒學過的 n 個 · BANK.gloss(鍵) 簡短的中文
+   BANK.words() 可以學的單字(課程、日記、講義)· BANK.fresh(n) 還沒學過的 n 個(照級數地圖的路線,一站一站出)· BANK.gloss(鍵) 簡短的中文
+   BANK.stop(站) 這一站的單字(站的寫法見 jp_kogi.js 的 route)· BANK.line(級數) 這條線上所有的單字(不重複)
    單字題有四型:j2z 看日文選中文 · listen 聽音選意思 · z2j 看中文選日文 · yomi 漢字選讀音;越熟越難(依複習次數換題型) */
 (function (root) {
   'use strict';
@@ -30,7 +31,19 @@
     return W;
   }
   function word(k) { words(); return WK[k] || null; }
-  function fresh(n) { var S = root.ST.srs(); return words().filter(function (w) { return !S['w:' + w.k]; }).slice(0, n); }
+  /* 新單字的順序 = 級數地圖的路線:N5 線一站一站 → N4 線 → 其他(日記)。學到哪一站,單字、講義、情境課都對得起來 */
+  function key(m) { var t = root.JP.parse(m)[0]; return t && t.t === 'w' ? t.k : ''; }
+  function uniq(a) { var g = {}; return a.filter(function (k) { return k && WK[k] && !g[k] && (g[k] = 1); }); }
+  function stop(code) {
+    var a = String(code).split(':'), x; words();
+    if (a[0] === 'l') { x = find(lessons(), a[1]); return uniq((x ? x.words || [] : []).map(function (w) { return key(w.w); })); }
+    if (a[0] === 'h') { x = root.KOGI && root.KOGI.find(a[1]); return x ? uniq(root.KOGI.keys(x)) : []; }
+    return [];
+  }
+  function line(lv) { var a = []; (root.KOGI ? root.KOGI.BOOKS : []).forEach(function (b) { if (b.lv === lv) b.route.forEach(function (s) { a = a.concat(stop(s)); }); }); words(); return uniq(a); }
+  var ORD = null;
+  function order() { if (!ORD) { var a = []; (root.KOGI ? root.KOGI.BOOKS : []).forEach(function (b) { a = a.concat(line(b.lv)); }); ORD = uniq(a.concat(words().map(function (w) { return w.k; }))); } return ORD; }
+  function fresh(n) { var S = root.ST.srs(); return order().filter(function (k) { return !S['w:' + k]; }).slice(0, n).map(function (k) { return WK[k]; }); }
 
   /* ---- 簡短的中文:字典有寫 s 就用 s;否則拿掉括號裡的說明、只取分號前面 ---- */
   function gloss(k) {
@@ -123,6 +136,7 @@
     if (t === 'g') return root.GRAM ? root.GRAM.q(id) : null;
     if (t === 'c') return root.CONJ ? root.CONJ.q(id) : null;
     if (t === 'h') return root.KOGI ? root.KOGI.q(id) : null;
+    if (t === 't') return root.TEST ? root.TEST.q(id) : null;
     if (t === 'q' || t === 'd') {
       s = find(t === 'q' ? lessons() : diary(), a[1]); q = s && (find(s.quiz || [], a[2]) || (s.gram && find(s.gram.quiz, a[2])));
       return q ? copy(q, { id: id, kind: t, label: q.q }) : null;
@@ -151,8 +165,8 @@
     function pass(l) { return Object.keys(N).filter(function (k) { return k.split(':')[1] === String(l) && N[k] && N[k].b >= 8; }).length; }
     return pass(1) < 2 ? 1 : pass(2) < 2 ? 2 : 3;
   }
-  var KIND = { q: '課程', w: '單字', n: '數字', d: '日記', k: '五十音', s: '發音', g: '文法', c: '變化', h: '講義' };
+  var KIND = { q: '課程', w: '單字', n: '數字', d: '日記', k: '五十音', s: '發音', g: '文法', c: '變化', h: '講義', t: '模擬小測' };
   function info(id) { var q = get(id, 'j2z'); return q ? { k: KIND[id.charAt(0)] || '', t: q.label, q: q } : null; }
 
-  root.BANK = { daily: daily, numLevel: numLevel, get: get, info: info, words: words, word: word, fresh: fresh, gloss: gloss, types: types, shuffle: shuffle, KIND: KIND };
+  root.BANK = { daily: daily, numLevel: numLevel, get: get, info: info, words: words, word: word, fresh: fresh, stop: stop, line: line, gloss: gloss, types: types, shuffle: shuffle, KIND: KIND };
 })(typeof window !== 'undefined' ? window : globalThis);

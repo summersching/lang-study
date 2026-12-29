@@ -138,9 +138,9 @@
       var it = items[i++], moved = false;
       it.el.classList.add('playing'); inView(it.el);
       function next() { if (moved || st.stop) return; moved = true; clearTimeout(st.t); st.t = setTimeout(step, 450); }
-      var ok = JP.say(it.text, { pitch: it.pitch, voice: it.voice, lang: it.lang, onend: next });
+      var ok = JP.say(it.text, { pitch: it.pitch, voice: it.voice, lang: it.lang, rate: it.rate, onend: next });
       /* 保險:有些手機不會通知「念完了」,就依句子長度估計時間再往下 */
-      st.t = setTimeout(next, ok ? Math.max(1800, it.text.length * 300 / JP.rate()) + 1200 : 700);
+      st.t = setTimeout(next, ok ? Math.max(1800, it.text.length * 300 / (it.rate || JP.rate())) + 1200 : 700);
     }
     step();
   }

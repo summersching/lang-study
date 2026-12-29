@@ -1,8 +1,8 @@
-/* pg_home.js — 日文.html:日文首頁 · v5(2026-12-27)
+/* pg_home.js — 日文.html:日文首頁 · v6(2026-12-28)
    ------------------------------------------------------------------
-   由上往下:睡著的貓山(頁首)→ 今天的練習(車頭後面的貓越接越多)→ 貓貓列車(學、練、帶著走三排;講義是最長的一節,佔一整排;一隻貓 = 一頁)
+   由上往下:睡著的貓山(頁首)→ 今天的練習(車頭後面的貓越接越多)→ 貓貓列車(學、練、帶著走三排;講義、級數地圖是最長的兩節,各佔一整排;一隻貓 = 一頁)
      → 今日一句(寫在起霧的車窗上)→ 下車走走(情境會話課,只列做好的課)→ 御朱印帳 → 車上的人和貓。
-   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,講義在 jp_kogi_n5.js,紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
+   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,講義在 jp_kogi_n5.js,路線圖在 jp_level.js(LV),紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
 (function () {
   'use strict';
   var esc = JP.esc, H = JP.html, Z = JP.zh, IC = UI.IC;   /* Z:中文字串(假名用日文字型);esc 只用在屬性值 */
@@ -46,13 +46,13 @@
   if (LESSONS.length > 3 && CATS.length > 1) UI.seg($('catf'), [['全部', '全部']].concat(CATS.map(function (c) { return [c, c]; })), cat, function (v) { cat = v; JP.LS.set('lang_jp_cat', v); lessons(); });
   else { cat = '全部'; $('catf').hidden = true; }
 
-  /* ---- 貓貓列車:學、練、帶著走三排,每排三節(講義自己佔一排);第二行是現在的進度 ---- */
+  /* ---- 貓貓列車:學、練、帶著走三排,每排三節(講義、級數地圖自己佔一排);第二行是現在的進度 ---- */
   function tiles() {
     var K = ST.read('lang_jp_kana'), w = Object.keys(K).filter(function (k) { return k.length < 3 && K[k].w > 0; }).length, alive = function (id) { return !!BANK.info(id); };
     var N = ST.read('lang_jp_num'), nb = Object.keys(N).reduce(function (m, k) { return Math.max(m, N[k].b || 0); }, -1);
     var Rr = ST.read('lang_jp_role'), rb = Object.keys(Rr)[0], D = ST.read('lang_jp_diary'), dn = Object.keys(D).length, dt = typeof JPDIARY !== 'undefined' ? JPDIARY.length : 0;
     var G = typeof GRAM !== 'undefined' ? GRAM.done() : { n: 0, t: 0 };
-    var KN = KOGI.next(), KD = KOGI.done('N5');
+    var KN = KOGI.next(), KD = KOGI.done('N5'), B = LV.now(), HS = LV.here(B.lv), LP = LV.pct(B.lv);
     var wrong = ST.wrong().filter(alive).length, star = ST.stars().filter(function (k) { return JP.dict()[k]; }).length, s = ST.streak();
     var ROWS = [
       ['學', '先讀講義,想查規則看文法', [
@@ -60,7 +60,8 @@
         ['日文假名.html', 'cargo', '五十音', w ? '會寫 ' + w + ' / 92 個' : '拼音、重音、手寫'],
         ['日文文法.html', 'tool', '文法', G.n ? '過了 ' + G.n + ' / ' + G.t + ' 點' : G.t + ' 個文法點'],
         ['日文漢字.html', 'books', '漢字小卡', '和台灣差在哪']]],
-      ['練', '用耳朵和嘴巴', [
+      ['練', '知道自己在哪一站', [
+        ['日文級數.html', 'chizu', '級數地圖・模擬小測', HS ? B.lv + ' 線走了 ' + LP + '% · 下一站「' + Z(HS.t) + '」' : B.lv + ' 線走完了!', 1],
         ['日文數字.html', 'meter', '數字聽力', nb >= 0 ? '最高 ' + nb + ' / 10' : '價錢、時間'],
         ['日文角色扮演.html', 'dining', '角色扮演', rb ? '最好 ' + Rr[rb].b + ' / ' + Rr[rb].t + ' 項' : '對方問,你來答'],
         ['日文日記.html', 'sleeper', '旅行日記', dn ? '讀完 ' + dn + ' / ' + dt + ' 篇' : '由淺到深的短文']]],
@@ -83,14 +84,14 @@
     $('stampbook').innerHTML = '<div class="pbook">' + pg.join('') + '</div><p class="pbn">' + (got.length ? '已經蓋了 ' + got.length + ' 個章,共 ' + LESSONS.length + ' 課。' : '完成一課的測驗,就在這裡蓋一個章(像日本神社、寺廟的「御朱印」)。') + '</p>';
   }
 
-  /* ---- 車上的人(故事的主角)和十一隻貓:點一隻,看是誰、在哪一頁。
+  /* ---- 車上的人(故事的主角)和十二隻貓:點一隻,看是誰、在哪一頁。
      下面一排是「下車才遇得到」的貓(情境課的 car):打開那一課之前只看得到影子 ---- */
   var WHO = (window.ART && ART.who) || {};
   $('cast').innerHTML = ['natsu', 'haru'].map(function (w) {
     var o = WHO[w] || {};
     return '<div class="cm"><span class="av">' + UI.FACE(w) + '</span><div><div class="cn">' + Z(o.n || '') + '</div><div class="cd">' + Z(o.d || '') + '</div></div></div>';
   }).join('');
-  var AT = { loco: ['今天的練習', '日文複習.html'], school: ['講義', '日文講義.html'], cargo: ['五十音', '日文假名.html'], tool: ['文法', '日文文法.html'], books: ['漢字小卡', '日文漢字.html'], meter: ['數字聽力', '日文數字.html'], dining: ['角色扮演', '日文角色扮演.html'], sleeper: ['旅行日記', '日文日記.html'], poster: ['出示卡', '日文出示卡.html'], luggage: ['錯題・單字本', '日文複習.html#wrong'], deck: ['學習紀錄', '日文紀錄.html'] };
+  var AT = { loco: ['今天的練習', '日文複習.html'], school: ['講義', '日文講義.html'], chizu: ['級數地圖・模擬小測', '日文級數.html'], cargo: ['五十音', '日文假名.html'], tool: ['文法', '日文文法.html'], books: ['漢字小卡', '日文漢字.html'], meter: ['數字聽力', '日文數字.html'], dining: ['角色扮演', '日文角色扮演.html'], sleeper: ['旅行日記', '日文日記.html'], poster: ['出示卡', '日文出示卡.html'], luggage: ['錯題・單字本', '日文複習.html#wrong'], deck: ['學習紀錄', '日文紀錄.html'] };
   var CREW = Object.keys(AT), who = CREW[new Date().getDate() % CREW.length];
   var STOP = LESSONS.filter(function (L) { return L.car && CAR.NAME[L.car]; });
   function met(L) { return Object.keys(JP.prog(L.id).s || {}).length > 0; }

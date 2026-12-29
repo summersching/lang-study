@@ -1,0 +1,200 @@
+/* test.css — 模擬小測的題目、「像考試」的畫面、級數地圖、解題技巧的樣式 · v1(2026-12-28)
+   ------------------------------------------------------------------
+   日文級數.html 用;日文複習.html(錯題本)也會考小測的題目,所以也要載入。放在 pages.css、gram.css 後面,顏色用 lang.css 的變數。
+   路線的顏色:--ln 線、--lnb 淡底、--lnf 填滿的底色(白字);由 pg_level.js 依級數寫在 style 裡 */
+
+/* ================= 題目本體 ================= */
+.tsm{margin:2px 0 12px}
+.tsj{margin:0;font-size:1.16rem;font-weight:700}
+.tu{text-decoration:underline;text-decoration-color:var(--lc);text-decoration-thickness:2px;text-underline-offset:.24em}
+.tqs{margin:12px 0 0;font-weight:700;font-size:1.06rem}
+.tpp{padding:8px 14px 10px;border:1px solid var(--line);border-radius:3px 14px 3px 14px;background:var(--bg)}
+.tpp h4{margin:0 0 2px;font-size:1rem;color:var(--lc);text-align:center}
+.tpp p{margin:0}
+.tbk{display:inline-flex;align-items:baseline;justify-content:center;gap:5px;min-width:2.5em;margin:0 4px;padding:2px 7px 0;border:1.5px dashed var(--sub);border-radius:6px;font-size:.86em;line-height:1.7;color:var(--sub);white-space:nowrap}
+.tbk.on{border:1.5px solid var(--lcf);background:var(--lcf);color:#fff}
+.tbk.fil{border-style:solid;border-color:var(--line);color:var(--sub)}
+.tbk.fil .jv{color:var(--ink)}
+/* 告示:釘在布告欄上的一張紙 */
+.tnt{position:relative;margin-top:14px;padding:16px 10px 10px;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+.tnt::before{content:"";position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ffb3ab 0 3px,#d0453a 4px)}
+.tnt h4{margin:0 0 4px;text-align:center;font-size:1.02rem}
+.tnt table{width:100%;border-collapse:collapse;font-size:.92rem}
+.tnt th,.tnt td{padding:3px 6px;text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tnt th{border-top:0;font-size:.84rem;color:var(--sub)}
+.tnt .ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all}
+.tnt .ju>wbr{display:inline}
+/* 聽力的舞台:念到誰,誰的頭像就亮 */
+.tls{padding:12px 12px 10px;border-radius:14px;background:var(--lcb)}
+.tlw{display:flex;justify-content:center;gap:18px}
+.tlf{text-align:center;transition:transform .15s}
+.tlf .av{opacity:.6;transition:opacity .15s}
+.tlf.playing .av{opacity:1}
+.tlf .av svg{width:52px;height:52px;margin:0 auto}
+.tlf small{display:block;font-size:.72rem;font-weight:700;color:var(--ink);line-height:1.4}
+.tlf.playing{transform:translateY(-3px)}
+.tlf.playing small{color:var(--lc);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.tlb{justify-content:center;margin:10px 0 0}
+.tll{margin:8px 0 0;text-align:center;font-size:.8rem;font-weight:700;color:var(--sub)}
+.tltx{margin-top:10px;padding:4px .85em 6px;border-radius:10px;background:var(--card)}
+.tltx p{margin:0}
+.tltx small{display:inline-block;margin-right:6px;font-size:.72rem;font-weight:800;color:var(--lc)}
+/* 只用聽的選項:先看得到號碼,作答後(或按「看文字」)才看得到字 */
+.qopts{counter-reset:o}
+.qopt{counter-increment:o}
+.thn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lcb);color:var(--lc);font-size:.88rem;font-weight:800}
+.thn::before{content:counter(o)}
+.thx{display:none}
+.thq{font-size:.88rem;color:var(--sub)}
+.tshow .thx,.qopt:disabled .thx{display:inline}
+.tshow .thq,.qopt:disabled .thq{display:none}
+
+/* ---- 解說 ---- */
+.tdt{margin:8px 0 4px;padding:2px .85em 6px;border-radius:12px;background:var(--bg)}
+.tdl{display:flex;align-items:flex-start;gap:8px;padding:5px 0}
+.tdl+.tdl{border-top:1px dashed var(--line)}
+.tdl>div{flex:1;min-width:0}
+.tdl .say{margin-top:5px}
+.tdw{display:inline-block;margin-right:6px;font-size:.72rem;font-weight:800;color:var(--lc)}
+.tdz{margin:6px 0;font-size:.9rem;line-height:1.65;color:var(--sub)}
+.tdo{list-style:none;margin:4px 0 2px;padding:0}
+.tdo:empty{display:none}
+.tdo li{position:relative;padding:2px 0 2px 22px}
+.tdo li::before{content:"✗";position:absolute;left:2px;top:.55em;font-size:.86rem;font-weight:800;color:var(--sub)}
+.tdo li.ok::before{content:"✓";color:var(--ok)}
+.tdo .zh{display:block}
+.tdg{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:4px}
+
+/* ================= 像考試 ================= */
+body.exam .scene,body.exam header .hdw,body.exam .bar .bk,body.exam #tabs{display:none}
+.exh{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px}
+.exh[hidden]{display:none}
+.exn{display:flex;align-items:baseline;gap:4px;font-size:.84rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.exn b{font-size:1.2rem;color:var(--ink)}
+.exn{white-space:nowrap}
+.exn small{margin-left:6px;font-size:.76rem}
+.exc{min-width:4.1em;text-align:right;font-size:1.02rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.exc.over{color:var(--no);font-size:.86rem}
+.exb{margin:4px 0 0}
+.exk{margin:0 0 2px;font-size:.76rem;font-weight:800;color:var(--lc)}
+.exo .mk{display:none}
+.exo .qopt.on{border-color:var(--focus);background:rgba(37,99,235,.07);background:color-mix(in srgb,var(--focus) 9%,var(--card))}
+.exo .qopt.on .thn{background:var(--focus);color:#fff}
+.exv{align-items:center}
+.exv .btn:disabled{visibility:hidden}
+.exs{margin:14px 0 6px;font-size:.84rem;font-weight:800;color:var(--sub)}
+.exg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px}
+.exd{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.exd.ok{background:var(--lcf);border-color:var(--lcf);color:#fff}
+.exd.on{outline:1px solid var(--focus);outline-offset:2px}
+.exz{margin:18px 0 4px;justify-content:center}
+
+/* ---- 成績單 ---- */
+.exbk{display:block;margin:8px 0 -2px;padding:8px 2px}
+.exp .big{font-size:2.5rem}
+.exl{margin:6px 0 0;font-size:.9rem}
+.exbars .bt i{background:var(--lcf)}
+.exlk{border:0;background:none;padding:6px 2px;color:var(--lc);font-size:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.exgs{margin:4px 0 0}
+.exrs{margin-top:8px;display:grid;gap:8px}
+.exr{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.exr summary{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;cursor:pointer;list-style:none;font-weight:700;line-height:1.55}
+.exr summary::-webkit-details-marker{display:none}
+.exr summary>i{flex:none;width:24px;height:24px;margin-top:2px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.84rem;font-weight:800;background:var(--okbg);color:var(--ok)}
+.exr.no summary>i{background:var(--nobg);color:var(--no)}
+.exr summary>span{flex:1;min-width:0}
+.exr summary small{display:block;font-size:.74rem;color:var(--sub);font-weight:700}
+.exrs.no .exr.ok{display:none}
+.exw{padding:0 12px 12px}
+body main .exw .card.exq{margin:0 0 8px;padding:4px 0;border:0;background:none}
+.exy{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px;margin:6px 0 0}
+.exx{margin:8px 0 0;font-size:.95rem;line-height:1.75}
+
+/* ================= 級數地圖 ================= */
+.lvt{margin:12px 0 2px}
+.lvh{display:flex;align-items:center;gap:14px}
+.lvn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;border:7px solid var(--ln);background:var(--card);font-size:1.22rem;font-weight:800;color:var(--ink);line-height:1}   /* 站牌上的路線記號 */
+.lvp{min-width:0}
+.lvp b{display:block;font-size:2.3rem;font-weight:800;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.lvp b small{margin-left:2px;font-size:.5em}
+.lvp>span{display:block;font-size:.86rem;font-weight:700;color:var(--sub)}
+.lvc1 .br{color:var(--ink);text-decoration:none}
+.lvc1 .bt{background:var(--lnb)}
+.lvc1 .bt i{background:var(--ln)}
+.lvc1 .br>b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* 路線圖:左邊一條粗線,一站一個圓點;走過的線是實色,還沒到的是淡色 */
+.lmap{list-style:none;margin:10px 0 0;padding:0}
+.lm{position:relative;padding:0 0 8px 50px}
+.lm::before,.lm::after{content:"";position:absolute;left:19px;width:8px;background:var(--ln);opacity:.26}
+.lm::before{top:0;height:30px}
+.lm::after{top:30px;bottom:0}
+.lm.s2::before,.lm.s2::after,.lm.on::before{opacity:1}
+.lm:first-child::before,.lm:last-child::after{display:none}
+.lmd{position:absolute;z-index:1;left:11px;top:18px;width:24px;height:24px;border-radius:50%;border:5px solid var(--ln);background:var(--card);background-clip:padding-box}
+.lm.tr .lmd{border-radius:7px;border-color:var(--lcf)}   /* 情境課:下車走走的站,方形 */
+.lm.s2 .lmd{background:var(--ln)}
+.lm.tr.s2 .lmd{background:var(--lcf)}
+.lm.s2 .lmd::after{content:"";position:absolute;inset:-1px;background:var(--card);-webkit-mask:var(--m-paw) center/contain no-repeat;mask:var(--m-paw) center/contain no-repeat}
+.lm.on .lmd{left:0;top:8px;width:46px;height:46px;border:0;border-radius:0;background:none}
+.lm.on .lmd::after{display:none}
+.lm.on .lmd svg{display:block;width:46px;height:46px}
+.lm details{border:1.5px solid var(--line);border-radius:6px;background:var(--card)}
+.lm.on details{border-color:var(--ln)}
+.lm summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:7px 12px 8px;cursor:pointer;list-style:none}
+.lm summary::-webkit-details-marker{display:none}
+.lm summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);margin:-4px 3px 0 0;transition:transform .15s}
+.lm details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.lmt{flex:1;min-width:0}
+.lmt small{display:block;font-size:.74rem;font-weight:700;line-height:1.5;color:var(--sub)}
+.lm.tr .lmt small{color:var(--lc)}
+.lmt>b{display:block;font-size:1.04rem;line-height:1.4}
+.lmt em{display:block;font-style:normal;font-size:.78rem;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.lmh{display:inline-block;margin-right:6px;padding:0 7px;border-radius:4px;background:var(--lnf);color:#fff;font-weight:800}
+.lms{flex:none;font-size:.76rem;font-weight:800;color:var(--sub)}
+.lm.s2 .lms{color:var(--ln)}
+.lmx{padding:0 12px 8px}
+.lmx>p{margin:0 0 8px;font-size:.92rem;line-height:1.65}
+.lmgs{display:flex;flex-wrap:wrap;gap:6px}
+.lmg{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 10px 1px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none;font-size:.94rem}
+.lmg .gpw{width:16px;height:16px}
+.lmg small{font-size:.76rem;font-weight:600;color:var(--sub)}
+.lmg.s2{border-color:transparent;background:var(--lnb)}
+
+/* N5、N4 怎麼說 */
+.lvs{list-style:none;margin:0;padding:0}
+.lvs li{padding:10px 0 9px}
+.lvs li+li{border-top:1px dashed var(--line)}
+.lvs h4{margin:0 0 5px;font-size:.98rem}
+.lvs1{display:flex;align-items:flex-start;gap:9px;margin:5px 0;padding:5px 9px 6px 0;border-radius:9px;background:var(--lnb)}
+.lvs1>div{flex:1;min-width:0}
+.lvs1 .zh{display:block;color:var(--ink);opacity:.86}
+.lvs1 .say{margin-top:6px}
+.lvtag{flex:none;align-self:stretch;display:flex;align-items:center;margin:-5px 0 -6px;padding:0 9px;border-radius:9px 0 0 9px;background:var(--lnf);color:#fff;font-size:.8rem;font-weight:800}
+.lvs p{margin:4px 0 0;font-size:.88rem;line-height:1.6;color:var(--sub)}
+
+/* ---- 小測的三張票 ---- */
+.tkh{display:flex;align-items:center;gap:13px}
+.tkh>div{flex:1;min-width:0}
+.tkh .lvn{width:52px;height:52px;border-width:6px;font-size:1.04rem}
+.tkh h3{margin:0;font-size:1.22rem;line-height:1.35}
+.tkh p{margin:0;font-size:.86rem;font-weight:700;color:var(--sub)}
+.tkp{flex:none;padding:3px 10px;border:2px solid var(--c-red);border-radius:6px;color:var(--c-red);font-size:.9rem;font-weight:800;transform:rotate(-7deg)}
+.tkb{margin:9px 0 0;font-size:.88rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.tkb b{font-size:1.14rem;color:var(--ink)}
+.tkc .stq{padding:8px 4px}
+
+/* ---- 解題技巧 ---- */
+.tid{margin:9px 0;border:1.5px solid var(--line);border-radius:6px;background:var(--card)}
+.tid summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px;cursor:pointer;list-style:none;font-size:1.04rem;font-weight:800}
+.tid summary::-webkit-details-marker{display:none}
+.tid summary>span{flex:1}
+.tid summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);margin:-4px 3px 0 0;transition:transform .15s}
+.tid[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.tix{padding:0 14px 12px}
+.tix .tipbox{margin-top:0}
+.ting{display:flex;align-items:baseline;gap:9px;margin:10px 2px 2px;font-size:.92rem;line-height:1.7}
+.ting .egb{flex:none;white-space:nowrap}
+.tiq .tb[hidden]{display:none}
+body main .tix .card.tiq{margin:12px 0 0;padding:12px 0 0;border:0;border-top:1px dashed var(--line);background:none}
+.tia .exy:first-child{margin-top:2px}

@@ -103,7 +103,7 @@ html[data-yomi=none] .jw.hid{border-bottom:0}
 .jans{display:inline-block}
 .zk{word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;border-radius:4px;transition:background .15s}   /* cursor:iPhone 要有這個,點了才會有反應 */
 .zs{white-space:nowrap}
-@media(max-width:340px){.us .zs,.gb .zs,.g1 .zs{white-space:normal}}   /* 小手機 + 特大字:一整句放不下時才斷行 */
+@media(max-width:340px){.us .zs,.gb .zs,.g1 .zs,.qfb .zs,.exw .zs,.tix .zs{white-space:normal}}   /* 小手機 + 特大字:一整句放不下時才斷行 */
 .zk.on{background:var(--hl)}
 .rt{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:.1em;font-size:.56em;line-height:1.1;white-space:nowrap;
   color:var(--sub);font-weight:500;letter-spacing:0;text-decoration:none;user-select:none;-webkit-user-select:none;pointer-events:none}

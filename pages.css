@@ -40,7 +40,7 @@
 .steps li.on{background:var(--lcf);color:#fff}
 .steps li.ok{color:var(--lc);background:var(--lcb)}
 .stq{flex:none;border:0;background:none;color:var(--sub);font-size:.82rem;font-weight:700;padding:8px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-.nw{text-align:center;padding:20px 18px 14px}
+.card.nw{text-align:center;padding:20px 18px 14px}   /* 只給新單字卡;表格的 nw 是「不換行」 */
 .nwj .jl{font-size:2.1rem;font-weight:800;color:var(--lc);line-height:2}
 .nwj .ro{font-size:1rem}
 .nwm{font-size:1.1rem;font-weight:700;margin-top:2px}

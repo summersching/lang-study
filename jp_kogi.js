@@ -17,15 +17,22 @@
          ['eg', [[日文, 中文]…]] · ['ng', [[日文, 為什麼錯]…]] · ['tip', 標題, 內文, [例句]] · ['mn', 口訣, 說明] · ['link', 網址, 文字]
    KOGI.chs() 全部的章 · KOGI.find(代號) · KOGI.href(代號) · KOGI.q('h:n501:a') 做出一題 · KOGI.qs(章) 章末測驗
    KOGI.state(代號) 0 沒看過 / 1 讀過 / 2 過關 · KOGI.done(級數) { n 過關, t 全部, s 讀過 } · KOGI.next() 接著讀哪一章
-   KOGI.words() 講義的單字(題庫用;例句依序找:同一章 → 另外寫的 → 其他章和文法區)
+   KOGI.words() 講義的單字(題庫用;例句依序找:同一章 → 另外寫的 → 其他章和文法區)· KOGI.keys(章) 這一章的單字(字典鍵)
+   KOGI.BOOKS 每一級一本:lv、t 書名、z 介紹、c 顏色、route 路線(級數地圖一站一站的順序;「今天的練習」的新單字也照這個順序出)
+     站的寫法:'k' 五十音 · 'h:章代號' 講義 · 'l:課程代號' 情境課 · 'g:站名:文法,文法…' 還沒有講義、只有文法的站 · 't' 這一級的模擬小測
+     規則:這一級的每個文法點都要在其中一站(check_jp.js 會檢查);N4 的講義寫好以後,把 'g:…' 換成 'h:n411' 這樣
    進度存 lang_jp_kogi { 章: { s 讀過, b 最高分, t 那次幾題, n 考過幾次, l 最後一天 } } */
 (function (root) {
   'use strict';
   var KEY = 'lang_jp_kogi', CH = [], IX = {}, EG = {}, WORDS = null;
   var BOOKS = [
-    { lv: 'N5', t: '第一本 N5', z: '從「我是誰」到「昨天做了什麼」', c: 'green' },
-    { lv: 'N4', t: '第二本 N4', z: '會、如果、幫我、好像、敬語', c: 'blue' },
-    { lv: 'N3', t: '第三本 N3', z: '把話說得更準、更像大人', c: 'purple' }
+    { lv: 'N5', t: '第一本 N5', z: '從「我是誰」到「昨天做了什麼」', c: 'green',
+      route: ['k', 'h:n501', 'h:n502', 'l:konbini', 'h:n503', 'l:eki', 'h:n504', 'h:n505', 'l:michi', 'h:n506', 'l:resto', 'h:n507', 'l:hotel', 'h:n508', 'h:n509', 'l:shop', 'h:n510', 't'] },
+    { lv: 'N4', t: '第二本 N4', z: '會、如果、幫我、好像、敬語', c: 'orange',
+      route: ['g:會不會、變得會:pot,koto,younaru,kanjiru', 'g:如果、就算:to2,ba,tara,temo,toki,pair', 'l:kusuri', 'g:給和得:ageru,teageru,tehoshii', 'g:自己開、去打開:jita,tearu,teoku,teshimau,temiru',
+        'g:大概、好像、聽說:deshou,sou,mitai,rashii,hazu,kadouka', 'l:onsen', 'g:打算、為了:vol,tsumori,kotonaru,tame,omou', 'g:被、讓、被逼:pas,cau,saserareru,imp', 'g:一句話說明名詞:rentai,toiu,aida,nagara',
+        'l:kuko', 'g:動詞再掛一節:sugiru,yasui,kata,hajimeru,tekuru,bakari,mama,naide', 'g:敬語和 N4 總整理:sonkei,kenjo,oninaru,gozaru,kedo,shi,darekaka,dake,ndesu,yokatta,all', 't'] },
+    { lv: 'N3', t: '第三本 N3', z: '把話說得更準、更像大人', c: 'purple', route: [] }
   ];
   function add(list, eg) { list.forEach(function (c) { IX[c.id] = c; CH.push(c); }); for (var k in eg || {}) EG[k] = eg[k]; WORDS = null; }
   function chs(lv) { return lv ? CH.filter(function (c) { return c.lv === lv; }) : CH; }
@@ -67,6 +74,7 @@
 
   /* ================= 講義的單字 ================= */
   function tokens(m) { return root.JP.parse(m).filter(function (t) { return t.t === 'w'; }); }
+  function keys(c) { var a = []; (c.voc || []).forEach(function (v) { v.w.trim().split(/\s+/).forEach(function (m) { var k = tokens(m)[0].k; if (a.indexOf(k) < 0) a.push(k); }); }); return a; }
   /* 例句要用到的時候才找(首頁一打開只要知道有哪些字):同一章的短句 → 另外寫的 → 同一章的長句 → 其他章和文法區最短的一句 */
   var LN = {}, MORE = null;
   function sort(a) { return a.filter(function (e) { return !/→|___/.test(e[0]); }).map(function (e) { return { e: e, k: tokens(e[0]).map(function (t) { return t.k; }) }; }).sort(function (x, y) { return x.k.length - y.k.length; }); }
@@ -91,5 +99,5 @@
     return WORDS;
   }
 
-  root.KOGI = { KEY: KEY, BOOKS: BOOKS, add: add, chs: chs, find: find, href: href, q: q, qs: qs, need: need, state: state, done: done, next: next, seen: seen, save: save, gramEg: gramEg, lines: lines, words: words, EG: EG };
+  root.KOGI = { KEY: KEY, BOOKS: BOOKS, add: add, chs: chs, find: find, href: href, q: q, qs: qs, need: need, state: state, done: done, next: next, seen: seen, save: save, gramEg: gramEg, lines: lines, words: words, keys: keys, EG: EG };
 })(typeof window !== 'undefined' ? window : globalThis);

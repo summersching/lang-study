@@ -126,5 +126,8 @@
       '<text x="60" y="' + (60 + fs * 0.36) + '" font-size="' + fs + '" lang="ja">' + esc(title) + '</text>' +
       '<text x="60" y="92" font-size="10">' + esc(date || '') + '</text></g></g></svg>';
   }
-  window.ART = { face: function (w) { return F[w] || ''; }, who: WHO, stamp: stamp };
+  /* 其他的貓(聽力的女生、男生,きっぷ的技巧):圓底加上那隻貓的臉 */
+  var BGC = { kippu: '#eadcf7', mike: '#ffe3c2', kuro: '#d9e2f2' };
+  function cat(w) { return window.CAR && CAR.CATS[w] ? S + '<circle cx="24" cy="24" r="24" fill="' + (BGC[w] || '#efe9dc') + '"/>' + CAR._.face(w, 24, 27, .92) + '</svg>' : ''; }
+  window.ART = { face: function (w) { return F[w] || cat(w); }, who: WHO, stamp: stamp };
 })();
