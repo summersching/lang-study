@@ -7,11 +7,12 @@
      v3 (2026-12-27,語言學習) 改成直接問 sw.js「你是第幾版」,比這一頁新才提示。
         原本是等「正在安裝」的通知:瀏覽器在頁面載好之前就開始抓新版時會漏掉,有時又太早跳,按了還是舊版
      v4 (2026-12-27,語言學習) 新版正在下載或等著換過去時,不再叫舊版補檔:舊版一有事做,新版就要多等 30 秒
+     v5 (2026-12-29,語言學習) 提示直接寫是第幾版;更新後改了什麼看「版本紀錄」(versions.js)
 */
 (function(){
   if(!('serviceWorker' in navigator))return;
 
-  function showUpdateToast(){
+  function showUpdateToast(n){
     if(document.getElementById('swUpdateToast'))return;
     var wrap=document.createElement('div');
     wrap.id='swUpdateToast';
@@ -24,7 +25,7 @@
       +'display:flex;align-items:center;gap:8px;font-size:.88rem;line-height:1.4;font-weight:700;'
       +'font-family:"Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;'
       +'max-width:calc(100vw - 32px)';
-    var txt=document.createElement('span'); txt.textContent='🎉 有新版內容';
+    var txt=document.createElement('span'); txt.textContent='🎉 第 '+n+' 版好了';
     var go=document.createElement('button'); go.textContent='立即更新';
     go.style.cssText='background:#fff;color:#1d4ed8;border:none;border-radius:18px;white-space:nowrap;'
       +'padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.84rem;line-height:1.3';
@@ -42,7 +43,7 @@
     var c=navigator.serviceWorker.controller, ch;
     if(!c||!ME||!window.MessageChannel)return;
     ch=new MessageChannel();
-    ch.port1.onmessage=function(e){ if(+e.data>ME) showUpdateToast(); };
+    ch.port1.onmessage=function(e){ if(+e.data>ME) showUpdateToast(+e.data); };
     c.postMessage({type:'ver'},[ch.port2]);
   }
   navigator.serviceWorker.addEventListener('controllerchange',ask);          // 新版剛換過去

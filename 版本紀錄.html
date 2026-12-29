@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<script src="lock_config.js"></script>
+<script src="lock.js?v=15"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#45434d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2c2b33" media="(prefers-color-scheme: dark)">
+<title>版本紀錄 · 語言學習</title>
+<!-- 版本紀錄 · v1(2026-12-29)
+     每一版新增、修正、調整、刪除了什麼。內容在 versions.js(每次上線前寫一筆,沒寫 release.py 不給上線),畫面在 pg_ver.js。 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script src="prefs.js?v=15"></script>
+<script src="icons.js?v=15"></script>
+<script src="cars.js?v=15"></script>
+<script src="versions.js?v=15"></script>
+<script src="pwa.js?v=15" defer></script>
+<link rel="stylesheet" href="neko.css?v=15">
+<link rel="stylesheet" href="lang.css?v=15">
+<style>
+  .vnl{margin:0;font-size:.84rem;font-weight:700;color:var(--sub)}
+  .vnn{margin:0;font-size:1.9rem;font-weight:800;line-height:1.35}
+  .vnn small{display:inline-block;margin-left:10px;font-size:.84rem;font-weight:700;color:var(--sub)}
+  .vst{display:flex;align-items:baseline;gap:8px;margin:4px 0 12px;font-size:.94rem;font-weight:700;line-height:1.6}
+  .vst::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#8b8f9c}
+  .vst.ok::before{background:#35a866}
+  .vst.new::before{background:#f58f25}
+  #vf{margin:20px 0 4px}
+  /* 一版一張色票:上面是漆(滴下來),下面寫改了什麼 */
+  .vc{margin:9px 0;border-radius:9px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .vc>summary{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;box-sizing:border-box;padding:8px 40px 9px 14px;border-radius:9px;background:var(--lcf);color:#fff;cursor:pointer;list-style:none}
+  .vc>summary::-webkit-details-marker{display:none}
+  .vc>summary::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2.2px solid #fff;border-bottom:2.2px solid #fff;transform:rotate(45deg)}
+  .vc[open]>summary::after{margin-top:-2px;transform:rotate(-135deg)}
+  .vc[open]>summary{border-radius:9px 9px 0 0}
+  .vcn{flex:none;min-width:4.1rem;font-size:1.04rem;font-weight:800;line-height:1.3;white-space:nowrap}
+  .vcn small{display:block;font-size:.76rem;font-weight:700}
+  .vct{flex:1;min-width:0;font-size:.98rem;font-weight:700;line-height:1.45}
+  .vcb{position:relative;padding:22px 14px 10px}
+  .vcb::before{content:"";position:absolute;left:0;right:0;top:-1px;height:16px;background:var(--lcf);-webkit-mask:var(--m-drip) 0 0/64px 16px repeat-x;mask:var(--m-drip) 0 0/64px 16px repeat-x}
+  .vk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 11px;margin:0 0 9px}
+  .vkt{align-self:start;margin-top:4px;padding:0 8px;border-radius:6px;font-size:.76rem;font-weight:800;line-height:1.7;color:#fff}
+  .k-add{background:var(--c-green-f)}.k-fix{background:var(--c-red-f)}.k-chg{background:var(--c-blue-f)}.k-del{background:var(--c-steel-f)}
+  .vk ul{margin:0;padding:0;list-style:none}
+  .vk li{position:relative;margin:2px 0 5px;padding-left:13px;font-size:.95rem;line-height:1.65}
+  .vk li::before{content:"";position:absolute;left:1px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--lc)}
+</style>
+</head>
+<body data-car="penki" data-lc="ink">
+<header>
+  <div class="wrap top"><a class="hubl" href="index.html">語言學習</a><a class="hubb" href="https://summersching.github.io/tour-exam/">我的基地</a></div>
+  <div class="scene" id="scene"></div>
+  <div class="hdw"><div class="wrap">
+    <p class="carno" id="carno"></p>
+    <h1>版本紀錄</h1>
+    <p>每改一版,<span lang="ja">ペンキ</span>就幫火車上一次新漆。</p>
+  </div></div>
+</header>
+<script>CAR.mount();</script>
+<main class="wrap">
+  <section class="card" id="now"></section>
+  <div class="segc" id="vf" role="tablist" aria-label="只看哪一種"></div>
+  <div id="vers"></div>
+  <div class="foot"><span>免費 · 無廣告 · 不需註冊</span><a href="出處與授權.html">出處與授權</a></div>
+</main>
+<nav class="upn" aria-label="回上一層"><a class="u1" href="index.html">語言學習</a><a class="uh" href="https://summersching.github.io/tour-exam/">我的基地</a></nav>
+<script src="pg_ver.js?v=15"></script>
+</body>
+</html>

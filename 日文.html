@@ -3,47 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <script src="lock_config.js"></script>
-<script src="lock.js?v=14"></script>
+<script src="lock.js?v=15"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#8ccff0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1230" media="(prefers-color-scheme: dark)">
 <title>日文 · 語言學習</title>
-<!-- 日文首頁 · v4(2026-12-25)
+<!-- 日文首頁 · v5(2026-12-29 加版本)
      風景 → 今天的練習 → 貓貓列車(學、練、帶著走)→ 今日一句 → 下車走走(情境會話課)→ 御朱印帳 → 車上的人和貓 → 聲音與顯示。畫面在 pg_home.js,插圖在 cars.js。 -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script src="prefs.js?v=14"></script>
-<script src="icons.js?v=14"></script>
-<script src="cars.js?v=14"></script>
-<script src="art.js?v=14"></script>
-<script src="jp_dict.js?v=14"></script>
-<script src="jp_core.js?v=14"></script>
-<script src="jp_accent.js?v=14"></script>
-<script src="jp_conj.js?v=14"></script>
-<script src="jp_store.js?v=14"></script>
-<script src="jp_num.js?v=14"></script>
-<script src="jp_lessons.js?v=14"></script>
-<script src="jp_diary.js?v=14"></script>
-<script src="jp_grammar.js?v=14"></script>
-<script src="jp_kanji.js?v=14"></script>
-<script src="jp_kana.js?v=14"></script>
-<script src="jp_sound.js?v=14"></script>
-<script src="jp_bank.js?v=14"></script>
-<script src="jp_quiz.js?v=14"></script>
-<script src="jp_ui.js?v=14"></script>
-<script src="jp_voice.js?v=14"></script>
-<script src="jp_gram.js?v=14"></script>
-<script src="jp_kogi.js?v=14"></script>
-<script src="jp_kogi_n5.js?v=14"></script>
-<script src="jp_test.js?v=14"></script>
-<script src="jp_test_n5.js?v=14"></script>
-<script src="jp_test_n4.js?v=14"></script>
-<script src="jp_level.js?v=14"></script>
-<script src="pwa.js?v=14" defer></script>
-<link rel="stylesheet" href="neko.css?v=14">
-<link rel="stylesheet" href="lang.css?v=14">
-<link rel="stylesheet" href="pages.css?v=14">
+<script src="prefs.js?v=15"></script>
+<script src="icons.js?v=15"></script>
+<script src="cars.js?v=15"></script>
+<script src="art.js?v=15"></script>
+<script src="jp_dict.js?v=15"></script>
+<script src="jp_core.js?v=15"></script>
+<script src="jp_accent.js?v=15"></script>
+<script src="jp_conj.js?v=15"></script>
+<script src="jp_store.js?v=15"></script>
+<script src="jp_num.js?v=15"></script>
+<script src="jp_lessons.js?v=15"></script>
+<script src="jp_diary.js?v=15"></script>
+<script src="jp_grammar.js?v=15"></script>
+<script src="jp_kanji.js?v=15"></script>
+<script src="jp_kana.js?v=15"></script>
+<script src="jp_sound.js?v=15"></script>
+<script src="jp_bank.js?v=15"></script>
+<script src="jp_quiz.js?v=15"></script>
+<script src="jp_ui.js?v=15"></script>
+<script src="jp_voice.js?v=15"></script>
+<script src="jp_gram.js?v=15"></script>
+<script src="jp_kogi.js?v=15"></script>
+<script src="jp_kogi_n5.js?v=15"></script>
+<script src="jp_test.js?v=15"></script>
+<script src="jp_test_n5.js?v=15"></script>
+<script src="jp_test_n4.js?v=15"></script>
+<script src="jp_level.js?v=15"></script>
+<script src="versions.js?v=15"></script>
+<script src="pwa.js?v=15" defer></script>
+<link rel="stylesheet" href="neko.css?v=15">
+<link rel="stylesheet" href="lang.css?v=15">
+<link rel="stylesheet" href="pages.css?v=15">
 </head>
 <body data-car="home" data-lc="red">
 <header class="hv">
@@ -57,6 +58,7 @@
 <script>CAR.mount(CAR.view());</script>
 <main class="wrap" id="main">
   <section class="tday" id="today"></section>
+  <div id="vnews"></div>
 
   <div class="sec">貓貓列車 <small>點一隻貓,進去練</small></div>
   <nav class="ctrains" id="tiles" aria-label="各種練習"></nav>
@@ -89,9 +91,11 @@
   <div class="foot">
     <span>免費 · 無廣告 · 不需註冊 · 內容自己寫的</span>
     <a href="出處與授權.html">出處與授權</a>
+    <a id="vline" href="版本紀錄.html">版本紀錄</a>
   </div>
 </main>
 <nav class="upn" aria-label="回上一層"><a class="u1" href="index.html">語言學習</a><a class="uh" href="https://summersching.github.io/tour-exam/">我的基地</a></nav>
-<script src="pg_home.js?v=14"></script>
+<script>VER.line(document.getElementById('vline')); VER.news(document.getElementById('vnews'));</script>
+<script src="pg_home.js?v=15"></script>
 </body>
 </html>

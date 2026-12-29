@@ -12,6 +12,7 @@
      lang_jp_goal  每天目標題數(每天的份量在 ST.PLAN:一輪最多複習幾題、新單字幾個、數字聽力幾題、文法幾個)
      lang_card     給我的基地卡片的摘要 { v 版本, d 哪一天存的, q 那天做了幾題, g 每天目標, s 連續天數, l 最後練習日, dl { 日期: 那天到期幾題 } }
                    (存日期而不是存「還剩幾題」,隔天才打開我的基地也算得對)
+     lang_ver      看過第幾版的版本紀錄(versions.js 用;不放進備份檔)
    開發工具(Node)也能載入:只用到日期和排程的部分。 */
 (function (root) {
   'use strict';
@@ -91,7 +92,7 @@
   }
 
   /* ---- 備份:只有語言學習自己的紀錄(lang_ 開頭),不含密碼、不含考照的紀錄 ---- */
-  var KEY = /^lang_[a-z0-9_]{1,40}$/, SKIP = { lang_card: 1 };
+  var KEY = /^lang_[a-z0-9_]{1,40}$/, SKIP = { lang_card: 1, lang_ver: 1 };
   var OBJ = { lang_jp_log: 1, lang_jp_srs: 1, lang_jp_star: 1, lang_jp_prog: 1, lang_jp_diary: 1, lang_jp_num: 1, lang_jp_role: 1, lang_jp_kana: 1, lang_jp_cards: 1, lang_jp_gram: 1, lang_jp_kogi: 1, lang_jp_test: 1, lang_jp_trun: 1 };
   function backup() {
     var o = {};
@@ -144,7 +145,7 @@
       } else out[k] = clean(v);
     }
     if (!keys.length) return { ok: false, msg: '備份檔裡沒有學習紀錄' };
-    if (mode === 'replace') wipe();
+    if (mode === 'replace') { var seen = get('lang_ver'); wipe(); if (seen != null) set('lang_ver', seen); }   /* 看過第幾版的紀錄是這支手機自己的 */
     keys.forEach(function (k) { set(k, out[k]); });
     card();
     return { ok: true, n: keys.length, at: String(o.at || '').slice(0, 10), msg: '完成' };

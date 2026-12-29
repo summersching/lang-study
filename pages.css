@@ -449,3 +449,10 @@ table.tbl.cnt td:last-child,.tbl td .sw,.tbl td .sw+small{white-space:nowrap}
 .rul{padding:11px 0 9px;border-top:1px dashed var(--line)} .rul:first-of-type{border-top:0;padding-top:2px} .rul p{display:flex;flex-wrap:wrap;gap:0 9px;margin:0 0 5px;font-size:.9rem;color:var(--sub)} .rul p>b{color:var(--ink);font-size:.98rem}
 .nxt{margin:16px 0 4px}
 .wrx{padding:9px 0;border-top:1px dashed var(--line);font-size:.92rem} .wrx p{margin:3px 0 0;color:var(--sub);font-size:.88rem;line-height:1.6}
+
+/* ---- 更新後的提醒(versions.js 的 VER.news):小小一顆,看過版本紀錄或按 ✕ 就不再出現 ---- */
+.vnews{display:flex;align-items:center;width:max-content;max-width:100%;box-sizing:border-box;margin:16px auto 12px;padding-left:15px;border:1.5px solid var(--c-green);border-radius:22px;background:var(--card);font-size:.9rem;line-height:1.5}
+.vnews a{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:0 9px;min-height:42px;color:var(--ink);text-decoration:none}
+.vnews span{color:var(--c-green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.vnews button{flex:none;width:42px;min-height:42px;border:0;background:none;color:var(--sub);font:inherit;cursor:pointer}
+#vline{white-space:nowrap}

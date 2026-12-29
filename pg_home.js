@@ -102,12 +102,12 @@
     var S = STOP.filter(function (L) { return L.id === who; })[0];
     if (S) {
       var sc = CAR.CATS[CAR.NAME[S.car][2]], at = '第 ' + S.no + ' 課「' + Z(S.t) + '」', go = '<a class="tfrom" href="日文課.html?id=' + encodeURIComponent(S.id) + '">';
-      $('catd').innerHTML = met(S) ? '<b lang="ja">' + sc.n + '</b> <span class="muted">' + sc.z + ' · ' + at + '</span><p>' + sc.s + '</p>' + go + '去找他:' + Z(S.t) + ' ›</a>' :
+      $('catd').innerHTML = met(S) ? '<b lang="ja">' + sc.n + '</b> <span class="muted">' + sc.z + ' · ' + at + '</span><p>' + sc.s + '</p>' + go + '去找牠:' + Z(S.t) + ' ›</a>' :
         '<b>?</b> <span class="muted">還沒遇到 · ' + at + '</span><p>有一隻貓在那裡。打開這一課,就會認識他。</p>' + go + '下車看看 ›</a>';
       return;
     }
     var a = CAR.NAME[who], c = CAR.CATS[a[2]];
-    $('catd').innerHTML = '<b lang="ja">' + c.n + '</b> <span class="muted">' + c.z + ' · ' + a[0] + ' 號車「' + a[1] + '」</span><p>' + c.s + '</p><a class="tfrom" href="' + AT[who][1] + '">去找他:' + Z(AT[who][0]) + ' ›</a>';
+    $('catd').innerHTML = '<b lang="ja">' + c.n + '</b> <span class="muted">' + c.z + ' · ' + a[0] + ' 號車「' + a[1] + '」</span><p>' + c.s + '</p><a class="tfrom" href="' + AT[who][1] + '">去找牠:' + Z(AT[who][0]) + ' ›</a>';
   }
   $('cats').onclick = function (e) { var b = e.target.closest('.ct'); if (!b) return; who = b.getAttribute('data-c'); crew(); $('cats').querySelector('[data-c="' + who + '"]').focus({ preventScroll: true }); };
 
