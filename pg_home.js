@@ -2,7 +2,7 @@
    ------------------------------------------------------------------
    由上往下:睡著的貓山(頁首)→ 今天的練習(車頭後面的貓越接越多)→ 貓貓列車(學、練、帶著走三排;講義、級數地圖是最長的兩節,各佔一整排;一隻貓 = 一頁)
      → 今日一句(寫在起霧的車窗上)→ 下車走走(情境會話課,只列做好的課)→ 御朱印帳 → 車上的人和貓。
-   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,講義在 jp_kogi_n5.js,路線圖在 jp_level.js(LV),紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
+   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,講義在 jp_kogi_n5.js、jp_kogi_n4.js,路線圖在 jp_level.js(LV),紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
 (function () {
   'use strict';
   var esc = JP.esc, H = JP.html, Z = JP.zh, IC = UI.IC;   /* Z:中文字串(假名用日文字型);esc 只用在屬性值 */
@@ -52,11 +52,11 @@
     var N = ST.read('lang_jp_num'), nb = Object.keys(N).reduce(function (m, k) { return Math.max(m, N[k].b || 0); }, -1);
     var Rr = ST.read('lang_jp_role'), rb = Object.keys(Rr)[0], D = ST.read('lang_jp_diary'), dn = Object.keys(D).length, dt = typeof JPDIARY !== 'undefined' ? JPDIARY.length : 0;
     var G = typeof GRAM !== 'undefined' ? GRAM.done() : { n: 0, t: 0 };
-    var KN = KOGI.next(), KD = KOGI.done('N5'), B = LV.now(), HS = LV.here(B.lv), LP = LV.pct(B.lv);
+    var KN = KOGI.next(), KD = KOGI.done(KN ? KN.lv : ''), B = LV.now(), HS = LV.here(B.lv), LP = LV.pct(B.lv);
     var wrong = ST.wrong().filter(alive).length, star = ST.stars().filter(function (k) { return JP.dict()[k]; }).length, s = ST.streak();
     var ROWS = [
       ['學', '先讀講義,想查規則看文法', [
-        ['日文講義.html', 'school', '講義', KN ? (KD.s ? '過了 ' + KD.n + ' / ' + KD.t + ' 章 · 接著讀' : '從頭讀到尾的課本 · 從') + '第 ' + KN.no + ' 章「' + Z(KN.t) + '」' + (KD.s ? '' : '開始') : KD.t + ' 章全部過關!', 1],
+        ['日文講義.html', 'school', '講義', KN ? (KD.s ? KN.lv + ' 過了 ' + KD.n + ' / ' + KD.t + ' 章 · 接著讀' : '從頭讀到尾的課本 · 從') + '第 ' + KN.no + ' 章「' + Z(KN.t) + '」' + (KD.s ? '' : '開始') : KD.t + ' 章全部過關!', 1],
         ['日文假名.html', 'cargo', '五十音', w ? '會寫 ' + w + ' / 92 個' : '拼音、重音、手寫'],
         ['日文文法.html', 'tool', '文法', G.n ? '過了 ' + G.n + ' / ' + G.t + ' 點' : G.t + ' 個文法點'],
         ['日文漢字.html', 'books', '漢字小卡', '和台灣差在哪']]],

@@ -219,10 +219,27 @@
   var JPQ = /([「『((/]|^)([\u4e00-\u9fff\u3005]{1,4}[\u3041-\u309f][\u3041-\u309f\u30a0-\u30ff\u4e00-\u9fff\u3005]*)(?=[」』))/]|$)/g, NOTJP = /^[和跟給在]|形|去掉|的|是|不|了|加|念|個|有|沒|小[っゃゅょ]/;
   function zk(k) { if (/^[・ー〜]+$/.test(k)) return k;   /* 中文裡單獨的「・」是標點,不是日文 */
     return '<span class="zk' + (k.length <= 12 ? ' zs' : '') + '" lang="ja">' + k + '</span>'; }   /* zs:短的不從中間斷行 */
+  /* 中文裡直接寫的「出す」「思います」「寒かった」:漢字和後面的假名是同一個詞(字典裡的動詞、形容詞…),包在一起,行尾才不會切成「出|す」 */
+  var ROW = { 'す': 'さしすせそ', 'く': 'かきくけこいっ', 'ぐ': 'がぎぐげごい', 'う': 'わいうえおっ', 'つ': 'たちつてとっ', 'む': 'まみむめもん', 'ぶ': 'ばびぶべぼん', 'ぬ': 'なにぬねのん', 'る': 'らりるれろっまなてたよずちさい', 'い': 'いくかけさそ' };
+  var OKU = null, KZ = new RegExp('([\\u4e00-\\u9fff\\u3005]{0,3})(' + KANA.source + ')', 'g');
+  function oku() {
+    var D = dict(), o = {}, n = 0;
+    if (OKU) return OKU;
+    Object.keys(D).forEach(function (k) {
+      var m = /^([\u4e00-\u9fff\u3005]{1,3})([\u3041-\u3096]+)/.exec(base(k)); if (!m) return;
+      n++; o[m[1]] = (o[m[1]] || '') + (m[2] === 'する' ? 'すしさせで' : m[2].length === 1 && /動詞|い形容詞/.test(D[k].p || '') && base(k).length === m[0].length && ROW[m[2]] || m[2].charAt(0));
+    });
+    return n ? (OKU = o) : o;   /* 字典還沒載入時不記 */
+  }
+  function kz(_, a, b) {
+    var O = oku(), n = a.length;
+    while (n && (O[a.slice(-n)] || '').indexOf(b.charAt(0)) < 0) n--;
+    return a.slice(0, a.length - n) + zk(a.slice(a.length - n) + b);
+  }
   function zh(t) {
     var keep = [];
     return esc(t).replace(JPQ, function (m, a, b) { return NOTJP.test(b) ? m : a + '\u0001' + (keep.push(b) - 1) + '\u0002'; })
-      .replace(KANA, zk).replace(/\u0001(\d+)\u0002/g, function (_, i) { return zk(keep[i]); });
+      .replace(KZ, kz).replace(/\u0001(\d+)\u0002/g, function (_, i) { return zk(keep[i]); });
   }
   /* 中文說明(可混〔日文標記〕與 **粗體**)。
      〔〕裡是一句話(兩個詞以上,或以。?!結尾)時,畫面上自動加「」並拿掉句尾的。(中文裡引用日文比較好讀);

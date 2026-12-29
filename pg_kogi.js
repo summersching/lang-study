@@ -5,7 +5,7 @@
      上面的分段是「跳到哪一段」。兩種讀法(記在 lang_jp_kmode):完整閱讀 / 快速複習(只留重點、口訣、公式、表格、反例、單字、測驗)
      「聽這一章」把日文一句一句念完(可以連中文一起念);「列印」會印成紙本
    ?l=課程代號 → 那一課的「一頁整理」(句型、文法、對方會問什麼、單字),直接用 jp_lessons.js 的內容排出來
-   內容 jp_kogi_n5.js(n4、n3)· 題目、進度 jp_kogi.js · 講義才有的圖 jp_kogifig.js · 文法的說明取自 jp_grammar.js */
+   內容 jp_kogi_n5.js、jp_kogi_n4.js(之後 n3)· 題目、進度 jp_kogi.js · 講義才有的圖 jp_kogifig.js · 文法的說明取自 jp_grammar.js */
 (function () {
   'use strict';
   var Z = JP.zh, R = JP.rich, H = JP.html, IC = UI.IC, main = document.getElementById('main'), tabs = document.getElementById('tabs'), bar = document.getElementById('tabbar');
@@ -25,7 +25,7 @@
   if (LESSONS.length) TABS.push(['lesson', '情境課']);
   function cnt(c) { var v = (c.voc || []).reduce(function (n, x) { return n + each(x.w).length; }, 0), g = c.sec.reduce(function (n, s) { return n + s.b.filter(function (b) { return b[0] === 'g'; }).length; }, 0); return ['<span class="nb">單字 ' + v + '</span>', g ? '<span class="nb">文法 ' + g + '</span>' : '', '<span class="nb">約 ' + c.tm + ' 分鐘</span>'].filter(Boolean).join(' · '); }
   function paneBook(b) {
-    var list = KOGI.chs(b.lv), d = KOGI.done(b.lv), nx = list.filter(function (c) { return KOGI.state(c.id) < 2; })[0];
+    var list = KOGI.chs(b.lv), d = KOGI.done(b.lv), at = KOGI.next(), nx = at && at.lv === b.lv ? at : list.filter(function (c) { return KOGI.state(c.id) < 2; })[0];
     main.innerHTML = '<section class="card gnx kbk"><div class="gnp"><b>' + d.n + '</b><span>/ ' + d.t + ' 章過關</span></div><div class="qbar"><i style="width:' + Math.max(4, Math.round(d.n / d.t * 100)) + '%"></i></div>' +
       (nx ? '<a class="gnb" href="' + KOGI.href(nx.id) + '" style="' + UI.color(nx.c) + '"><span class="gnt"><small>' + (d.s ? '接著讀' : '從這裡開始') + ' · 第 ' + nx.no + ' 章</small><b>' + Z(nx.t) + '</b><span>' + Z(nx.d) + '</span></span><span class="lgo2">' + IC('chevron') + '</span></a>' : '<p class="muted" style="margin:10px 0 0">這一本全部過關了!想複習,打開任何一章按「快速複習」。</p>') + '</section>' +
       '<h2 class="sec">' + Z(b.t) + '<small>' + Z(b.z) + '</small></h2><ol class="kls">' + list.map(function (c) {
@@ -86,7 +86,7 @@
   /* 單字的一格:意思寫完整(括號裡的「什麼時候用」很重要);太長的詞自己佔一整列 */
   function wli(m, k) { return '<li' + (JP.plain(m).length > 8 ? ' class="w2"' : '') + ln(m, BANK.gloss(k)) + '><span class="jv">' + H(m) + '</span><span class="zh">' + JP.rich(JPDICT[k].m, { noTap: true, noRt: true }) + '</span></li>'; }
   function vocab(v) {
-    return '<section class="card kvc"><div class="kvh"><h3>' + Z(v.t) + '</h3>' + btn('pv', 'play', '念') + '</div><ul class="kvl">' + each(v.w).map(function (m) {
+    return '<section class="card kvc"><div class="kvh"><h3><span>' + Z(v.t) + '</span></h3>' + btn('pv', 'play', '念') + '</div><ul class="kvl">' + each(v.w).map(function (m) {
       var k = key(m); return wli(m, k); }).join('') + '</ul>' + (v.eg || []).map(eg).join('') + (v.n ? '<p class="xnote">' + R(v.n) + '</p>' : '') + '</section>';
   }
   function use(u, i) {
@@ -113,7 +113,7 @@
   /* 完整閱讀 */
   function full() {
     return sec('say', '開場對話', C.open.s) + '<div class="dlg">' + dlg(C.open) + '</div>' + (C.open.f ? '<section class="card">' + UI.tip('ふく先生', C.open.f) + '</section>' : '') +
-      '<div id="s-body"></div>' + C.sec.map(function (s, i) { return '<h2 class="sec ksc"><b>' + (i + 1) + '</b>' + Z(s.h) + '</h2>' + blocks(s.b); }).join('') +
+      '<div id="s-body"></div>' + C.sec.map(function (s, i) { return '<h2 class="sec ksc"><b>' + (i + 1) + '</b><span>' + Z(s.h) + '</span></h2>' + blocks(s.b); }).join('') +
       voc() + sec('use', '開口說', '先自己說,再看答案') + C.use.map(use).join('') + (C.read ? sec('read', '短文', '先讀日文,再看中文') + read(C.read) : '') + keys() + self() + test();
   }
   /* 快速複習:重點 → 口訣 → 公式 → 表格、比較 → 反例 → 單字 → 自我檢測 → 測驗 */
@@ -205,6 +205,6 @@
   });
   if (C) chapter();
   else if (L) sheetPage();
-  else { paint = UI.seg(tabs, TABS, '', function (v) { show(v, true); }); show(location.hash.slice(1)); window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h !== cur) show(h); }); }
+  else { paint = UI.seg(tabs, TABS, '', function (v) { show(v, true); }); show(location.hash.slice(1) || (KOGI.next() || { lv: '' }).lv.toLowerCase()); window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h !== cur) show(h); }); }
   UI.keep();
 })();

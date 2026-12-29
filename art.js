@@ -1,6 +1,6 @@
 /* art.js — 角色頭像與印章(全部本站自己畫的 SVG,不用別人的圖)· v4(2026-12-25)
    ------------------------------------------------------------------
-   ART.face('natsu')  頭像:natsu 小夏、haru ハル、clerk 店員、eki 站務員、iza 居酒屋店員、furo 飯店櫃台、kan 美術館館員、mise 服飾店店員、omawari 派出所的人、unten 計程車司機、yaku 藥師、uke 診所櫃台、ban 溫泉櫃台、jouren 溫泉的常客、chikin 機場地勤、ann 廣播、fuku ふく先生(招財貓)、megane めがね(講義的老師貓)
+   ART.face('natsu')  頭像:natsu 小夏、haru ハル、clerk 店員、eki 站務員、iza 居酒屋店員、furo 飯店櫃台、kan 美術館館員、mise 服飾店店員、omawari 派出所的人、unten 計程車司機、yaku 藥師、uke 診所櫃台、ban 溫泉櫃台、jouren 溫泉的常客、chikin 機場地勤、okami 旅館老闆娘、itamae 旅館廚師、ann 廣播、fuku ふく先生(招財貓)、megane めがね(講義的老師貓)
    ART.who            角色名字與介紹
    ART.stamp(字, 日期, 上排小字)  完成一課蓋的「御朱印」風格印章
    角色是原創的(名字也避開知名作品,例如招財貓不叫「ニャンコ先生」那類名字) */
@@ -83,6 +83,14 @@
     chikin: S + '<defs><clipPath id="ckA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#ddd8f7"/><g clip-path="url(#ckA)"><circle cx="35.500" cy="31.500" r="4.600" fill="#3a2c3f"/><path d="M8 50q0-12.500 16-12.500T40 50z" fill="#4b3f8f"/><path d="M17.500 38l6.500 6.500 6.500-6.500 2 2.200-7 7.300h-3l-7-7.300z" fill="#ffc94d"/><path d="M24 44.500l-3.500 5.500h7z" fill="#e8a51f"/><path d="M13.200 30C11.800 18.500 16 12.500 24 12.500S36.200 18.500 34.800 30z" fill="#3a2c3f"/><ellipse cx="24" cy="28.600" rx="9.900" ry="10.200" fill="#f9d6bb"/>' +
       '<path d="M13.900 27.500c.6-7.800 4.500-12 10.500-12 5.800 0 9.200 4.200 9.700 12-3.500-1.900-6.600-4.800-8.200-8.300-2.700 4-6.900 7-12 8.300z" fill="#3a2c3f"/><path d="M13.600 17.500Q15.500 9 24 9t10.400 8.500q-10.400-4.700-20.800 0z" fill="#4b3f8f"/><path d="M13.800 17.300q10.200-4.600 20.400 0" stroke="#ffc94d" stroke-width="1.700" fill="none"/>' +
       '<circle cx="20.100" cy="29.700" r="1.350" fill="#2b2a27"/><circle cx="27.900" cy="29.700" r="1.350" fill="#2b2a27"/><circle cx="17.500" cy="32.900" r="1.600" fill="#f4a3a3" opacity=".7"/><circle cx="30.500" cy="32.900" r="1.600" fill="#f4a3a3" opacity=".7"/><path d="M21.100 34q2.900 2.300 5.800 0" stroke="#a5523a" stroke-width="1.400" fill="none" stroke-linecap="round"/></g></svg>',
+    /* 旅館老闆娘:頭髮盤得很整齊、插一朵椿花,紫藤色和服、白色的內領 */
+    okami: S + '<defs><clipPath id="okA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#f6dde8"/><g clip-path="url(#okA)"><ellipse cx="24" cy="11" rx="8.200" ry="5.800" fill="#2c2433"/><path d="M8 50q0-12.500 16-12.500T40 50z" fill="#8f63a8"/><path d="M19.800 35.500h8.400v5.500h-8.400z" fill="#e9c2a4"/><path d="M16.800 37.800l7.200 8.200 7.200-8.200" fill="none" stroke="#fffdf8" stroke-width="3.200" stroke-linejoin="round"/><path d="M14.200 38.600l9.800 11.400 9.800-11.400" fill="none" stroke="#6b4286" stroke-width="2.600"/><path d="M12.800 30C11.400 18.600 16 12.600 24 12.600S36.600 18.600 35.200 30z" fill="#2c2433"/><ellipse cx="24" cy="28.500" rx="9.900" ry="10.200" fill="#f9d6bb"/>' +
+      '<path d="M13.800 27c.7-7.900 4.600-11.700 10.200-11.700S33.500 19.100 34.200 27c-3.300-1.500-5.500-3.700-6.500-6.700-3.200 3.600-7.600 5.900-13.900 6.700z" fill="#2c2433"/><path d="M34.800 16.800l4.300-3.400" stroke="#ffd257" stroke-width="1.500" stroke-linecap="round"/><g transform="translate(33.200 17.600)"><circle cx="-1.900" cy="-1.200" r="2.300" fill="#d8344c"/><circle cx="1.900" cy="-1.200" r="2.300" fill="#d8344c"/><circle cx="0" cy="1.900" r="2.300" fill="#c1273f"/><circle r="1.500" fill="#ffd257"/></g>' +
+      '<path d="M18.200 29.600q1.800-2 3.600 0M26.200 29.600q1.800-2 3.600 0" stroke="#2b2a27" stroke-width="1.500" fill="none" stroke-linecap="round"/><circle cx="17.500" cy="32.700" r="1.600" fill="#f4a3a3" opacity=".7"/><circle cx="30.500" cy="32.700" r="1.600" fill="#f4a3a3" opacity=".7"/><path d="M21.300 33.700q2.700 2.300 5.400 0" stroke="#b5323f" stroke-width="1.700" fill="none" stroke-linecap="round"/></g></svg>',
+    /* 旅館廚師:白色的矮廚師帽、粗眉毛、一點鬍碴,領巾上有一條小魚 */
+    itamae: S + '<defs><clipPath id="itA"><circle cx="24" cy="24" r="24"/></clipPath></defs><circle cx="24" cy="24" r="24" fill="#d5ecd8"/><g clip-path="url(#itA)"><path d="M8 50q0-12.500 16-12.500T40 50z" fill="#fffdf8"/><path d="M24 43v8" stroke="#cfd6de" stroke-width="1.200"/><path d="M15.500 38.500q8.500 5 17 0l1.200 3.200q-9.700 5.600-19.400 0z" fill="#c9462f"/><path d="M21 42.800q2.600-2 5 0l1.900-1.300v2.800L26 43.200q-2.400 1.900-5-.4z" fill="#fffdf8"/><path d="M13.800 29c-.6-3.600 0-6.600 1.600-8.600h17.200c1.600 2 2.200 5 1.600 8.600z" fill="#3a3029"/><ellipse cx="24" cy="29" rx="9.900" ry="10" fill="#f0c9a8"/>' +
+      '<path d="M16.300 32.500q1.400 6.300 7.700 6.300t7.700-6.300q-2.700 2.900-7.700 2.900t-7.700-2.900z" fill="#c9a183" opacity=".55"/><path d="M13.900 21.800q-.9-10.300 10.100-10.300t10.100 10.300q-10.100-3.200-20.200 0z" fill="#fff" stroke="#c6d0da" stroke-width="1"/><path d="M13.700 19.300q10.300-3.400 20.600 0l.2 3.900q-10.500-3.300-21 0z" fill="#fff" stroke="#c6d0da" stroke-width="1"/><path d="M17.200 26.200q2.200-1.500 4.500-.3M26.300 25.900q2.300-1.200 4.500.3" stroke="#3a3029" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="20" cy="29.300" r="1.350" fill="#2b2a27"/><circle cx="28" cy="29.300" r="1.350" fill="#2b2a27"/><path d="M20.700 33.200h6.600q-.4 3.500-3.300 3.500t-3.300-3.500z" fill="#a8403c"/></g></svg>',
     /* 車站廣播:喇叭 */
     ann: S + '<circle cx="24" cy="24" r="24" fill="#ffe9a8"/><path d="M11 20.500h6l12-7v21l-12-7h-6z" fill="#0f5c6e"/><path d="M14 27.500h5l2 8h-5z" fill="#0b3f4c"/><path d="M33 19q3 5 0 10M36.500 16q5 8 0 16" stroke="#875500" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>',
     /* めがね:講義的老師貓(臉同教室車那一隻) */
@@ -109,6 +117,8 @@
     ban: { n: '溫泉櫃台', d: '坐在溫泉櫃台四十年,看腳步就知道誰泡過頭' },
     jouren: { n: '常客', d: '每天都來泡的常客,頭上永遠有一條毛巾' },
     chikin: { n: '地勤', d: '機場櫃台的地勤,看過行李箱裡的各種東西,只差貓' },
+    okami: { n: '老闆娘', d: '海邊小旅館的老闆娘,說貓是「自己跑來的」,卻準備了三個坐墊' },
+    itamae: { n: '廚師', d: '旅館的廚師。在廚房不敢大聲說「味噌」,因為貓會跑過來' },
     ann: { n: '車站廣播', d: '' },
     fuku: { n: 'ふく先生', d: '會說話的招財貓,貓貓列車的車長,專門教你小技巧' }
   };

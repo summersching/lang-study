@@ -1,6 +1,6 @@
 /* jp_kogi.js — 日文講義的共用程式:找章節、出題、進度、講義單字 · v1(2026-12-27)
    ------------------------------------------------------------------
-   內容分書放在 jp_kogi_n5.js(之後還有 n4、n3),每個檔案用 KOGI.add([章, 章…], { 字典鍵: [例句, 中文] }) 加進來(後面那個是同一章找不到例句的單字);畫面在 pg_kogi.js,講義才有的圖在 jp_kogifig.js。
+   內容分書放在 jp_kogi_n5.js、jp_kogi_n4.js(之後還有 n3),每個檔案用 KOGI.add([章, 章…], { 字典鍵: [例句, 中文] }) 加進來(後面那個是同一章找不到例句的單字);畫面在 pg_kogi.js,講義才有的圖在 jp_kogifig.js。
    和文法區的分工:文法區是「查」的(一點一頁),講義是「讀」的(一章一個主題,把單字、文法、會話、短文放在一起)。
    文法的說明不重寫:區塊 ['g', 文法點代號] 會把 jp_grammar.js 那一點的一句話、公式、例句拉進來,改一個地方兩邊一起變。
 
@@ -20,7 +20,7 @@
    KOGI.words() 講義的單字(題庫用;例句依序找:同一章 → 另外寫的 → 其他章和文法區)· KOGI.keys(章) 這一章的單字(字典鍵)
    KOGI.BOOKS 每一級一本:lv、t 書名、z 介紹、c 顏色、route 路線(級數地圖一站一站的順序;「今天的練習」的新單字也照這個順序出)
      站的寫法:'k' 五十音 · 'h:章代號' 講義 · 'l:課程代號' 情境課 · 'g:站名:文法,文法…' 還沒有講義、只有文法的站 · 't' 這一級的模擬小測
-     規則:這一級的每個文法點都要在其中一站(check_jp.js 會檢查);N4 的講義寫好以後,把 'g:…' 換成 'h:n411' 這樣
+     規則:這一級的每個文法點都要在其中一站(check_jp.js 會檢查);還沒寫講義的級數先用 'g:…',寫好以後換成 'h:n411' 這樣
    進度存 lang_jp_kogi { 章: { s 讀過, b 最高分, t 那次幾題, n 考過幾次, l 最後一天 } } */
 (function (root) {
   'use strict';
@@ -29,9 +29,7 @@
     { lv: 'N5', t: '第一本 N5', z: '從「我是誰」到「昨天做了什麼」', c: 'green',
       route: ['k', 'h:n501', 'h:n502', 'l:konbini', 'h:n503', 'l:eki', 'h:n504', 'h:n505', 'l:michi', 'h:n506', 'l:resto', 'h:n507', 'l:hotel', 'h:n508', 'h:n509', 'l:shop', 'h:n510', 't'] },
     { lv: 'N4', t: '第二本 N4', z: '會、如果、幫我、好像、敬語', c: 'orange',
-      route: ['g:會不會、變得會:pot,koto,younaru,kanjiru', 'g:如果、就算:to2,ba,tara,temo,toki,pair', 'l:kusuri', 'g:給和得:ageru,teageru,tehoshii', 'g:自己開、去打開:jita,tearu,teoku,teshimau,temiru',
-        'g:大概、好像、聽說:deshou,sou,mitai,rashii,hazu,kadouka', 'l:onsen', 'g:打算、為了:vol,tsumori,kotonaru,tame,omou', 'g:被、讓、被逼:pas,cau,saserareru,imp', 'g:一句話說明名詞:rentai,toiu,aida,nagara',
-        'l:kuko', 'g:動詞再掛一節:sugiru,yasui,kata,hajimeru,tekuru,bakari,mama,naide', 'g:敬語和 N4 總整理:sonkei,kenjo,oninaru,gozaru,kedo,shi,darekaka,dake,ndesu,yokatta,all', 't'] },
+      route: ['h:n411', 'h:n412', 'l:kusuri', 'h:n413', 'h:n414', 'h:n415', 'l:onsen', 'h:n416', 'h:n417', 'h:n418', 'l:kuko', 'h:n419', 'h:n420', 't'] },
     { lv: 'N3', t: '第三本 N3', z: '把話說得更準、更像大人', c: 'purple', route: [] }
   ];
   function add(list, eg) { list.forEach(function (c) { IX[c.id] = c; CH.push(c); }); for (var k in eg || {}) EG[k] = eg[k]; WORDS = null; }
@@ -56,9 +54,14 @@
   function log() { return root.ST ? root.ST.read(KEY) : {}; }
   function state(id) { var x = log()[id], c = find(id); return !x ? 0 : c && x.b >= need(c.quiz.length) ? 2 : 1; }
   function done(lv) { var n = 0, s = 0, a = chs(lv); a.forEach(function (c) { var v = state(c.id); if (v > 0) s++; if (v > 1) n++; }); return { n: n, t: a.length, s: s }; }
-  function next() { return CH.filter(function (c) { return state(c.id) < 2; })[0] || null; }
+  /* 接著讀哪一章:上次打開的那一章還沒過關就是它,過關了往後找;沒打開過、或後面都過關了,就從頭找第一個沒過關的 */
+  var AT = 'lang_jp_kogi_at'; function ls() { return root.JP && root.JP.LS; }
+  function next() {
+    var un = CH.filter(function (c) { return state(c.id) < 2; }), at = ls() ? find(ls().get(AT)) : null, i = at ? CH.indexOf(at) : 0;
+    return un.filter(function (c) { return CH.indexOf(c) >= i; })[0] || un[0] || null;
+  }
   function edit(id, fn) { var L = log(), x = L[id] || { b: 0, n: 0 }; fn(x); L[id] = x; root.ST.write(KEY, L); }
-  function seen(id) { if (!(log()[id] || {}).s) edit(id, function (x) { x.s = 1; }); }
+  function seen(id) { if (ls()) ls().set(AT, id); if (!(log()[id] || {}).s) edit(id, function (x) { x.s = 1; }); }
   function save(id, ok, t) { edit(id, function (x) { x.b = Math.max(x.b || 0, ok); x.t = t; x.n = (x.n || 0) + 1; x.l = root.ST.today(); x.s = 1; }); }
 
   /* ================= 這一章所有的例句(找單字的例句、「聽這一章」都用它)================= */

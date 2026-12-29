@@ -23,7 +23,7 @@
 .kgo li::before{content:"";position:absolute;left:3px;top:.72em;width:12px;height:6px;border-left:2.500px solid var(--lc);border-bottom:2.500px solid var(--lc);transform:rotate(-45deg);border-radius:1px}
 .kbar{margin:16px 0 2px}
 .ktb{margin-top:6px}
-.sec.ksc{align-items:center;margin-top:34px;font-size:1.2rem}
+.sec.ksc{flex-wrap:nowrap;align-items:center;margin-top:34px;font-size:1.2rem}
 .sec.ksc::before{display:none}
 .sec.ksc>b{flex:none;min-width:1.75em;height:1.75em;padding:0 .3em;box-sizing:border-box;border-radius:7px 7px 14px 7px;background:var(--lcf);color:#fff;font-size:.92em;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .kp{margin:9px 2px 11px;font-size:1rem;line-height:1.85}

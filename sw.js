@@ -10,22 +10,22 @@
    更新:瀏覽器每次換頁都會檢查 sw.js 有沒有變。新版的檔案全部存好才換過去(中途斷線就先用舊版,下次再接著下載缺的),
      換過去以後頁面會跳「第幾版好了」(pwa.js 送 'ver' 來問這裡是第幾版,比頁面新就跳);再點任何一頁就是新版。
      上一版的快取多留一輪,正在開的舊頁面才不會缺檔。 */
-const CACHE = 'langstudy-v15';
+const CACHE = 'langstudy-v16';
 const PREFIX = 'langstudy-';
 const num = k => +k.slice(PREFIX.length + 1) || 0;   /* langstudy-v12 → 12 */
 const ASSETS = [
   './', 'index.html', '日文.html', '出處與授權.html', '日文假名.html', '日文出示卡.html', '日文數字.html', '日文文法.html', '日文日記.html', '日文漢字.html',
   '日文紀錄.html', '日文級數.html', '日文複習.html', '日文角色扮演.html', '日文課.html', '日文講義.html', '版本紀錄.html', 'manifest.json', 'lock_config.js',
-  'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=15', 'prefs.js?v=15',
-  'icons.js?v=15', 'cars.js?v=15', 'jp_dict.js?v=15', 'jp_core.js?v=15', 'jp_store.js?v=15', 'jp_lessons.js?v=15',
-  'versions.js?v=15', 'pwa.js?v=15', 'neko.css?v=15', 'lang.css?v=15', 'pages.css?v=15', 'art.js?v=15', 'jp_accent.js?v=15',
-  'jp_conj.js?v=15', 'jp_num.js?v=15', 'jp_diary.js?v=15', 'jp_grammar.js?v=15', 'jp_kanji.js?v=15', 'jp_kana.js?v=15',
-  'jp_sound.js?v=15', 'jp_bank.js?v=15', 'jp_quiz.js?v=15', 'jp_ui.js?v=15', 'jp_voice.js?v=15', 'jp_gram.js?v=15',
-  'jp_kogi.js?v=15', 'jp_kogi_n5.js?v=15', 'jp_test.js?v=15', 'jp_test_n5.js?v=15', 'jp_test_n4.js?v=15', 'jp_level.js?v=15',
-  'pg_home.js?v=15', 'pg_sound.js?v=15', 'pg_kana.js?v=15', 'jp_cards.js?v=15', 'pg_cards.js?v=15', 'pg_num.js?v=15',
-  'gram.css?v=15', 'pg_grammar.js?v=15', 'pg_diary.js?v=15', 'pg_kanji.js?v=15', 'pg_log.js?v=15', 'jp_test_tips.js?v=15',
-  'test.css?v=15', 'pg_exam.js?v=15', 'pg_level.js?v=15', 'pg_review.js?v=15', 'pg_role.js?v=15', 'jp_kogifig.js?v=15',
-  'jp_lesson.js?v=15', 'kogi.css?v=15', 'pg_kogi.js?v=15', 'pg_ver.js?v=15'
+  'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'lock.js?v=16', 'prefs.js?v=16',
+  'icons.js?v=16', 'cars.js?v=16', 'jp_dict.js?v=16', 'jp_core.js?v=16', 'jp_store.js?v=16', 'jp_lessons.js?v=16',
+  'versions.js?v=16', 'pwa.js?v=16', 'neko.css?v=16', 'lang.css?v=16', 'pages.css?v=16', 'art.js?v=16', 'jp_accent.js?v=16',
+  'jp_conj.js?v=16', 'jp_num.js?v=16', 'jp_diary.js?v=16', 'jp_grammar.js?v=16', 'jp_kanji.js?v=16', 'jp_kana.js?v=16',
+  'jp_sound.js?v=16', 'jp_bank.js?v=16', 'jp_quiz.js?v=16', 'jp_ui.js?v=16', 'jp_voice.js?v=16', 'jp_gram.js?v=16',
+  'jp_kogi.js?v=16', 'jp_kogi_n5.js?v=16', 'jp_kogi_n4.js?v=16', 'jp_test.js?v=16', 'jp_test_n5.js?v=16', 'jp_test_n4.js?v=16',
+  'jp_level.js?v=16', 'pg_home.js?v=16', 'pg_sound.js?v=16', 'pg_kana.js?v=16', 'jp_cards.js?v=16', 'pg_cards.js?v=16',
+  'pg_num.js?v=16', 'gram.css?v=16', 'pg_grammar.js?v=16', 'pg_diary.js?v=16', 'pg_kanji.js?v=16', 'pg_log.js?v=16',
+  'jp_test_tips.js?v=16', 'test.css?v=16', 'pg_exam.js?v=16', 'pg_level.js?v=16', 'pg_review.js?v=16', 'pg_role.js?v=16',
+  'jp_kogifig.js?v=16', 'jp_lesson.js?v=16', 'kogi.css?v=16', 'pg_kogi.js?v=16', 'pg_ver.js?v=16'
 ];
 /* 頁面要是這一版的才收(裡面的檔案網址有這一版的 ?v=):剛上線的幾分鐘,有的地方還會拿到舊頁面,收了就變成「新程式配舊頁面」 */
 function get(c, u) {
