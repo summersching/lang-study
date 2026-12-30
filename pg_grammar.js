@@ -5,7 +5,7 @@
      變化機可以直接指定:?w=書く&f=te#conj
    ?p=代號 → 一個文法點,整頁往下看:一句話 → 公式 → 圖解、表格、比較 → 例句、反例 → 技巧 → 生活情境 → 考考看
      上面的分段是「跳到哪一段」;考考看答錯的排進錯題本(代號 g:文法點:題目),變化題是 c:詞:形
-   內容 jp_grammar.js · 圖解、公式、進度 jp_gram.js · 變化規則 jp_conj.js */
+   內容 jp_grammar.js、jp_grammar_n3.js · 圖解、公式、進度 jp_gram.js · 變化規則 jp_conj.js */
 (function () {
   'use strict';
   var Z = JP.zh, R = JP.rich, H = JP.html, IC = UI.IC, main = document.getElementById('main'), tabs = document.getElementById('tabs'), bar = document.getElementById('tabbar');
@@ -43,7 +43,7 @@
         : '<p class="muted" style="margin:10px 0 0">目前的文法點全部過關了!想複習可以去「測驗」。</p>') + '</section>' +
       '<div class="gflt"><span class="lb">程度</span><div class="segc" id="lv" role="tablist" aria-label="程度"></div></div><div id="gls"></div>' +
       '<section class="card">' + UI.tip('ふく先生的技巧:文法怎麼學才記得住', '**一天只學一個,但是要開口。**①看「一句話」和圖,先有畫面。②例句點喇叭,跟著念三遍。③蓋住中文,看著情境自己說一次。④做「考考看」,錯的明天會再考你。文法不是背規則,是背**一句會用的話**。') + '</section>';
-    UI.seg($('lv'), ['全部', '入門', 'N5', 'N4'].map(function (v) { return [v, v]; }), LV, function (v) { LV = v; rows(); }); rows();
+    UI.seg($('lv'), ['全部', '入門', 'N5', 'N4', 'N3'].map(function (v) { return [v, v]; }), LV, function (v) { LV = v; rows(); }); rows();
   }
   function rows() {
     var nx = GRAM.next(), all = LV === '全部';

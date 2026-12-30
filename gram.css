@@ -57,7 +57,7 @@ header h1 .h1jp.h1zh{margin-left:0}   /* 換到下一行時要對齊標題 */
 .gqs{padding-top:12px}
 .gsee{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0}
 .gsee .lb{flex-basis:100%}
-.gsee a{display:inline-flex;align-items:baseline;gap:6px;padding:3px 12px;border:1px solid var(--line);border-radius:var(--br);background:var(--card);color:var(--lc);font-weight:700;text-decoration:none}
+.gsee a{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:3px 12px;border:1px solid var(--line);border-radius:var(--br);background:var(--card);color:var(--lc);font-weight:700;text-decoration:none}
 .gsee a small{color:var(--sub);font-weight:600}
 .qres .gsee{justify-content:center}
 .gnav{display:flex;justify-content:space-between;gap:12px;margin:20px 0 6px}
@@ -65,6 +65,7 @@ header h1 .h1jp.h1zh{margin-left:0}   /* 換到下一行時要對齊標題 */
 .gnav small{display:block;font-size:.72rem;color:var(--sub);font-weight:700}
 .gnav .hasrt small{margin-bottom:.5em}
 .gnav .nx{margin-left:auto;text-align:right}
+.gnav .ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:break-word}.gnav .ju wbr{display:inline}.gnav .lg{white-space:normal}   /* 格子窄:長的說法從自然的地方換行 */
 .gnav .np{display:inline-block;max-width:100%;font-size:.94rem}   /* 標題長的時候在「・」後面換行 */
 
 /* ---- 圖解:句子火車(一詞一節,圓圈是助詞車鉤)---- */
