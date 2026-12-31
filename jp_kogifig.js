@@ -1,4 +1,4 @@
-/* jp_kogifig.js — 講義和情境課的圖解 · v3(2026-12-27)
+/* jp_kogifig.js — 講義和情境課的圖解 · v4(2026-12-30)
    ------------------------------------------------------------------
    登記在 UI.FIG(UI.extra 會用),全部本站自己畫;貓用 cars.js 的臉。
      map   有編號的圖 + 下面的單字格(點單字會念,圖上的號碼會亮):{ ty:'map', p:'room|town|body|yuya', pts:[[x, y, 日文, 中文]…] }
@@ -8,8 +8,10 @@
      michi    走路的地圖 { rows:[{ x 第幾個地點 0〜4, j, z }] },點一句,貓就走到那裡 · karada 哪裡痛 { rows:[{ x 0 頭 1 眼 2 牙 3 喉嚨 4 肚子 5 腰 6 腳, j, z }] }
      kusuriji 吃藥的時間 { rows:[[日文, 中文, 說明] ×4:飯前、飯後、兩餐之間、睡前] }
      nefuda   標價牌 { rows:[{ n 品名, ic uwagi|mafura|kutsu, was 原價, off 折扣, now 未稅, tax 含稅, z }] } · fukuro 藥袋 { name, kind, kz 中文, rows:[[日文, 中文]…], when:[[日文, 1=圈起來]…], meal:[…] }
-     kokuchi  告示牌 { rows:[{ ok 1 要做 0 不可以, p arau|kami|cam|taoru|oyogu|hashiru, j, z }] } · ondo 水溫 { rows:[{ t 溫度, n 0〜100, j, z, e 貓的表情 wow|open|close|half }] }
+     kokuchi  告示牌 { rows:[{ ok 1 要做 0 不可以, p arau|kami|cam|taoru|oyogu|hashiru|kutsu|hi|denwa|esa|narabu, j, z }] } · ondo 水溫 { rows:[{ t 溫度, n 0〜100, j, z, e 貓的表情 wow|open|close|half }] }
      tojoken  登機證 { name, no, from:[日,中], to:[日,中], rows:[[日文, 中文, 值, 1=重要]…] } · board 出發看板 { rows:[[時間, 日文, 中文, 登機門, 狀態, 中文, go|ok|late|chg|no]…] }
+     madori   房間的格局 { rows:[{ p 1K|1LDK|2LDK, j, z }] } · graph 折線圖 { rows:[{ p up|down|flat|zig, t, j, z }] } · sashisu 調味料罐 { rows:[{ w 一個假名, j, t, z, c sato|shio|shoyu|miso|空 }] }
+     poster   海報 { head:[日,中], sub:[日,中], rows:[[標籤, 日文, 中文]…] }
      kaban    行李分三堆 { rows:[{ to te 隨身|azu 託運|dame 不能帶, p 小圖, j, z }] }
    量詞的小圖(cmai、chon…)加進文法區的小圖(GRAM.more),給 cells / pic 用;樣式都在 gram.css */
 (function (root) {
@@ -190,7 +192,13 @@
     cam: function () { return _.r(7, 15, 34, 24, '#4a5162', 4) + _.p('M17 15l3-5h8l3 5z', '#4a5162') + _.c(24, 27, 8.500, '#dff1fb') + _.c(24, 27, 5, '#2b3a55') + _.c(22, 25, 1.600, '#fff') + _.c(36, 20, 1.700, '#ffd25a'); },
     taoru: function () { return _.p('M4 30q5-4 10 0t10 0 10 0 10 0v14H4z', '#7cc4e8') + _.p('M15 8h18v27q-4.500 3-9 0t-9 0z', '#fff', 'stroke="#9fb3cc" stroke-width="1.400"') + _.l('M15 14h18', '#e2705a', 2.200) + _.l('M4 37q5-4 10 0t10 0 10 0 10 0', '#fff', 1.800, 'opacity=".8"'); },
     oyogu: function () { return _.p('M4 30q5-4 10 0t10 0 10 0 10 0v14H4z', '#7cc4e8') + _.c(31, 20, 5.500, '#4a5162') + _.l('M6 29q9-9 18-4l5 3M24 25l-7-10 9-4', '#4a5162', 5) + _.l('M4 37q5-4 10 0t10 0 10 0 10 0', '#fff', 1.800, 'opacity=".8"'); },
-    hashiru: function () { return _.c(30, 9, 5.500, '#4a5162') + _.l('M27 17l-7 11 8 5-3 10M20 28l-10 3M27 18l8 6 5-4M26 17l-9 1-4 6', '#4a5162', 4.600) + _.l('M4 14h7M3 21h5', '#9aa4b8', 2.200) + _.el(33, 44, 10, 2.600, '#7cc4e8'); }
+    hashiru: function () { return _.c(30, 9, 5.500, '#4a5162') + _.l('M27 17l-7 11 8 5-3 10M20 28l-10 3M27 18l8 6 5-4M26 17l-9 1-4 6', '#4a5162', 4.600) + _.l('M4 14h7M3 21h5', '#9aa4b8', 2.200) + _.el(33, 44, 10, 2.600, '#7cc4e8'); },
+    /* 講義 N3:牆上的規定 */
+    kutsu: function () { return _.p('M6 15q7 4 13 0l5 9q6 6 18 7 5 2 5 9H6z', '#e2705a') + _.r(5, 38, 41, 5, '#fff6e4', 2.500, 'stroke="#c9a98a" stroke-width="1"') + _.l('M21 23l6-3M25 27l6-3M29 30l5-3', '#fff', 2) + _.p('M6 15q7 4 13 0l2 4q-7 4-15 1z', '#b9503c'); },
+    hi: function () { return _.p('M25 3q14 12 14 25a15 15 0 0 1-30 0q0-9 8-14 0 7 4 8 5-9 4-19z', '#ef6a3a') + _.p('M25 22q6 6 6 12a7 7 0 0 1-14 0q0-4 3-7 1 3 3 3 1-4 2-8z', '#ffd25a'); },
+    denwa: function () { return _.r(8, 5, 20, 38, '#3b4560', 4) + _.r(10.500, 9, 15, 28, '#a9d4f0', 1.500) + _.c(18, 40, 1.500, '#cfd6e2') + _.l('M33 17q4 7 0 14M38.500 12.500q7 11.500 0 23', '#4a5162', 3) + _.p('M13 16h10v7h-5l-3 3v-3h-2z', '#fff'); },
+    esa: function () { return cat('neji', 24, 19, .660, { eye: 'big' }) + _.p('M7 32h34l-4 12H11z', '#3b8fd8') + _.el(24, 32, 17, 3.600, '#8a5a34') + _.c(17, 31.500, 2.200, '#c98a45') + _.c(24, 30.500, 2.400, '#c98a45') + _.c(31, 31.500, 2.200, '#c98a45'); },
+    narabu: function () { return hito(14, 7, .700, '#3b8fd8') + hito(34, 7, .700, '#e2705a') + hito(14, 27, .800, '#2f6fb0') + hito(34, 27, .800, '#c24f3a') + _.l('M24 4v40', '#9aa4b8', 1.600, 'stroke-dasharray="3 4"'); }
   };
   function kokuchi(x) {
     return '<div class="kkc">' + x.rows.map(function (r) {
@@ -317,6 +325,65 @@
     return '<div class="kclk">' + x.rows.map(function (r) { return '<button type="button"' + sayAt(r[2]) + '>' + _.svg('0 0 64 64', dial(r[0], r[1]), 'kci') + J(r[2]) + '<small>' + Z(r[3]) + '</small></button>'; }).join('') + '</div>';
   }
 
+  /* ================= 講義 N3:房間的格局 ================= */
+  function room(x, y, w, h, f, t, s) { return _.r(x, y, w, h, f) + _.r(x, y, w, h, 'none', 0, 'stroke="' + S + '" stroke-width="2.400"') + (t ? _.t(x + w / 2, y + h / 2 + (s || 9) * .36, t, s || 9, 'var(--ink)') : ''); }
+  function doorA(x, y, q, a) { return _.g('translate(' + x + ' ' + y + ') rotate(' + a + ')', _.l('M0 0h' + q, CD, 3.600, 'style="stroke-linecap:butt"') + _.p('M0 0v' + q + 'A' + q + ' ' + q + ' 0 0 0 ' + q + ' 0z', CD, 'opacity=".75" stroke="' + S + '" stroke-width="1"')); }   /* 門:牆上開一個口 + 四分之一圓 */
+  function winA(x, y, w, v) { return v ? _.r(x - 2, y, 4, w, 'var(--c-sky)', 1) : _.r(x, y - 2, w, 4, 'var(--c-sky)', 1); }
+  function bed(x, y, w, h) { return _.r(x, y, w, h, '#5a93dc', 3) + _.r(x + 2, y + 2, w - 4, 8, '#fff', 2); }
+  function sink(x, y) { return _.r(x, y, 20, 9, '#cfd8e6', 1, 'stroke="' + S + '" stroke-width=".800"') + _.c(x + 5, y + 4.500, 2.200, '#fff') + _.c(x + 14.500, y + 4.500, 2.600, '#6f7f98'); }
+  var MADO = {
+    '1K': function () {
+      return room(46, 6, 82, 80, YB) + room(6, 6, 40, 30, 'var(--c-sky-bg)', '風呂', 9) + room(6, 36, 40, 50, 'var(--c-brown-bg)') + sink(10, 41) + _.t(35, 63, 'K', 12, 'var(--ink)') + doorA(46, 62, 14, 90) + doorA(12, 86, 14, 0) + _.t(26, 81.500, '玄関', 7, 'var(--ink)') + winA(128, 24, 40, 1) +
+        bed(94, 48, 28, 34) + _.t(76, 24, '洋室', 9.500, 'var(--ink)') + cat('sato', 74, 62, .620, { eye: 'close' });
+    },
+    '1LDK': function () {
+      return room(6, 38, 74, 48, YB) + room(80, 6, 48, 50, GB) + room(80, 56, 48, 30, 'var(--c-sky-bg)', '風呂', 9) + room(6, 6, 74, 32, 'var(--c-brown-bg)') + _.r(7.200, 34, 71.600, 8, YB) + sink(12, 11) + _.t(47, 30, 'LDK', 12, 'var(--ink)') + doorA(80, 38, 13, 90) + doorA(80, 84, 13, -90) + doorA(12, 86, 13, 0) + winA(100, 6, 20) + winA(30, 86, 40) +
+        bed(98, 24, 25, 28) + _.t(104, 19, '寝室', 8.500, 'var(--ink)') + _.r(38, 60, 26, 12, '#e2705a', 3) + cat('sato', 51, 56, .560, { eye: 'happy' });
+    },
+    '2LDK': function () {
+      return room(6, 40, 62, 46, YB) + room(6, 6, 62, 34, 'var(--c-brown-bg)') + _.r(7.200, 36, 59.600, 8, YB) + sink(11, 11) + _.t(41, 31, 'LDK', 12, 'var(--ink)') + room(68, 6, 60, 32, GB) + room(68, 54, 60, 32, 'var(--c-pink-bg)') + room(68, 38, 60, 16, 'var(--c-sky-bg)', '風呂', 8) + doorA(68, 22, 12, 90) + doorA(68, 70, 12, 90) + doorA(12, 86, 13, 0) + winA(90, 6, 28) + winA(90, 86, 28) + winA(30, 86, 28) +
+        bed(104, 10, 20, 24) + _.t(90, 18, '寝室', 8, 'var(--ink)') + _.el(113, 75, 13, 5, '#e2705a') + cat('sato', 113, 67.500, .520) + _.t(85, 65, '寝室', 8, 'var(--ink)');
+    }
+  };
+  function madori(x) {
+    return '<div class="kmd">' + x.rows.map(function (r) { return '<div>' + _.svg('0 0 134 92', MADO[r.p](), 'kmdi') + '<div class="kmdb"><b>' + Z(r.p) + '</b><div class="gpj">' + T(r.j) + root.UI.sayBtn(r.j, true) + '</div><small>' + Z(r.z) + '</small></div></div>'; }).join('') + '</div>';
+  }
+
+  /* ================= 折線圖:增、減、不變、忽多忽少 ================= */
+  var GRF = {
+    up: ['M20 60l18-6 16-3 16-12 16-5 18-22', '#e2705a', function () { return cat('tora', 118, 18, .400) + cat('mike', 118, 40, .400); }],
+    down: ['M20 14l18 6 16 4 16 14 16 5 18 17', '#3b8fd8', function () { return _.g('translate(118 48)', _.l('M0-9v18M-8-4.500l16 9M8-4.500l-16 9M-2.500-8L0-5.500 2.500-8M-2.500 8L0 5.500 2.500 8', '#5aa9dc', 1.800)); }],
+    flat: ['M20 36h84', '#3f9a6a', function () { return _.p('M108 36l11-9 11 9z', RD) + _.r(111, 35, 16, 13, CD, 1, 'stroke="' + S + '" stroke-width="1"') + _.r(116.500, 40, 5, 8, BR, .5); }],
+    zig: ['M20 44l13-22 13 26 14-28 14 28 14-26 16 22', '#8a5ac8', function () { return _.r(107, 48, 23, 9, '#aab2c0', 2) + _.r(113, 50, 11, 4, '#fff', 1) + cat('sato', 118.500, 38, .480, { eye: 'close' }); }]
+  };
+  function graph(x) {
+    return '<div class="kzs">' + x.rows.map(function (r) {
+      var g = GRF[r.p], e = /(-?[\d.]+)\D+(-?[\d.]+)$/.exec(g[0]);
+      return '<button type="button"' + sayAt(r.j) + '><small class="kzst">' + Z(r.t) + '</small>' + _.svg('0 0 134 74', _.l('M20 24h90M20 42h90', LN, 1, 'stroke-dasharray="2 4"') + _.l('M14 6v60h112', S, 1.800) + _.l(g[0], g[1], 3.400) + g[2](), 'kzsi') + J(r.j) + '<small>' + Z(r.z) + '</small></button>'; }).join('') + '</div>';
+  }
+
+  /* ================= 調味料的順序:さしすせそ,罐子裡躲著同名的貓 ================= */
+  var JAR = { sato: ['#fff8ee', '#e9d9c3'], shio: ['#f4f8fc', '#cfdbe8'], su: ['#f8efc4', '#e6d58c'], shoyu: ['#5a2f1f', '#3d1e13'], miso: ['#c98a45', '#a86a2b'] };
+  function sashisu(x) {
+    return '<div class="kss">' + x.rows.map(function (r, i) {
+      var c = JAR[r.c || 'su'];
+      return '<button type="button"' + sayAt(r.j) + '>' + _.svg('0 0 64 82', (r.c ? cat(r.c, 32, 24, r.c === 'sato' ? 1 : .860) : _.l('M16 34q-2-16 1-26l8 5q7-2 14 0l8-5q3 10 1 26', S, 1.600, 'stroke-dasharray="2.500 4"') + _.t(32, 30, '?', 15, S)) +
+          _.p('M12 38h40q5 2 5 8v26q0 7-7 7H14q-7 0-7-7V46q0-6 5-8z', 'rgba(255,255,255,.55)', 'stroke="' + S + '" stroke-width="1.600"') + _.p('M9.500 48q6-3 11.500 0t11.500 0 11.500 0 10.500 0v24q0 5-5 5h-35q-5 0-5-5z', c[0]) + _.l('M9.500 48q6-3 11.500 0t11.500 0 11.500 0 10.500 0', c[1], 2) + _.r(9, 33.500, 46, 6.500, '#d9a86a', 3) +
+          (r.c ? _.el(23, 35, 4.500, 3.600, r.c === 'shoyu' ? '#2b2530' : r.c === 'miso' ? '#b9793c' : '#fff', 'stroke="' + S + '" stroke-width=".900"') + _.el(41, 35, 4.500, 3.600, r.c === 'shoyu' ? '#2b2530' : r.c === 'miso' ? '#b9793c' : '#fff', 'stroke="' + S + '" stroke-width=".900"') : '') +
+          _.r(18, 51, 28, 23, '#fff', 4, 'stroke="' + S + '" stroke-width="1"') + _.t(32, 69, r.w, 17, '#33222c'), 'ksi') +
+        '<span><i aria-hidden="true">' + (i + 1) + '</i>' + J(r.j) + '<b>' + Z(r.t) + '</b><small>' + Z(r.z) + '</small></span></button>'; }).join('') + '</div>';
+  }
+
+  /* ================= 妹妹畫的海報(紙永遠是淺色)================= */
+  function poster(x) {
+    var pic = '';
+    [[24, 20, 6], [52, 10, 4.500], [262, 16, 6], [288, 40, 5], [236, 34, 4], [14, 52, 4.500]].forEach(function (a) { pic += petals(a[0], a[1], a[2], '#ff9db8'); });
+    pic += _.p('M0 104q80-16 150-8t150-4v28H0z', '#bfe0a8') + _.p('M196 92V58h70v34z', '#fff3df', 'stroke="#7a5230" stroke-width="2.600" stroke-linejoin="round"') + _.p('M186 60l45-28 45 28z', '#d8664a', 'stroke="#7a5230" stroke-width="2.600" stroke-linejoin="round"') + _.r(223, 68, 16, 24, '#8fc6ea', 1, 'stroke="#7a5230" stroke-width="2.200"') + _.r(204, 66, 12, 11, '#8fc6ea', 1, 'stroke="#7a5230" stroke-width="2"') + _.r(246, 66, 12, 11, '#8fc6ea', 1, 'stroke="#7a5230" stroke-width="2"') +
+      _.el(112, 88, 62, 30, '#fffdf8', 'stroke="#7a5230" stroke-width="2.800"') + _.l('M168 80q26-4 20-28', '#7a5230', 15) + _.l('M168 80q26-4 20-28', '#fffdf8', 10) + _.g('translate(92 58) scale(1.120 1)', _.face('sato', 0, 0, 1.700, { eye: 'happy' })) + _.el(84, 112, 13, 7, '#fffdf8', 'stroke="#7a5230" stroke-width="2.200"') + _.el(132, 113, 13, 7, '#fffdf8', 'stroke="#7a5230" stroke-width="2.200"');
+    return '<div class="kps"><i class="tp a"></i><i class="tp b"></i><p class="kph">' + T(x.head[0]) + '<small>' + Z(x.head[1]) + '</small></p>' + _.svg('0 0 300 122', pic, 'kpi') + '<p class="kpb">' + T(x.sub[0]) + root.UI.sayBtn(x.sub[0], true) + '<small>' + Z(x.sub[1]) + '</small></p><dl>' +
+      x.rows.map(function (r) { return '<div><dt>' + T(r[0]) + '</dt><dd>' + T(r[1]) + root.UI.sayBtn(r[0] + ' 、 ' + r[1], true) + '<small>' + Z(r[2]) + '</small></dd></div>'; }).join('') + '</dl></div>';
+  }
+
   /* ================= 量詞的小圖(84×66)================= */
   var CNT = {
     cmai: function () { return _.g('rotate(-8 34 30)', _.r(12, 18, 40, 24, YB, 3, 'stroke="' + S + '" stroke-width="1.600"') + _.l('M20 26h16M20 33h11', S, 2) + _.l('M44 20v20', S, 1.400, 'stroke-dasharray="3 3"')) + _.el(58, 47, 20, 8, CD, 'stroke="' + S + '" stroke-width="1.600"') + _.el(58, 46.500, 12, 4, 'none', 'stroke="' + LN + '" stroke-width="1.600"'); },
@@ -331,6 +398,6 @@
   };
   if (root.GRAM && root.GRAM.more) root.GRAM.more(CNT);
 
-  if (root.UI) { root.UI.FIG.map = map; root.UI.FIG.week = week; root.UI.FIG.cal = cal; root.UI.FIG.day = day; root.UI.FIG.fam = fam; root.UI.FIG.seas = seas; root.UI.FIG.clock = clock; ['michi', 'karada', 'kusuriji'].forEach(function (n) { root.UI.FIG[n] = steps(n); }); root.UI.FIG.nefuda = nefuda; root.UI.FIG.fukuro = fukuro; root.UI.FIG.kokuchi = kokuchi; root.UI.FIG.ondo = ondo; root.UI.FIG.tojoken = tojoken; root.UI.FIG.board = board; root.UI.FIG.kaban = kaban; }
-  root.KOGIFIG = { TYPES: ['map', 'week', 'cal', 'day', 'fam', 'seas', 'clock', 'michi', 'karada', 'kusuriji', 'nefuda', 'fukuro', 'kokuchi', 'ondo', 'tojoken', 'board', 'kaban'], ITEM: Object.keys(ITEM), KOKU: Object.keys(KOKU), MOTSU: Object.keys(MOTSU), PIN: { michi: 5, karada: 7, kusuriji: 4 }, PIX: Object.keys(PIX), SKY: Object.keys(SKY), SEA: Object.keys(SEA), WEEK: WK.map(function (w) { return w[0]; }), DAY: DAY, FAM: FAM, CNT: Object.keys(CNT) };
+  if (root.UI) { root.UI.FIG.map = map; root.UI.FIG.week = week; root.UI.FIG.cal = cal; root.UI.FIG.day = day; root.UI.FIG.fam = fam; root.UI.FIG.seas = seas; root.UI.FIG.clock = clock; ['michi', 'karada', 'kusuriji'].forEach(function (n) { root.UI.FIG[n] = steps(n); }); root.UI.FIG.nefuda = nefuda; root.UI.FIG.fukuro = fukuro; root.UI.FIG.kokuchi = kokuchi; root.UI.FIG.ondo = ondo; root.UI.FIG.tojoken = tojoken; root.UI.FIG.board = board; root.UI.FIG.kaban = kaban; root.UI.FIG.madori = madori; root.UI.FIG.graph = graph; root.UI.FIG.sashisu = sashisu; root.UI.FIG.poster = poster; }
+  root.KOGIFIG = { TYPES: ['map', 'week', 'cal', 'day', 'fam', 'seas', 'clock', 'michi', 'karada', 'kusuriji', 'nefuda', 'fukuro', 'kokuchi', 'ondo', 'tojoken', 'board', 'kaban', 'madori', 'graph', 'sashisu', 'poster'], MADO: Object.keys(MADO), GRF: Object.keys(GRF), JAR: Object.keys(JAR), ITEM: Object.keys(ITEM), KOKU: Object.keys(KOKU), MOTSU: Object.keys(MOTSU), PIN: { michi: 5, karada: 7, kusuriji: 4 }, PIX: Object.keys(PIX), SKY: Object.keys(SKY), SEA: Object.keys(SEA), WEEK: WK.map(function (w) { return w[0]; }), DAY: DAY, FAM: FAM, CNT: Object.keys(CNT) };
 })(typeof window !== 'undefined' ? window : globalThis);

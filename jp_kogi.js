@@ -1,6 +1,6 @@
 /* jp_kogi.js — 日文講義的共用程式:找章節、出題、進度、講義單字 · v1(2026-12-27)
    ------------------------------------------------------------------
-   內容分書放在 jp_kogi_n5.js、jp_kogi_n4.js(之後還有 n3),每個檔案用 KOGI.add([章, 章…], { 字典鍵: [例句, 中文] }) 加進來(後面那個是同一章找不到例句的單字);畫面在 pg_kogi.js,講義才有的圖在 jp_kogifig.js。
+   內容分書放在 jp_kogi_n5.js、jp_kogi_n4.js、jp_kogi_n3.js,每個檔案用 KOGI.add([章, 章…], { 字典鍵: [例句, 中文] }) 加進來(後面那個是同一章找不到例句的單字);畫面在 pg_kogi.js,講義才有的圖在 jp_kogifig.js。
    和文法區的分工:文法區是「查」的(一點一頁),講義是「讀」的(一章一個主題,把單字、文法、會話、短文放在一起)。
    文法的說明不重寫:區塊 ['g', 文法點代號] 會把 jp_grammar.js 那一點的一句話、公式、例句拉進來,改一個地方兩邊一起變。
 
@@ -30,7 +30,8 @@
       route: ['k', 'h:n501', 'h:n502', 'l:konbini', 'h:n503', 'l:eki', 'h:n504', 'h:n505', 'l:michi', 'h:n506', 'l:resto', 'h:n507', 'l:hotel', 'h:n508', 'h:n509', 'l:shop', 'h:n510', 't'] },
     { lv: 'N4', t: '第二本 N4', z: '會、如果、幫我、好像、敬語', c: 'orange',
       route: ['h:n411', 'h:n412', 'l:kusuri', 'h:n413', 'h:n414', 'h:n415', 'l:onsen', 'h:n416', 'h:n417', 'h:n418', 'l:kuko', 'h:n419', 'h:n420', 't'] },
-    { lv: 'N3', t: '第三本 N3', z: '把話說得更準、更像大人', c: 'purple', route: [] }
+    { lv: 'N3', t: '第三本 N3', z: '把話說得更準、更像大人', c: 'purple',
+      route: ['h:n321', 'h:n322', 'h:n323', 'h:n324', 'h:n325', 'h:n326', 'h:n327', 'h:n328', 'h:n329', 'h:n330', 't'] }
   ];
   function add(list, eg) { list.forEach(function (c) { IX[c.id] = c; CH.push(c); }); for (var k in eg || {}) EG[k] = eg[k]; WORDS = null; }
   function chs(lv) { return lv ? CH.filter(function (c) { return c.lv === lv; }) : CH; }

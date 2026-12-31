@@ -1,6 +1,6 @@
-/* jp_test.js — 模擬小測的共用程式:題目格式、由代號做出一題、解說、聽力播放、成績 · v1(2026-12-28)
+/* jp_test.js — 模擬小測的共用程式:題目格式、由代號做出一題、解說、聽力播放、成績 · v2(2026-12-30)
    ------------------------------------------------------------------
-   題目一級一個檔案(jp_test_n5.js、jp_test_n4.js,之後還有 n3),用 TEST.add([回, 回…]) 加進來;畫面在 pg_level.js(日文級數.html)。
+   題目一級一個檔案(jp_test_n5.js、jp_test_n4.js、jp_test_n3.js),用 TEST.add([回, 回…]) 加進來;畫面在 pg_level.js(日文級數.html)。
    題目全部自己寫,不是考古題。改完跑 開發工具\check_jp.js(題數、選項、字典、文法代號都會檢查)。
    一回:{ id 代號(n51 = N5 第 1 回), lv 級數, no 第幾回, min 建議幾分鐘, qs [題目…] },展開後固定 28 題。
    每一題:id 題號、k 題型、o 選項(第一個永遠是正解,畫面上會打散)、z 中文、ex 解說(可混〔日文標記〕、**粗體**)、g [文法點代號]
@@ -8,11 +8,13 @@
                 kaki 字怎麼寫   { s, w, kana 題目上顯示的假名(不寫就用 w 的讀音), o [寫法…] }
                 ume 填單字      { s 句子(___ = 空格), o [標記…] }
                 iikae 換句話說  { s 句子, o [[日文, 中文]…] }
+                yoho 詞的用法   { w 詞(標記), wz 中文意思, o [[日文句子, 中文]…] } 錯的三句,中文寫「應該怎麼說」
      文法       bun 選文法      { s, o } · nara 排句子 { pre 前面, parts [照正確順序的四塊], suf 後面 }
                 tan 短文填空    { t 標題, p [[日文(裡面有 ___), 中文]…], qs [{ id, o, ex, g }…] } 一個空格算一題
      讀         doku 讀短文     { t 標題, p [[日文, 中文]…], q 問題, qz 問題的中文, o [[日文, 中文]…] }
                 sagasu 找資訊   { t 標題, tb { head [日文…], rows [[格子…]…] }, z 整張告示的中文, q, qz, o }
      聽         kadai 接下來做什麼、point 抓重點  { n 旁白, nz, l [[F 女 | M 男, 日文, 中文]…], q, qz, o [[日文, 中文]…] }
+                gaiyo 聽大意    { n, nz, l, q, qz, o [[日文, 中文]…] } 問題和選項都只用聽的,而且聽完才問
                 hatsu 這時候說什麼 { n 旁白(說明場景), nz, o 三個 } · soku 馬上回答 { l [[F|M, 日文, 中文]], o 三個 }
    TEST.sets(級數) · TEST.find(回) · TEST.items(回) 展開成 28 題 · TEST.item(回, 題號) · TEST.q('t:n51:y1') 測驗畫面(QZ)用的一題
    TEST.ask(題) 題目要你做什麼 · TEST.stem(題, { left 聽力還能播幾次, fill 短文已經選好的詞 }) 題目本體 · TEST.opt(題, 第幾個) 一個選項 · TEST.detail(題) 完整句子、中文、逐字稿、文法連結
@@ -23,13 +25,15 @@
   'use strict';
   var KEY = 'lang_jp_test', SETS = [], IX = {}, NT = { noTap: true, noRo: true };
   var SEC = [['v', '文字・單字'], ['g', '文法'], ['r', '讀'], ['h', '聽']];
-  /* 題型:[哪一部分, 名稱, 題目要你做什麼] */
+  /* 題型:[哪一部分, 名稱, 題目要你做什麼, 正式考試從哪一級開始才有(每一級都有就不寫)] */
   var K = {
-    yomi: ['v', '漢字怎麼念', '畫線的詞怎麼念?'], kaki: ['v', '字怎麼寫', '畫線的詞怎麼寫?'], ume: ['v', '填單字', '空格放哪一個最適合?'], iikae: ['v', '換句話說', '跟這句意思差不多的是哪一句?'],
+    yomi: ['v', '漢字怎麼念', '畫線的詞怎麼念?'], kaki: ['v', '字怎麼寫', '畫線的詞怎麼寫?'], ume: ['v', '填單字', '空格放哪一個最適合?'], iikae: ['v', '換句話說', '跟這句意思差不多的是哪一句?'], yoho: ['v', '詞的用法', '這個詞用在哪一句才對?', 'N4'],
     bun: ['g', '選文法', '空格放哪一個?'], nara: ['g', '排句子', '把四塊排成一句話。'], tan: ['g', '短文填空', ''],
     doku: ['r', '讀短文', '讀短文,回答問題。'], sagasu: ['r', '找資訊', '看告示,回答問題。'],
-    kadai: ['h', '接下來做什麼', '先看選項再聽:接下來要做什麼?'], point: ['h', '抓重點', '先看問題再聽,只抓問的那一點。'], hatsu: ['h', '這時候說什麼', '聽場景,選這時候要說的話。'], soku: ['h', '馬上回答', '聽一句話,選最適合的回答。']
+    kadai: ['h', '接下來做什麼', '先看選項再聽:接下來要做什麼?'], point: ['h', '抓重點', '先看問題再聽,只抓問的那一點。'], gaiyo: ['h', '聽大意', '先聽他在說什麼,聽完才會問。', 'N3'], hatsu: ['h', '這時候說什麼', '聽場景,選這時候要說的話。'], soku: ['h', '馬上回答', '聽一句話,選最適合的回答。']
   };
+  /* 選項只用聽的題型:作答前只看得到號碼(gaiyo 連問題也是聽完才知道)*/
+  function ear(x) { return /^(hatsu|soku|gaiyo)$/.test(x.k); }
   function JP() { return root.JP; }
   function H(m, o) { return root.JP.html(m, o || { noRo: true }); }
   function Z(s) { return root.JP.zh(s); }
@@ -61,7 +65,7 @@
     return '<div class="tnt"><h4 class="jv">' + H(q.t, NT) + '</h4><table><thead><tr>' + q.tb.head.map(function (c) { return '<th><span class="jv">' + H(c, NT) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
       q.tb.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td><span class="jv">' + H(c, NT) + '</span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   }
-  function asked(q) { return '<p class="tqs jv">' + H(q.q, NT) + '</p>'; }
+  function asked(q, late) { return late ? '<p class="tqs tgq"><span class="thx jv">' + H(q.q, NT) + '</span><span class="thq">問題也只用聽的,聽完才會問</span></p>' : '<p class="tqs jv">' + H(q.q, NT) + '</p>'; }
   var WHO = { N: ['旁白', 'fuku'], F: ['女生', 'mike'], M: ['男生', 'kuro'] };
   /* 聽力的舞台:會說話的人排一排,念到誰誰就亮;left = 還能播幾次(不寫就不限次數)*/
   function stage(x, left) {
@@ -79,24 +83,25 @@
     if (k === 'yomi') h = '<p class="tsj jv">' + under(q.s, root.JP.plain(q.w)) + '</p>';
     else if (k === 'kaki') h = '<p class="tsj jv">' + under(q.s, kana(q)) + '</p>';
     else if (k === 'ume' || k === 'bun' || k === 'iikae') h = '<p class="tsj jv">' + H(q.s, NT) + '</p>';
+    else if (k === 'yoho') h = '<p class="tsj tyw jv">' + H(q.w, NT) + '</p>';
     else if (k === 'nara') h = '<p class="tsj jv">' + H(q.pre + ' ___ ___ ___ ___ ' + q.suf, NT) + '</p>';
     else if (k === 'tan') h = paper(x.p, x.i + 1, o.fill);
     else if (k === 'doku') h = paper(q) + asked(q);
     else if (k === 'sagasu') h = notice(q) + asked(q);
-    else h = stage(x, o.left) + (q.q ? asked(q) : '');
+    else h = stage(x, o.left) + (q.q ? asked(q, k === 'gaiyo') : '');
     return '<div class="tsm">' + h + '</div>';
   }
-  /* 一個選項。hatsu、soku 正式考試只用聽的:還沒作答時只看得到號碼(按「看文字」才會出現)*/
+  /* 一個選項。hatsu、soku、gaiyo 正式考試只用聽的:還沒作答時只看得到號碼(按「看文字」才會出現)*/
   function opt(x, i) {
     var o = x.q.o[i], m = typeof o === 'string' ? o : o[0], h = '<span class="jv">' + H(m, NT) + '</span>';
-    return x.k === 'hatsu' || x.k === 'soku' ? '<span class="thn"></span><span class="thx">' + h + '</span><span class="thq" aria-hidden="true">用聽的</span>' : h;
+    return ear(x) ? '<span class="thn"></span><span class="thx">' + h + '</span><span class="thq" aria-hidden="true">用聽的</span>' : h;
   }
   function right(x) { var o = x.q.o ? x.q.o[0] : ''; return x.k === 'nara' ? x.q.parts.join(' ') : typeof o === 'string' ? o : o[0]; }
 
   /* ================= 解說:完整的句子、中文、逐字稿、文法連結 ================= */
-  function full(x) { var q = x.q; return x.k === 'yomi' || x.k === 'kaki' ? q.s.replace('【】', q.w) : x.k === 'nara' ? q.pre + ' ' + q.parts.join(' ') + ' ' + q.suf : x.k === 'iikae' ? q.s : q.s.replace('___', q.o[0]); }
+  function full(x) { var q = x.q; return x.k === 'yomi' || x.k === 'kaki' ? q.s.replace('【】', q.w) : x.k === 'nara' ? q.pre + ' ' + q.parts.join(' ') + ' ' + q.suf : x.k === 'iikae' ? q.s : x.k === 'yoho' ? q.o[0][0] : q.s.replace('___', q.o[0]); }
   function line(j, z, w) { return '<div class="tdl"><div>' + (w ? '<small class="tdw">' + w + '</small>' : '') + '<span class="jv">' + H(j) + '</span>' + (z ? '<div class="zh">' + Z(z) + '</div>' : '') + '</div>' + root.UI.sayBtn(j, true) + '</div>'; }
-  function opts(x) { return '<ul class="tdo">' + x.q.o.map(function (o, i) { return typeof o === 'string' ? '' : '<li' + (i ? '' : ' class="ok"') + '><span class="jv">' + H(o[0]) + '</span><span class="zh">' + Z(o[1]) + '</span></li>'; }).join('') + '</ul>'; }
+  function opts(x, from) { return '<ul class="tdo">' + x.q.o.map(function (o, i) { return typeof o === 'string' || i < (from || 0) ? '' : '<li' + (i ? '' : ' class="ok"') + '><span class="jv">' + H(o[0]) + '</span><span class="zh">' + Z(o[1]) + '</span></li>'; }).join('') + '</ul>'; }
   function glinks(x) {
     var a = (x.q.g || []).map(function (id) { return root.GRAM && root.GRAM.find(id); }).filter(Boolean);
     return a.length ? '<div class="tdg">' + a.map(function (p) { return '<a class="gmo" href="' + root.GRAM.href(p.id) + '">文法:<span class="jv">' + H(p.t, NT) + '</span>' + root.UI.IC('chevron') + '</a>'; }).join('') + '</div>' : '';
@@ -105,6 +110,7 @@
   function detail(x, one) {
     var q = x.q, k = x.k, h = '', n;
     if (/^(yomi|kaki|ume|bun|nara|iikae)$/.test(k)) h = line(full(x), q.z) + (k === 'iikae' ? opts(x) : '');
+    else if (k === 'yoho') h = line(q.w, q.wz) + line(full(x), q.o[0][1], '對') + opts(x, 1);
     else if (k === 'tan') { n = 0; h = x.p.p.map(function (l) { var hit = false, j = l[0].replace(/___/g, function () { var i = n++; if (i === x.i) hit = true; return one && i !== x.i ? '___' : x.p.qs[i].o[0]; }); return one && !hit ? '' : line(j, l[1]); }).join(''); }
     else if (k === 'doku') h = q.p.map(function (l) { return line(l[0], l[1]); }).join('') + line(q.q, q.qz, '問') + opts(x);
     else if (k === 'sagasu') h = '<p class="tdz">' + R(q.z) + '</p>' + line(q.q, q.qz, '問') + opts(x);
@@ -119,6 +125,7 @@
     if (k === 'kaki') return '〔' + kana(q) + '〕怎麼寫?';
     if (k === 'ume' || k === 'bun') return '〔' + q.s + '〕';
     if (k === 'iikae') return '換句話說:〔' + q.s + '〕';
+    if (k === 'yoho') return '〔' + q.w + '〕用在哪一句才對?';
     if (k === 'nara') return '排句子:〔' + q.pre + ' ___ ' + q.suf + '〕';
     if (k === 'tan') return '短文〔' + x.p.t + '〕的空格 ' + (x.i + 1);
     if (k === 'doku' || k === 'sagasu') return (k === 'doku' ? '讀短文:' : '找資訊:') + '〔' + q.q + '〕';
@@ -144,10 +151,10 @@
     var q = x.q, a = [], NO = ['いち', 'に', 'さん', 'よん'];
     function put(m, w, pre) { var t = tone(w); a.push({ w: w, text: (pre || '') + root.JP.plain(m), pitch: t.pitch, voice: t.voice }); }
     if (q.n) put(q.n, 'N');
-    if (q.q) put(q.q, 'N');
+    if (q.q && x.k !== 'gaiyo') put(q.q, 'N');   /* 聽大意:聽完才問 */
     (q.l || []).forEach(function (l) { put(l[1], l[0]); });
     if (q.q) put(q.q, 'N');
-    else (ord || q.o.map(function (_, i) { return i; })).forEach(function (oi, i) { put(q.o[oi][0], 'N', NO[i] + '。'); });
+    if (ear(x)) (ord || q.o.map(function (_, i) { return i; })).forEach(function (oi, i) { put(q.o[oi][0], 'N', NO[i] + '。'); });
     return a;
   }
   function play(btn) {

@@ -419,3 +419,41 @@ body[data-car] main .gvb .card::before,body[data-car] main .gvb .card::after{dis
 .kbl .jv{font-size:.95rem;font-weight:700;line-height:1.75}
 .kbl .ju{display:inline-block;max-width:100%;white-space:normal;word-break:keep-all} .kbl .ju wbr{display:inline} .kbl .lg{white-space:normal}
 .kbl small{font-size:.8rem;color:var(--sub);line-height:1.3}
+/* ---- 講義 N3 ---- */
+/* 格局圖 */
+.kmd{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:12px;margin:8px 0 2px}
+.kmd>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.kmdi{flex:0 0 156px;width:156px;height:auto}
+.kmdb{flex:1 1 9rem;min-width:0}
+.kmdb>b{font-size:1.2rem;font-weight:800;color:var(--lc)}
+.kmdb small{display:block;font-size:.86rem;line-height:1.5;color:var(--sub)}
+/* 折線圖 */
+.kzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.200rem),1fr));gap:8px;margin:6px 0 2px}
+.kzs button{display:flex;flex-direction:column;min-width:0;padding:8px 10px 7px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.kzs .kzst{font-weight:700;color:var(--ink)}
+.kzsi{display:block;width:100%;max-width:15rem;height:auto;margin:4px auto 5px}
+.kzs .jv{font-weight:700}
+.kzs small{font-size:.84rem;line-height:1.45;color:var(--sub)}
+/* 調味料罐 */
+.kss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr));gap:7px;margin:6px 0 2px}
+.kss button{display:flex;align-items:center;gap:13px;min-width:0;padding:6px 12px 6px 9px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ksi{flex:none;width:60px;height:77px}
+.kss button>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px}
+.kss i{flex:none;align-self:center;width:21px;height:21px;border-radius:50%;background:var(--lcb);color:var(--lc);font-style:normal;font-size:.78rem;font-weight:800;line-height:21px;text-align:center}
+.kss .jv{font-size:1.14rem;font-weight:800}
+.kss b{font-size:.92rem;font-weight:700}
+.kss small{flex:1 1 100%;font-size:.84rem;line-height:1.45;color:var(--sub)}
+/* 海報:紙做的,深色模式也是紙的顏色 */
+.kps{--ink:#33261d;--sub:#6b5647;--card:#fff;--line:#ead9bd;--lc:#a63f1c;--lcb:#fde5d6;position:relative;max-width:23rem;margin:18px auto 6px;padding:20px 14px 15px;background:#fffaf0;color:var(--ink);box-shadow:0 0 0 1px #ead9bd,0 9px 16px -10px rgba(80,50,20,.6);transform:rotate(-.6deg)}
+.kps .tp{position:absolute;top:-9px;width:62px;height:19px;background:rgba(255,205,90,.8)}
+.kps .tp.a{left:18px;transform:rotate(-7deg)} .kps .tp.b{right:18px;transform:rotate(6deg)}
+.kps p{margin:0;text-align:center}
+.kps small{display:block;font-size:.84rem;font-weight:700;line-height:1.45;color:var(--sub)}
+.kps .kph{font-size:1.86rem;font-weight:800;line-height:1.5;color:#b0341a;--ink:#b0341a;--sub:#6b5647}
+.kpi{display:block;width:100%;height:auto;margin:5px 0 7px}
+.kps .kpb{font-size:1.14rem;font-weight:800}
+.kps dl{display:grid;gap:6px;margin:11px 0 0}
+.kps dl>div{padding:6px 10px 6px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px #f0e2ca}
+.kps dl>div{position:relative;padding-right:46px} .kps dl .say{position:absolute;right:8px;top:50%;margin:0;transform:translateY(-50%)}
+.kps dt{font-size:.92rem;font-weight:800;color:#a63f1c;--ink:#a63f1c;--sub:#a63f1c}
+.kps dd{margin:0;font-weight:700}

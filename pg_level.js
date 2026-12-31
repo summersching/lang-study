@@ -1,8 +1,8 @@
-/* pg_level.js — 日文級數.html:級數地圖、模擬小測、解題技巧 · v1(2026-12-28)
+/* pg_level.js — 日文級數.html:級數地圖、模擬小測、解題技巧 · v2(2026-12-30)
    ------------------------------------------------------------------
-   三個分頁:#map 地圖(這一級學到哪裡、一站一站的路線、N5 和 N4 的比較)/ #test 模擬小測(每一級三回)/ #tips 解題技巧(每種題型一個方法、一題示範)
-   N5、N4 用上面的分段切換(記在 lang_jp_lv;網址 ?lv=n4 也可以指定)
-   路線和進度在 jp_level.js(LV),題目在 jp_test.js、jp_test_n5.js、jp_test_n4.js(TEST),「像考試」的作答畫面和成績單在 pg_exam.js(EXAM),「邊做邊看解說」用 jp_quiz.js(QZ)
+   三個分頁:#map 地圖(這一級學到哪裡、一站一站的路線、三級的比較)/ #test 模擬小測(每一級三回)/ #tips 解題技巧(每種題型一個方法、一題示範)
+   N5、N4、N3 用上面的分段切換(記在 lang_jp_lv;網址 ?lv=n4 也可以指定)
+   路線和進度在 jp_level.js(LV),題目在 jp_test.js、jp_test_n5.js、jp_test_n4.js、jp_test_n3.js(TEST),「像考試」的作答畫面和成績單在 pg_exam.js(EXAM),「邊做邊看解說」用 jp_quiz.js(QZ)
    過關只看「像考試」:邊做邊看解說可以重聽、看文字,是拿來學的 */
 (function () {
   'use strict';
@@ -36,16 +36,16 @@
       '<div class="lmx"><p>' + Z(s.d) + '</p>' + (s.g.length ? '<div class="lmgs">' + s.g.map(gchip).join('') + '</div>' : '') + '<div class="tb"><a class="btn pri" href="' + s.href + '">' + Z(s.s === 2 && s.ty !== 't' ? '再去一次' : GO[s.ty]) + IC('arrow') + '</a></div></div></details></li>';
   }
   function days() {
-    var l = LV.left(lv), n5 = lv !== LVS[0] && LV.left(LVS[0]).w + LV.left(LVS[0]).g > 0, g = ST.goal();
+    var l = LV.left(lv), g = ST.goal(), pre = LVS.slice(0, LVS.indexOf(lv)).filter(function (x) { var y = LV.left(x); return y.w + y.g > 0; });   /* 前面還沒走完的線:會先排 */
     if (!l.w && !l.g) return '';
     function d(n) { return n ? '約 ' + n + ' 天' : '學完了'; }
     return '<section class="card xcard"><div class="xh">' + UI.tag('表格') + '<h3>還要多久才走完?</h3></div>' +
       UI.table({ head: ['每天練', '單字(剩 ' + l.w + ')', '文法(剩 ' + l.g + ')'], nw: [0, 1, 2], rows: ST.GOALS.map(function (x) { var y = LV.days(lv, x[0]); return [x[1] + (x[0] === g ? '(現在)' : ''), d(y.w), d(y.g)]; }), hl: [] }) +
-      '<p class="xnote">這是估計:每天都有練、新單字和文法都學滿。「今天的練習」就照這張路線圖的順序出新單字' + (n5 ? ',會先排完 ' + LVS[0] + ' 線,再排這一條' : '') + '。</p><div class="tb"><a class="btn" href="日文複習.html">' + IC('play') + '<span>今天的練習</span></a></div></section>';
+      '<p class="xnote">這是估計:每天都有練、新單字和文法都學滿。「今天的練習」就照這張路線圖的順序出新單字' + (pre.length ? ',會先排完 ' + pre.join('、') + ' 線,再排這一條' : '') + '。</p><div class="tb"><a class="btn" href="日文複習.html">' + IC('play') + '<span>今天的練習</span></a></div></section>';
   }
   function cmp() {
     function one(l, c, x) { return '<div class="lvs1" style="' + tone(c) + '"><span class="lvtag">' + l + '</span><div><span class="jv">' + H(x[0]) + '</span><span class="zh">' + Z(x[1]) + '</span></div>' + UI.sayBtn(x[0], true) + '</div>'; }
-    return '<section class="card xcard"><div class="xh">' + UI.tag('比較') + '<h3>同一件事,N5 和 N4 怎麼說</h3></div><ol class="lvs">' + TEST.CMP.map(function (x) { return '<li><h4>' + Z(x.t) + '</h4>' + one('N5', 'green', x.a) + one('N4', 'orange', x.b) + '<p>' + Z(x.d) + '</p></li>'; }).join('') + '</ol></section>';
+    return '<section class="card xcard"><div class="xh">' + UI.tag('比較') + '<h3>同一件事,N5、N4、N3 怎麼說</h3></div><ol class="lvs">' + TEST.CMP.map(function (x) { return '<li><h4>' + Z(x.t) + '</h4>' + one('N5', 'green', x.a) + one('N4', 'orange', x.b) + one('N3', 'purple', x.c) + '<p>' + Z(x.d) + '</p></li>'; }).join('') + '</ol></section>';
   }
   function paneMap() {
     var b = LV.book(lv), st = LV.stops(lv), at = st.filter(function (s) { return s.s < 2; })[0], p = LV.pct(lv), past = st.filter(function (s) { return s.s === 2; }).length, nx = LVS[LVS.indexOf(lv) + 1];
@@ -121,8 +121,8 @@
   function paneTips(at) {
     main.innerHTML = '<p class="lead">每種題型一個方法、一題示範。先自己做做看,再看是怎麼想的。</p>' + TEST.SEC.map(function (s) {
       return '<h2 class="sec" id="t-' + s[0] + '">' + Z(s[1]) + '</h2>' + Object.keys(TEST.K).filter(function (k) { return TEST.K[k][0] === s[0]; }).map(function (k) {
-        var T = TEST.TIPS[k]; return '<details class="tid" data-k="' + k + '"><summary><span>' + Z(TEST.K[k][1]) + '</span></summary><div class="tix"></div></details>'; }).join(''); }).join('') +
-      '<h2 class="sec">考試的時候</h2><section class="card">' + UI.tip('きっぷ的三個習慣', '①**不會的先選一個,再往下走。**空著一定沒分。②**讀的時候,先看問題再看文章。**③**聽力播放前,先看完選項。**看過選項,就知道要聽時間、地方,還是東西。', 'kippu') + '</section>' +
+        var T = TEST.TIPS[k]; return '<details class="tid" data-k="' + k + '"><summary><span>' + Z(TEST.K[k][1]) + '</span>' + (TEST.K[k][3] ? '<small>' + TEST.K[k][3] + ' 起才考</small>' : '') + '</summary><div class="tix"></div></details>'; }).join(''); }).join('') +
+      '<h2 class="sec">考試的時候</h2><section class="card">' + UI.tip('きっぷ的三個習慣', '①**不會的先選一個,再往下走。**空著一定沒分。②**讀的時候,先看問題再看文章。**③**聽力播放前,先看完選項。**看過選項,就知道要聽時間、地方,還是東西。選項只有號碼的,就專心聽。', 'kippu') + '</section>' +
       UI.extra({ k: '表格', ty: 'table', t: '正式的日檢考多久', head: ['級數', '文字・語彙', '文法・讀解', '聽解'], nw: [0, 1, 2, 3], rows: [['N5', '20 分', '40 分', '30 分'], ['N4', '25 分', '55 分', '35 分'], ['N3', '30 分', '70 分', '40 分']], note: '2026 年 12 月那一次的時間(日本國際教育支援協會公布)。及格要看總分,每一科也都有最低標準。報名前,請看當年的官方公告。' });
     var d = main.querySelector('.tid' + (at ? '[data-k="' + at + '"]' : '')); if (d) d.open = true;
   }

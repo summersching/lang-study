@@ -469,7 +469,10 @@ html.sh-open{overflow:hidden}
 .vwords .w1,.vtip .w1{color:var(--c-orange);text-decoration:underline wavy;text-underline-offset:4px;text-decoration-thickness:1px}
 .vwords .w0,.vtip .w0{color:var(--no);text-decoration:underline;text-underline-offset:4px}
 .vtip .w1,.vtip .w0{font-weight:800}
-.vnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.vnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;container-type:inline-size}
+.vnav .btn{white-space:nowrap}
+/* 窄的手機或「Aa」選大字:拿掉小圖示、左右留白縮小,一排就放得下(rem 會跟著 Aa 的字級) */
+@container (max-width:21.5rem){.vnav .btn{padding-left:9px;padding-right:9px}.vnav .btn svg{display:none}}
 .vnav>span{font-size:.82rem;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
 .vnote{font-size:.76rem;color:var(--sub);margin:12px 0 0;line-height:1.55}
 

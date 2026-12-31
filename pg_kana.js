@@ -70,7 +70,7 @@
     var b = KANA.base(c), from = KANA.FROM[b.b], w = KANA.word(c), ph = KANA.PHRASE[c], like = KANA.likeOf(b.b), note = KANA.NOTE[c] || (c === KANA.toK(c) && !/[ハヘヲ]/.test(c) ? KANA.NOTE[KANA.toH(c)] : ''), o = KANA.OLD[from], L = order(c), at = L.indexOf(c);
     var el = JP.sheet({ title: (KANA.isK(c) ? '片假名' : '平假名') + ' ' + c, onclose: function () { UI.stop(); }, html:
       '<div class="kd"><button class="kdl" type="button" data-kd="anim" aria-label="再看一次筆順"></button><div class="kdr"><div class="kro">' + KANA.ro(c) + '</div><div class="kdm">' + KANA.st(c).length + ' 筆 · ' + (KANA.isK(c) ? '平假名 ' : '片假名 ') + '<b lang="ja">' + (KANA.isK(c) ? KANA.toH(c) : KANA.toK(c)) + '</b></div>' +
-      (from ? '<div class="kdm">字源:<b class="kfr">' + from + '</b>' + (o && o !== from ? '(' + o + ')' : '') + (b.m ? ' + ' + (b.m === 'd' ? '兩點' : '圈') : '') + '</div>' : '') +
+      (from ? '<div class="kdm">字源:<b>' + from + '</b>' + (o && o !== from ? '(' + o + ')' : '') + (b.m ? ' + ' + (b.m === 'd' ? '兩點' : '圈') : '') + '</div>' : '') +
       '<div class="tb"><button class="btn" type="button" data-kd="say">' + IC('speaker') + '<span>念</span></button><button class="btn" type="button" data-kd="anim">' + IC('refresh') + '<span>筆順</span></button></div></div></div>' +
       (note ? UI.tip('發音技巧', note) : '') +
       (w || ph ? '<div class="kdw"><span class="chip gray">例</span><span class="jv">' + H(w ? JP.mk(w) : ph[0]) + '</span>' + UI.sayBtn(w ? JP.mk(w) : ph[0], true) + '<span class="zh">' + Z(w ? BANK.gloss(w) : ph[1]) + '</span></div>' : c === 'ヲ' ? '<p class="xnote">平常幾乎看不到這個字,認得就好。</p>' : '') +

@@ -5,7 +5,7 @@
      上面的分段是「跳到哪一段」。兩種讀法(記在 lang_jp_kmode):完整閱讀 / 快速複習(只留重點、口訣、公式、表格、反例、單字、測驗)
      「聽這一章」把日文一句一句念完(可以連中文一起念);「列印」會印成紙本
    ?l=課程代號 → 那一課的「一頁整理」(句型、文法、對方會問什麼、單字),直接用 jp_lessons.js 的內容排出來
-   內容 jp_kogi_n5.js、jp_kogi_n4.js(之後 n3)· 題目、進度 jp_kogi.js · 講義才有的圖 jp_kogifig.js · 文法的說明取自 jp_grammar.js */
+   內容 jp_kogi_n5.js、jp_kogi_n4.js、jp_kogi_n3.js· 題目、進度 jp_kogi.js · 講義才有的圖 jp_kogifig.js · 文法的說明取自 jp_grammar.js */
 (function () {
   'use strict';
   var Z = JP.zh, R = JP.rich, H = JP.html, IC = UI.IC, main = document.getElementById('main'), tabs = document.getElementById('tabs'), bar = document.getElementById('tabbar');

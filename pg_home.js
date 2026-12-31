@@ -2,7 +2,7 @@
    ------------------------------------------------------------------
    由上往下:睡著的貓山(頁首)→ 今天的練習(車頭後面的貓越接越多)→ 貓貓列車(學、練、帶著走三排;講義、級數地圖是最長的兩節,各佔一整排;一隻貓 = 一頁)
      → 今日一句(寫在起霧的車窗上)→ 下車走走(情境會話課,只列做好的課)→ 御朱印帳 → 車上的人和貓。
-   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,講義在 jp_kogi_n5.js、jp_kogi_n4.js,路線圖在 jp_level.js(LV),紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
+   還沒做的不放「準備中」。課程在 jp_lessons.js,文法在 jp_grammar.js,講義在 jp_kogi_n5.js、jp_kogi_n4.js、jp_kogi_n3.js,路線圖在 jp_level.js(LV),紀錄在 jp_store.js(ST),今日一句在 jp_bank.js(BANK.daily),插圖在 cars.js。 */
 (function () {
   'use strict';
   var esc = JP.esc, H = JP.html, Z = JP.zh, IC = UI.IC;   /* Z:中文字串(假名用日文字型);esc 只用在屬性值 */
